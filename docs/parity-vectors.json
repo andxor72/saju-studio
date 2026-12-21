@@ -1,0 +1,2239 @@
+{
+  "note": "saju-studio JS 엔진 parity 검증용 벡터. checks의 점 표기 경로는 엔진 반환 객체 루트 기준이며, __compact/__pillars/__bounds처럼 __로 시작하는 키는 테스트 하네스가 같은 이름의 변환 규칙으로 비교한다. 부동소수는 절댓값 0.05 이하 차이를 허용한다. 문자열·정수·불리언·null·배열 길이·순서는 정확히 일치해야 한다.",
+  "source": "참조 엔진(비공개)에서 생성한 기대값 스냅샷 — 공개 데모 구현용",
+  "vectors": [
+    {
+      "id": "read_1990-05-17_0730",
+      "fn": "read",
+      "input": {
+        "birth": "1990-05-17",
+        "time": "07:30"
+      },
+      "checks": {
+        "birth_info.time_included": true,
+        "birth_info.saju_year": 1990,
+        "birth_info.boundary": false,
+        "birth_info.month_term": {
+          "name": "입하",
+          "month": "사월",
+          "at": "1990-05-06 03:31"
+        },
+        "birth_info.utc_offset": "UTC+09:00",
+        "birth_info.time_adjusted": false,
+        "birth_info.dst_applied": false,
+        "saju.pillars": {
+          "year": "庚午",
+          "month": "辛巳",
+          "day": "壬午",
+          "hour": "甲辰"
+        },
+        "saju.day_master": {
+          "gan": "壬",
+          "ko": "임수",
+          "element": "water",
+          "yin_yang": "yang"
+        },
+        "saju.elements": {
+          "wood": 1.2,
+          "fire": 2.4,
+          "earth": 1.3,
+          "metal": 2.2,
+          "water": 1.1
+        },
+        "saju.ratios": {
+          "wood": 0.146,
+          "fire": 0.293,
+          "earth": 0.159,
+          "metal": 0.268,
+          "water": 0.134
+        },
+        "saju.deficient": [
+          "water"
+        ],
+        "saju.deficient_ordered": [
+          "water"
+        ],
+        "saju.excess": [],
+        "saju.ten_gods.by_pillar": {
+          "year": {
+            "stem": "편인",
+            "hidden": [
+              "정재",
+              "정관"
+            ]
+          },
+          "month": {
+            "stem": "정인",
+            "hidden": [
+              "편재",
+              "편인",
+              "칠살"
+            ]
+          },
+          "day": {
+            "stem": "일간",
+            "hidden": [
+              "정재",
+              "정관"
+            ]
+          },
+          "hour": {
+            "stem": "식신",
+            "hidden": [
+              "칠살",
+              "상관",
+              "겁재"
+            ]
+          }
+        },
+        "saju.ten_gods.weighted": {
+          "비견": 0.0,
+          "겁재": 0.1,
+          "식신": 1.0,
+          "상관": 0.2,
+          "편재": 0.8,
+          "정재": 1.6,
+          "칠살": 0.9,
+          "정관": 0.4,
+          "편인": 1.2,
+          "정인": 1.0
+        },
+        "saju.strength.score": 50.0,
+        "saju.strength.label": "중화",
+        "saju.strength.confidence": "high",
+        "saju.strength.ratio_percent": 40.2,
+        "saju.strength.factors": [
+          {
+            "name": "득령",
+            "delta": -10.0,
+            "reason": "월지 巳(火·화) 본기가 재성"
+          },
+          {
+            "name": "득지",
+            "delta": 6.0,
+            "reason": "시지 辰 지장간 癸(수, 여기)에 통근"
+          },
+          {
+            "name": "득세",
+            "delta": 4.0,
+            "reason": "인성 2개(+8)·식상 1개(-4)"
+          }
+        ],
+        "saju.gongmang": {
+          "day": {
+            "xun": "甲戌旬",
+            "branches": [
+              "申",
+              "酉"
+            ],
+            "hit_pillars": [],
+            "note": "전통적으로 비어 있는 기운으로 보는 참고 지표 — 단정하지 않음"
+          },
+          "year": {
+            "xun": "甲子旬",
+            "branches": [
+              "戌",
+              "亥"
+            ],
+            "hit_pillars": [],
+            "note": "전통적으로 비어 있는 기운으로 보는 참고 지표 — 단정하지 않음"
+          }
+        },
+        "saju.sinsal": [
+          {
+            "name": "망신",
+            "hanja": "亡神",
+            "pillar": "month",
+            "branch": "巳",
+            "stem": null,
+            "matched": "巳",
+            "note": "전통적으로 실수·구설에 대한 주의 신호로 봄",
+            "basis": "년지 午(寅午戌) → 巳; 일지 午(寅午戌) → 巳"
+          },
+          {
+            "name": "천을귀인",
+            "hanja": "天乙貴人",
+            "pillar": "month",
+            "branch": "巳",
+            "stem": null,
+            "matched": "巳",
+            "note": "전통적으로 귀인·도움의 기회로 봄",
+            "basis": "일간 壬 → 卯巳"
+          },
+          {
+            "name": "천덕귀인",
+            "hanja": "天德貴人",
+            "pillar": "month",
+            "branch": null,
+            "stem": "辛",
+            "matched": "辛",
+            "note": "전통적으로 덕·복의 기회로 봄 (卯·午·酉·子월은 지지, 나머지는 천간에서 찾음)",
+            "basis": "월지 巳 → 辛"
+          },
+          {
+            "name": "월덕귀인",
+            "hanja": "月德貴人",
+            "pillar": "year",
+            "branch": null,
+            "stem": "庚",
+            "matched": "庚",
+            "note": "전통적으로 덕·복의 기회로 봄 (월지 삼합의 양간을 천간에서 찾음)",
+            "basis": "월지 巳(巳酉丑) → 庚"
+          }
+        ],
+        "saju.yongsin.method": "eokbu+johu-v1",
+        "saju.yongsin.candidates": [
+          {
+            "element": "water",
+            "element_ko": "수",
+            "hanja": "水",
+            "role": "용신 후보",
+            "score": 5.0,
+            "reasons": [
+              "조후: 여름(巳) → 水",
+              "부족 오행: 水 보완",
+              "일간 壬(水) 기준 비겁 계열"
+            ]
+          },
+          {
+            "element": "metal",
+            "element_ko": "금",
+            "hanja": "金",
+            "role": "희신 후보",
+            "score": 0.5,
+            "reasons": [
+              "희신 보조: 水을 생하는 金",
+              "일간 壬(水) 기준 인성 계열"
+            ]
+          }
+        ],
+        "saju.yongsin.gisin": [],
+        "saju.hidden_stems.year": [
+          {
+            "gan": "丁",
+            "element": "fire",
+            "ten_god": "정재",
+            "weight": 0.8
+          },
+          {
+            "gan": "己",
+            "element": "earth",
+            "ten_god": "정관",
+            "weight": 0.2
+          }
+        ],
+        "saju.hidden_stems.month": [
+          {
+            "gan": "丙",
+            "element": "fire",
+            "ten_god": "편재",
+            "weight": 0.8
+          },
+          {
+            "gan": "庚",
+            "element": "metal",
+            "ten_god": "편인",
+            "weight": 0.2
+          },
+          {
+            "gan": "戊",
+            "element": "earth",
+            "ten_god": "칠살",
+            "weight": 0.1
+          }
+        ],
+        "saju.hidden_stems.day": [
+          {
+            "gan": "丁",
+            "element": "fire",
+            "ten_god": "정재",
+            "weight": 0.8
+          },
+          {
+            "gan": "己",
+            "element": "earth",
+            "ten_god": "정관",
+            "weight": 0.2
+          }
+        ],
+        "saju.hidden_stems.hour": [
+          {
+            "gan": "戊",
+            "element": "earth",
+            "ten_god": "칠살",
+            "weight": 0.8
+          },
+          {
+            "gan": "乙",
+            "element": "wood",
+            "ten_god": "상관",
+            "weight": 0.2
+          },
+          {
+            "gan": "癸",
+            "element": "water",
+            "ten_god": "겁재",
+            "weight": 0.1
+          }
+        ]
+      }
+    },
+    {
+      "id": "read_1995-03-12",
+      "fn": "read",
+      "input": {
+        "birth": "1995-03-12"
+      },
+      "checks": {
+        "birth_info.time_included": false,
+        "birth_info.month_term": {
+          "name": "경칩",
+          "month": "묘월",
+          "at": "1995-03-06 10:21"
+        },
+        "saju.pillars": {
+          "year": "乙亥",
+          "month": "己卯",
+          "day": "壬寅",
+          "hour": null
+        },
+        "saju.elements": {
+          "wood": 2.8,
+          "fire": 0.2,
+          "earth": 1.1,
+          "metal": 0.0,
+          "water": 1.8
+        },
+        "saju.ratios": {
+          "wood": 0.475,
+          "fire": 0.034,
+          "earth": 0.186,
+          "metal": 0.0,
+          "water": 0.305
+        },
+        "saju.deficient": [
+          "metal"
+        ],
+        "saju.deficient_ordered": [
+          "metal"
+        ],
+        "saju.excess": [
+          "wood",
+          "water"
+        ],
+        "saju.strength.score": 42.0,
+        "saju.strength.label": "중화",
+        "saju.strength.confidence": "medium",
+        "saju.gongmang.day": {
+          "xun": "甲午旬",
+          "branches": [
+            "辰",
+            "巳"
+          ],
+          "hit_pillars": [],
+          "note": "전통적으로 비어 있는 기운으로 보는 참고 지표 — 단정하지 않음"
+        },
+        "saju.gongmang.year": {
+          "xun": "甲戌旬",
+          "branches": [
+            "申",
+            "酉"
+          ],
+          "hit_pillars": [],
+          "note": "전통적으로 비어 있는 기운으로 보는 참고 지표 — 단정하지 않음"
+        },
+        "saju.yongsin.candidates": [
+          {
+            "element": "metal",
+            "element_ko": "금",
+            "hanja": "金",
+            "role": "용신 후보",
+            "score": 3.0,
+            "reasons": [
+              "조후: 봄(卯) → 金 보조",
+              "부족 오행: 金 보완",
+              "일간 壬(水) 기준 인성 계열"
+            ]
+          },
+          {
+            "element": "fire",
+            "element_ko": "화",
+            "hanja": "火",
+            "role": "희신 후보",
+            "score": 1.0,
+            "reasons": [
+              "조후: 봄(卯) → 火 보조",
+              "일간 壬(水) 기준 재성 계열"
+            ]
+          }
+        ],
+        "saju.yongsin.gisin": [
+          "wood",
+          "water"
+        ]
+      }
+    },
+    {
+      "id": "read_1995-03-12_sinsal",
+      "fn": "read",
+      "input": {
+        "birth": "1995-03-12"
+      },
+      "checks": {
+        "saju.sinsal.__compact": [
+          [
+            "도화",
+            "month",
+            "卯",
+            "일지 寅(寅午戌) → 卯"
+          ],
+          [
+            "겁살",
+            "year",
+            "亥",
+            "일지 寅(寅午戌) → 亥"
+          ],
+          [
+            "망신",
+            "day",
+            "寅",
+            "년지 亥(亥卯未) → 寅"
+          ],
+          [
+            "천을귀인",
+            "month",
+            "卯",
+            "일간 壬 → 卯巳"
+          ],
+          [
+            "문창귀인",
+            "day",
+            "寅",
+            "일간 壬 → 寅"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "read_2000-01-15",
+      "fn": "read",
+      "input": {
+        "birth": "2000-01-15"
+      },
+      "checks": {
+        "birth_info.saju_year": 1999,
+        "birth_info.month_term": {
+          "name": "소한",
+          "month": "축월",
+          "at": "2000-01-06 09:56"
+        },
+        "saju.pillars": {
+          "year": "己卯",
+          "month": "丁丑",
+          "day": "壬申",
+          "hour": null
+        },
+        "saju.elements": {
+          "wood": 0.8,
+          "fire": 1.0,
+          "earth": 1.9,
+          "metal": 0.9,
+          "water": 1.4
+        },
+        "saju.deficient_ordered": [
+          "wood"
+        ],
+        "saju.strength.score": 36.0,
+        "saju.strength.label": "신약",
+        "saju.strength.confidence": "medium"
+      }
+    },
+    {
+      "id": "read_2027-02-04_1000_boundary",
+      "fn": "read",
+      "input": {
+        "birth": "2027-02-04",
+        "time": "10:00"
+      },
+      "checks": {
+        "birth_info.saju_year": 2026,
+        "birth_info.boundary": true,
+        "birth_info.month_term": {
+          "name": "소한",
+          "month": "축월",
+          "at": "2027-01-05 23:05"
+        },
+        "saju.pillars": {
+          "year": "丙午",
+          "month": "辛丑",
+          "day": "甲寅",
+          "hour": "己巳"
+        },
+        "saju.strength.score": 39.0,
+        "saju.strength.label": "신약",
+        "saju.strength.confidence": "low",
+        "saju.deficient_ordered": [
+          "water"
+        ]
+      }
+    },
+    {
+      "id": "read_2000-01-01_gongmang",
+      "fn": "read",
+      "input": {
+        "birth": "2000-01-01"
+      },
+      "checks": {
+        "saju.pillars.day": "戊午",
+        "saju.gongmang.day.xun": "甲寅旬",
+        "saju.gongmang.day.branches": [
+          "子",
+          "丑"
+        ],
+        "saju.gongmang.day.hit_pillars": [
+          "month"
+        ]
+      }
+    },
+    {
+      "id": "read_2000-01-07_day",
+      "fn": "read",
+      "input": {
+        "birth": "2000-01-07"
+      },
+      "checks": {
+        "saju.pillars.day": "甲子",
+        "birth_info.boundary": false
+      }
+    },
+    {
+      "id": "read_1988-11-02_day",
+      "fn": "read",
+      "input": {
+        "birth": "1988-11-02"
+      },
+      "checks": {
+        "saju.pillars.day": "辛酉",
+        "birth_info.boundary": false
+      }
+    },
+    {
+      "id": "read_2027-02-04_day",
+      "fn": "read",
+      "input": {
+        "birth": "2027-02-04"
+      },
+      "checks": {
+        "saju.pillars.day": "甲寅",
+        "birth_info.boundary": true
+      }
+    },
+    {
+      "id": "read_1948-06-06_0423_dst",
+      "fn": "read",
+      "input": {
+        "birth": "1948-06-06",
+        "time": "04:23"
+      },
+      "checks": {
+        "birth_info.utc_offset": "UTC+10:00",
+        "birth_info.time_adjusted": true,
+        "birth_info.dst_applied": true,
+        "saju.pillars": {
+          "year": "戊子",
+          "month": "丁巳",
+          "day": "壬戌",
+          "hour": "壬寅"
+        },
+        "birth_info.boundary": true
+      }
+    },
+    {
+      "id": "read_1954-06-01_1200_offset",
+      "fn": "read",
+      "input": {
+        "birth": "1954-06-01",
+        "time": "12:00"
+      },
+      "checks": {
+        "birth_info.utc_offset": "UTC+08:30",
+        "birth_info.time_adjusted": true,
+        "birth_info.dst_applied": false,
+        "saju.pillars": {
+          "year": "甲午",
+          "month": "己巳",
+          "day": "戊子",
+          "hour": "戊午"
+        }
+      }
+    },
+    {
+      "id": "read_1955-06-01_1200_dst",
+      "fn": "read",
+      "input": {
+        "birth": "1955-06-01",
+        "time": "12:00"
+      },
+      "checks": {
+        "birth_info.utc_offset": "UTC+09:30",
+        "birth_info.time_adjusted": true,
+        "birth_info.dst_applied": true,
+        "saju.pillars": {
+          "year": "乙未",
+          "month": "辛巳",
+          "day": "癸巳",
+          "hour": "戊午"
+        }
+      }
+    },
+    {
+      "id": "read_1990-05-17_2310_jasi",
+      "fn": "read",
+      "input": {
+        "birth": "1990-05-17",
+        "time": "23:10"
+      },
+      "checks": {
+        "saju.pillars": {
+          "year": "庚午",
+          "month": "辛巳",
+          "day": "壬午",
+          "hour": "庚子"
+        },
+        "birth_info.notes_has_23시": true
+      }
+    },
+    {
+      "id": "tenGod_table_jia",
+      "fn": "tenGod",
+      "input": {
+        "day": "甲"
+      },
+      "expected_array": [
+        "비견",
+        "겁재",
+        "식신",
+        "상관",
+        "편재",
+        "정재",
+        "칠살",
+        "정관",
+        "편인",
+        "정인"
+      ]
+    },
+    {
+      "id": "tenGod_table_ren",
+      "fn": "tenGod",
+      "input": {
+        "day": "壬"
+      },
+      "expected_array": [
+        "식신",
+        "상관",
+        "편재",
+        "정재",
+        "칠살",
+        "정관",
+        "편인",
+        "정인",
+        "비견",
+        "겁재"
+      ]
+    },
+    {
+      "id": "yearPillar_table",
+      "fn": "yearPillar",
+      "input": {
+        "years": [
+          1984,
+          2024,
+          2026,
+          2027,
+          2028
+        ]
+      },
+      "expected_array": [
+        "甲子",
+        "甲辰",
+        "丙午",
+        "丁未",
+        "戊申"
+      ]
+    },
+    {
+      "id": "doctor",
+      "fn": "doctor",
+      "input": {},
+      "checks": {
+        "ok": true,
+        "counts.hanja": 536,
+        "counts.hanjaElement": 265,
+        "counts.surnames": 26,
+        "counts.stroke81": 81,
+        "counts.sinsal": 10,
+        "counts.gongmang": 6
+      }
+    },
+    {
+      "id": "name_김서연_金瑞妍_full",
+      "fn": "name",
+      "input": {
+        "name": "김서연",
+        "hanja": "金瑞妍",
+        "birth": "1990-05-17",
+        "time": "07:30"
+      },
+      "checks": {
+        "name.score": 55.4,
+        "name.grade": "보완 여지",
+        "name.breakdown_100": {
+          "saju": 6.0,
+          "sound": 9.4,
+          "suri": 15.0,
+          "meaning": 15.0,
+          "fluency": 10.0
+        },
+        "name.max_100": {
+          "saju": 30.0,
+          "sound": 25.0,
+          "suri": 20.0,
+          "meaning": 15.0,
+          "fluency": 10.0
+        },
+        "name.status": {
+          "saju": "ok",
+          "sound": "ok",
+          "suri": "ok",
+          "meaning": "ok",
+          "fluency": "ok"
+        },
+        "name.sound": {
+          "chosung": [
+            "ㄱ",
+            "ㅅ",
+            "ㅇ"
+          ],
+          "effective_chosung": [
+            "ㄱ",
+            "ㅅ",
+            "ㅇ"
+          ],
+          "elements": [
+            "wood",
+            "metal",
+            "earth"
+          ],
+          "pairs": [
+            {
+              "from": "김",
+              "to": "서",
+              "relation": "controlled",
+              "relation_ko": "상극",
+              "score": -2.0
+            },
+            {
+              "from": "서",
+              "to": "연",
+              "relation": "reverse",
+              "relation_ko": "상생(역방향)",
+              "score": 1.0
+            }
+          ],
+          "average": -0.5,
+          "fraction": 0.375
+        },
+        "name.suri.basis": "won",
+        "name.suri.grids": {
+          "won": {
+            "label": "원격",
+            "stage": "초년",
+            "number": 23,
+            "name": "혁신격",
+            "grade": "대길",
+            "class": "길",
+            "disputed": false
+          },
+          "hyeong": {
+            "label": "형격",
+            "stage": "청년·중년",
+            "number": 22,
+            "name": "중절격",
+            "grade": "흉",
+            "class": "흉",
+            "disputed": false
+          },
+          "i": {
+            "label": "이격",
+            "stage": "중년·장년",
+            "number": 17,
+            "name": "건창격",
+            "grade": "길",
+            "class": "길",
+            "disputed": false
+          },
+          "jeong": {
+            "label": "정격",
+            "stage": "말년·총운",
+            "number": 31,
+            "name": "온옥격",
+            "grade": "대길",
+            "class": "길",
+            "disputed": false
+          }
+        },
+        "name.suri.fraction": 0.75,
+        "name.suri.disputed_numbers": [],
+        "name.suri.other_basis": {
+          "basis": "fil",
+          "numbers": {
+            "won": 20,
+            "hyeong": 21,
+            "i": 15,
+            "jeong": 28
+          },
+          "grids": {
+            "won": {
+              "number": 20,
+              "name": "허망격",
+              "grade": "흉"
+            },
+            "hyeong": {
+              "number": 21,
+              "name": "두령격",
+              "grade": "대길"
+            },
+            "i": {
+              "number": 15,
+              "name": "통솔격",
+              "grade": "대길"
+            },
+            "jeong": {
+              "number": 28,
+              "name": "파란격",
+              "grade": "흉"
+            }
+          },
+          "fraction": 0.5
+        },
+        "name.saju_match": {
+          "deficient_ordered": [
+            "water"
+          ],
+          "excess": [],
+          "covered_by_sound": [],
+          "covered_by_element": [],
+          "missed": [
+            "water"
+          ],
+          "raw": 5.0,
+          "fraction": 0.2
+        },
+        "name.meaning.filled": 3,
+        "name.meaning.total": 3,
+        "name.meaning.fraction": 1.0,
+        "name.meaning.elements_known": 3,
+        "name.meaning.elements_unknown": 0,
+        "name.fluency.raw": 10.0,
+        "name.fluency.fraction": 1.0,
+        "name.strengths": [
+          "원획 기준 원격 23(혁신격) — 전통 수리 대길수.",
+          "원획 기준 이격 17(건창격) — 전통 수리 길수.",
+          "원획 기준 정격 31(온옥격) — 전통 수리 대길수.",
+          "이름 한자의 훈·뜻이 모두 확인됩니다.",
+          "발음이 부드러워 걸림이 없습니다."
+        ],
+        "name.issues": [
+          "음령오행 김→서(木→金)이 상극입니다 — 전통 음령오행 기준 주의.",
+          "원획 기준 형격 22(중절격) — 전통 수리 기준 주의(예측 아님).",
+          "사주에서 부족한 水 오행을 이름의 초성·자원오행이 채우지 못했습니다."
+        ],
+        "name.improvements": [
+          "부족 오행 水를 채우려면 초성 ㅁ·ㅂ·ㅍ 계열이나 자원오행 水 한자가 전통적으로 보완으로 봅니다 — 해석 참고 포인트입니다.",
+          "이 진단은 이미 쓰고 있는 이름의 해석 참고이며 개명을 권하지 않습니다."
+        ],
+        "name.warnings": [
+          "획수 기준에 따라 수리가 달라집니다 — won 기준 0.75 / fil 기준 0.50 (원획 기준으로 계산, 기준 차이 참고)"
+        ]
+      }
+    },
+    {
+      "id": "name_김서연_hangul_only",
+      "fn": "name",
+      "input": {
+        "name": "김서연"
+      },
+      "checks": {
+        "name.score": 55.4,
+        "name.grade": "보완 여지",
+        "name.breakdown_100": {
+          "sound": 26.8,
+          "fluency": 28.6
+        },
+        "name.max_100": {
+          "sound": 71.4,
+          "fluency": 28.6
+        },
+        "name.status": {
+          "saju": "not_applicable",
+          "sound": "ok",
+          "suri": "not_applicable",
+          "meaning": "not_applicable",
+          "fluency": "ok"
+        },
+        "name.suri.status": "not_applicable",
+        "name.suri.note": "한글만 입력 — 한자 획수·수리 제외, 나머지 항목으로 100점 정규화",
+        "name.warnings": [
+          "생년월일 미입력 — 사주 보완 제외, 나머지 항목으로 100점 정규화",
+          "한글만 입력 — 한자 뜻·수리(4격) 제외, 나머지 항목으로 100점 정규화"
+        ]
+      }
+    },
+    {
+      "id": "name_김서연_金瑞妍_no_birth",
+      "fn": "name",
+      "input": {
+        "name": "김서연",
+        "hanja": "金瑞妍"
+      },
+      "checks": {
+        "name.score": 70.5,
+        "name.grade": "양호",
+        "name.breakdown_100": {
+          "sound": 13.4,
+          "suri": 21.4,
+          "meaning": 21.4,
+          "fluency": 14.3
+        },
+        "name.max_100": {
+          "sound": 35.7,
+          "suri": 28.6,
+          "meaning": 21.4,
+          "fluency": 14.3
+        },
+        "name.status": {
+          "saju": "not_applicable",
+          "sound": "ok",
+          "suri": "ok",
+          "meaning": "ok",
+          "fluency": "ok"
+        },
+        "name.suri.fraction": 0.75,
+        "name.warnings": [
+          "획수 기준에 따라 수리가 달라집니다 — won 기준 0.75 / fil 기준 0.50 (원획 기준으로 계산, 기준 차이 참고)",
+          "생년월일 미입력 — 사주 보완 제외, 나머지 항목으로 100점 정규화"
+        ]
+      }
+    },
+    {
+      "id": "name_김서연_金瑞妍_fil",
+      "fn": "name",
+      "input": {
+        "name": "김서연",
+        "hanja": "金瑞妍",
+        "birth": "1990-05-17",
+        "time": "07:30",
+        "strokes": "fil"
+      },
+      "checks": {
+        "name.score": 50.4,
+        "name.grade": "상충 요소 있음",
+        "name.breakdown_100": {
+          "saju": 6.0,
+          "sound": 9.4,
+          "suri": 10.0,
+          "meaning": 15.0,
+          "fluency": 10.0
+        },
+        "name.suri.basis": "fil",
+        "name.suri.grids": {
+          "won": {
+            "label": "원격",
+            "stage": "초년",
+            "number": 20,
+            "name": "허망격",
+            "grade": "흉",
+            "class": "흉",
+            "disputed": false
+          },
+          "hyeong": {
+            "label": "형격",
+            "stage": "청년·중년",
+            "number": 21,
+            "name": "두령격",
+            "grade": "대길",
+            "class": "길",
+            "disputed": false
+          },
+          "i": {
+            "label": "이격",
+            "stage": "중년·장년",
+            "number": 15,
+            "name": "통솔격",
+            "grade": "대길",
+            "class": "길",
+            "disputed": false
+          },
+          "jeong": {
+            "label": "정격",
+            "stage": "말년·총운",
+            "number": 28,
+            "name": "파란격",
+            "grade": "흉",
+            "class": "흉",
+            "disputed": false
+          }
+        },
+        "name.suri.fraction": 0.5,
+        "name.suri.other_basis.numbers": {
+          "won": 23,
+          "hyeong": 22,
+          "i": 17,
+          "jeong": 31
+        },
+        "name.suri.other_basis.fraction": 0.75,
+        "name.warnings": [
+          "획수 기준에 따라 수리가 달라집니다 — fil 기준 0.50 / won 기준 0.75 (필획 기준으로 계산, 기준 차이 참고)"
+        ]
+      }
+    },
+    {
+      "id": "name_정서연_ambiguous_surname",
+      "fn": "name",
+      "input": {
+        "name": "정서연"
+      },
+      "checks": {
+        "name.surname.hanja_status": "ambiguous",
+        "name.surname.hanja_candidates": [
+          "鄭",
+          "丁"
+        ],
+        "name.status.suri": "not_applicable",
+        "name.suri.status": "not_applicable",
+        "name.score": 70.4,
+        "name.grade": "양호",
+        "name.warnings": [
+          "생년월일 미입력 — 사주 보완 제외, 나머지 항목으로 100점 정규화",
+          "성씨 한자 미확정 — 정의 한자 후보: 鄭·丁. 한자 입력칸에 성씨 한자를 직접 입력하기 전에는 수리(원형이정)를 계산하지 않습니다.",
+          "한글만 입력 — 한자 뜻·수리(4격) 제외, 나머지 항목으로 100점 정규화"
+        ]
+      }
+    },
+    {
+      "id": "name_정서연_丁瑞妍",
+      "fn": "name",
+      "input": {
+        "name": "정서연",
+        "hanja": "丁瑞妍"
+      },
+      "checks": {
+        "name.surname.hanja_status": "specified",
+        "name.surname.hanja": "丁",
+        "name.status.suri": "ok",
+        "name.suri.grids": {
+          "won": {
+            "label": "원격",
+            "stage": "초년",
+            "number": 23,
+            "name": "혁신격",
+            "grade": "대길",
+            "class": "길",
+            "disputed": false
+          },
+          "hyeong": {
+            "label": "형격",
+            "stage": "청년·중년",
+            "number": 16,
+            "name": "덕망격",
+            "grade": "대길",
+            "class": "길",
+            "disputed": false
+          },
+          "i": {
+            "label": "이격",
+            "stage": "중년·장년",
+            "number": 11,
+            "name": "신성격",
+            "grade": "대길",
+            "class": "길",
+            "disputed": false
+          },
+          "jeong": {
+            "label": "정격",
+            "stage": "말년·총운",
+            "number": 25,
+            "name": "건실격",
+            "grade": "길",
+            "class": "길",
+            "disputed": false
+          }
+        },
+        "name.score": 85.2
+      }
+    },
+    {
+      "id": "name_김민_金民_single_given",
+      "fn": "name",
+      "input": {
+        "name": "김민",
+        "hanja": "金民"
+      },
+      "checks": {
+        "name.status.suri": "not_applicable",
+        "name.suri.status": "not_applicable",
+        "name.suri.note": "원형이정 4격은 성 1자 + 이름 2자만 계산 — 외자 이름·복성은 해당 없음(제외 후 100점 정규화)",
+        "name.meaning.elements_unknown": 1,
+        "name.max_100": {
+          "sound": 50.0,
+          "meaning": 30.0,
+          "fluency": 20.0
+        }
+      }
+    },
+    {
+      "id": "name_김서연_金瑞龘_out_of_pool",
+      "fn": "name",
+      "input": {
+        "name": "김서연",
+        "hanja": "金瑞龘"
+      },
+      "checks": {
+        "name.status.suri": "not_applicable",
+        "name.status.meaning": "ok",
+        "name.chars.2.in_pool": false,
+        "name.warnings": [
+          "인명용 한자 536자 풀 밖 글자: 龘 — 수리·자원오행 제외(한자 뜻은 있는 그대로 표시)",
+          "생년월일 미입력 — 사주 보완 제외, 나머지 항목으로 100점 정규화"
+        ],
+        "name.suri.status": "not_applicable"
+      }
+    },
+    {
+      "id": "name_김현희_金顯曦_disputed",
+      "fn": "name",
+      "input": {
+        "name": "김현희",
+        "hanja": "金顯曦",
+        "birth": "1990-05-17"
+      },
+      "checks": {
+        "name.suri.disputed_numbers": [
+          51
+        ],
+        "name.suri.grids.jeong.disputed": true,
+        "name.issues": [
+          "음령오행 김→현(木→土)이 상극입니다 — 전통 음령오행 기준 주의.",
+          "원획 기준 원격 43(산재격) — 전통 수리 기준 주의(예측 아님).",
+          "원획 기준 이격 28(파란격) — 전통 수리 기준 주의(예측 아님).",
+          "81수리 51은 출처에 따라 길·흉 분류가 갈리는 수(disputed) — 단정하지 않습니다.",
+          "사주에서 부족한 木 오행을 이름의 초성·자원오행이 채우지 못했습니다.",
+          "발음 걸림이 있습니다: 김현(인접 음절 모두 받침)."
+        ],
+        "name.warnings": [
+          "자원오행 값이 없는 한자(미상): 顯 — 감점하지 않음",
+          "81수리 51은 출처가 갈리는 수(disputed) — 길·흉을 단정하지 않음"
+        ]
+      }
+    },
+    {
+      "id": "name_박하은_link",
+      "fn": "name",
+      "input": {
+        "name": "박하은",
+        "pronunciation": "link"
+      },
+      "checks": {
+        "name.sound.chosung": [
+          "ㅂ",
+          "ㅎ",
+          "ㅇ"
+        ],
+        "name.sound.effective_chosung": [
+          "ㅂ",
+          "ㅋ",
+          "ㅇ"
+        ],
+        "name.sound.elements": [
+          "water",
+          "wood",
+          "earth"
+        ],
+        "name.sound.fraction": 0.5
+      }
+    },
+    {
+      "id": "name_박하은_surface",
+      "fn": "name",
+      "input": {
+        "name": "박하은",
+        "pronunciation": "surface"
+      },
+      "checks": {
+        "name.sound.effective_chosung": [
+          "ㅂ",
+          "ㅎ",
+          "ㅇ"
+        ],
+        "name.sound.fraction": 0.375
+      }
+    },
+    {
+      "id": "name_김서연_haerye",
+      "fn": "name",
+      "input": {
+        "name": "김서연",
+        "hanja": "金瑞妍",
+        "dialect": "haerye"
+      },
+      "checks": {
+        "name.sound.elements": [
+          "wood",
+          "metal",
+          "water"
+        ],
+        "name.sound.pairs": [
+          {
+            "from": "김",
+            "to": "서",
+            "relation": "controlled",
+            "relation_ko": "상극",
+            "score": -2.0
+          },
+          {
+            "from": "서",
+            "to": "연",
+            "relation": "forward",
+            "relation_ko": "상생(순방향)",
+            "score": 2.0
+          }
+        ],
+        "name.sound.fraction": 0.5
+      }
+    },
+    {
+      "id": "fortune_1990_female_2027",
+      "fn": "fortune",
+      "input": {
+        "birth": "1990-05-17",
+        "time": "07:30",
+        "gender": "female",
+        "year": 2027
+      },
+      "checks": {
+        "birth_info.saju_year": 1990,
+        "birth_info.month_term": {
+          "name": "입하",
+          "month": "사월",
+          "at": "1990-05-06 03:31"
+        },
+        "fortune.target_year": 2027,
+        "fortune.year_pillar": "丁未",
+        "fortune.year_stem_ten_god": "정재",
+        "fortune.year_branch_ten_god": "정관",
+        "fortune.daewun.direction": "backward",
+        "fortune.daewun.start": {
+          "years": 3,
+          "months": 9,
+          "daewun_su": 3,
+          "days": 11.17,
+          "term": "입하",
+          "term_at": "1990-05-06 03:31",
+          "start_date": "1994-02-17",
+          "start_year": 1994,
+          "note": "이전 절 입하까지 11.17일 ÷ 3 → 3년 9개월(대운수 3)"
+        },
+        "fortune.daewun.periods.0": {
+          "index": 1,
+          "start_year": 1994,
+          "end_year": 2003,
+          "start_age": 4,
+          "pillar": "庚辰",
+          "stem_ten_god": "편인",
+          "branch_ten_god": "칠살"
+        },
+        "fortune.daewun.periods.3": {
+          "index": 4,
+          "start_year": 2024,
+          "end_year": 2033,
+          "start_age": 34,
+          "pillar": "丁丑",
+          "stem_ten_god": "정재",
+          "branch_ten_god": "정관"
+        },
+        "fortune.daewun.current": {
+          "index": 4,
+          "start_year": 2024,
+          "end_year": 2033,
+          "start_age": 34,
+          "pillar": "丁丑",
+          "stem_ten_god": "정재",
+          "branch_ten_god": "정관"
+        },
+        "fortune.daewun.approximate": false,
+        "fortune.sewun.pillar": "丁未",
+        "fortune.sewun.stem_ten_god": "정재",
+        "fortune.sewun.branch_ten_god": "정관",
+        "fortune.sewun.relations": [
+          {
+            "with": "year",
+            "pillar_branch": "午",
+            "relation": "육합",
+            "detail": "午未"
+          },
+          {
+            "with": "day",
+            "pillar_stem": "壬",
+            "relation": "천간 합",
+            "detail": "丁壬 합목",
+            "result_element": "wood"
+          },
+          {
+            "with": "day",
+            "pillar_branch": "午",
+            "relation": "육합",
+            "detail": "午未"
+          },
+          {
+            "with": "natal",
+            "relation": "방합",
+            "detail": "巳午未 화방",
+            "members": [
+              "巳",
+              "午",
+              "未"
+            ],
+            "element": "fire"
+          }
+        ],
+        "fortune.sewun.sinsal": [],
+        "fortune.sewun.summary": "2027 丁未년은 일간 壬 기준 천간 정재·지지 본기 정관의 기운이 들어오는 해입니다. 원국과의 관계: 년주 午 육합(午未), 일주 壬 천간 합(丁壬 합목), 일주 午 육합(午未), 원국 巳·午·未 방합(巳午未 화방).",
+        "fortune.monthly.0": {
+          "month": 1,
+          "term": "입춘",
+          "start": "2027-02-04 10:42",
+          "end": "2027-03-06 04:36",
+          "pillar": "壬寅",
+          "stem_ten_god": "비견",
+          "branch_ten_god": "식신",
+          "relations_to_natal": [
+            {
+              "with": "month",
+              "pillar_branch": "巳",
+              "relation": "형",
+              "detail": "寅巳申 삼형"
+            },
+            {
+              "with": "month",
+              "pillar_branch": "巳",
+              "relation": "해",
+              "detail": "寅巳"
+            },
+            {
+              "with": "year",
+              "pillar_branch": "午",
+              "relation": "반합",
+              "detail": "寅午 반합(寅午戌 화국)"
+            },
+            {
+              "with": "day",
+              "pillar_branch": "午",
+              "relation": "반합",
+              "detail": "寅午 반합(寅午戌 화국)"
+            }
+          ],
+          "note": "사주년 첫 달 — 입춘부터 시작"
+        },
+        "fortune.monthly.5": {
+          "month": 6,
+          "term": "소서",
+          "start": "2027-07-07 16:34",
+          "end": "2027-08-08 02:25",
+          "pillar": "丁未",
+          "stem_ten_god": "정재",
+          "branch_ten_god": "정관",
+          "relations_to_natal": [
+            {
+              "with": "year",
+              "pillar_branch": "午",
+              "relation": "육합",
+              "detail": "午未"
+            },
+            {
+              "with": "day",
+              "pillar_stem": "壬",
+              "relation": "천간 합",
+              "detail": "丁壬 합목",
+              "result_element": "wood"
+            },
+            {
+              "with": "day",
+              "pillar_branch": "午",
+              "relation": "육합",
+              "detail": "午未"
+            },
+            {
+              "with": "natal",
+              "relation": "방합",
+              "detail": "巳午未 화방",
+              "members": [
+                "巳",
+                "午",
+                "未"
+              ],
+              "element": "fire"
+            }
+          ],
+          "note": ""
+        },
+        "fortune.monthly.11": {
+          "month": 12,
+          "term": "소한",
+          "start": "2028-01-06 04:53",
+          "end": "2028-02-04 16:30",
+          "pillar": "癸丑",
+          "stem_ten_god": "겁재",
+          "branch_ten_god": "정관",
+          "relations_to_natal": [
+            {
+              "with": "year",
+              "pillar_branch": "午",
+              "relation": "해",
+              "detail": "丑午"
+            },
+            {
+              "with": "year",
+              "pillar_branch": "午",
+              "relation": "원진",
+              "detail": "丑午"
+            },
+            {
+              "with": "day",
+              "pillar_branch": "午",
+              "relation": "해",
+              "detail": "丑午"
+            },
+            {
+              "with": "day",
+              "pillar_branch": "午",
+              "relation": "원진",
+              "detail": "丑午"
+            },
+            {
+              "with": "hour",
+              "pillar_branch": "辰",
+              "relation": "파",
+              "detail": "丑辰"
+            }
+          ],
+          "note": "달력상 다음 해 1월(소한~입춘) 구간"
+        },
+        "fortune.domains.wealth.level": "안정",
+        "fortune.domains.wealth.score": 2,
+        "fortune.domains.career.level": "상승",
+        "fortune.domains.career.score": 2,
+        "fortune.domains.health.level": "주의",
+        "fortune.domains.health.score": -1,
+        "fortune.domains.relationships.level": "상승",
+        "fortune.domains.relationships.score": 3,
+        "fortune.domains.wealth.points": [
+          "세운에 재성 기운이 들어와 수입·거래 기회가 늘어날 수 있는 해로 해석됩니다.",
+          "세운 지지가 일지와 합하여 재물 거래가 안정적으로 이어지기 쉬운 해로 해석됩니다."
+        ],
+        "fortune.domains.career.points": [
+          "세운의 관살 기운과 원국의 인성 기운이 어우러져 안정·승진·책임 확대의 흐름으로 해석됩니다."
+        ],
+        "fortune.domains.health.points": [
+          "水 기운이 부족해 신장·방광·냉증 등 계절 관리가 전통적으로 권장됩니다."
+        ],
+        "fortune.domains.relationships.points": [
+          "세운 지지가 일지(배우자궁)와 육합하여 인연·화합의 기회가 커지는 해로 해석됩니다.",
+          "세운 지지가 원국과 삼합·방합을 이루어 결속과 협력이 커지는 해로 해석됩니다."
+        ],
+        "fortune.notes": [
+          "2027년 1월(소한 2027-01-05 23:05 ~ 입춘 2027-02-04 10:42)은 2026 丙午년 辛丑월에 해당 — 2027 사주년 월운은 입춘(寅月)부터 12개월.",
+          "대운수는 3일=1년 · 1일=4개월 관례(소수점 반올림). 절상·반올림 관례는 학파에 따라 차이가 있음.",
+          "양간 庚 · 여 → backward",
+          "전통 해석의 참고이며 미래를 단정하지 않음. 투자·의료·법률 판단을 대체하지 않음."
+        ]
+      }
+    },
+    {
+      "id": "fortune_1990_female_2027_monthly_pillars",
+      "fn": "fortune",
+      "input": {
+        "birth": "1990-05-17",
+        "time": "07:30",
+        "gender": "female",
+        "year": 2027
+      },
+      "checks": {
+        "fortune.monthly.__pillars": [
+          "壬寅",
+          "癸卯",
+          "甲辰",
+          "乙巳",
+          "丙午",
+          "丁未",
+          "戊申",
+          "己酉",
+          "庚戌",
+          "辛亥",
+          "壬子",
+          "癸丑"
+        ],
+        "fortune.monthly.__bounds": [
+          [
+            "2027-02-04 10:42",
+            "2027-03-06 04:36",
+            "입춘"
+          ],
+          [
+            "2027-03-06 04:36",
+            "2027-04-05 09:14",
+            "경칩"
+          ],
+          [
+            "2027-04-05 09:14",
+            "2027-05-06 02:21",
+            "청명"
+          ],
+          [
+            "2027-05-06 02:21",
+            "2027-06-06 06:22",
+            "입하"
+          ],
+          [
+            "2027-06-06 06:22",
+            "2027-07-07 16:34",
+            "망종"
+          ],
+          [
+            "2027-07-07 16:34",
+            "2027-08-08 02:25",
+            "소서"
+          ],
+          [
+            "2027-08-08 02:25",
+            "2027-09-08 05:27",
+            "입추"
+          ],
+          [
+            "2027-09-08 05:27",
+            "2027-10-08 21:16",
+            "백로"
+          ],
+          [
+            "2027-10-08 21:16",
+            "2027-11-08 00:37",
+            "한로"
+          ],
+          [
+            "2027-11-08 00:37",
+            "2027-12-07 17:36",
+            "입동"
+          ],
+          [
+            "2027-12-07 17:36",
+            "2028-01-06 04:53",
+            "대설"
+          ],
+          [
+            "2028-01-06 04:53",
+            "2028-02-04 16:30",
+            "소한"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fortune_1990_male_2027",
+      "fn": "fortune",
+      "input": {
+        "birth": "1990-05-17",
+        "time": "07:30",
+        "gender": "male",
+        "year": 2027
+      },
+      "checks": {
+        "fortune.daewun.direction": "forward",
+        "fortune.daewun.start": {
+          "years": 6,
+          "months": 8,
+          "daewun_su": 6,
+          "days": 20.01,
+          "term": "망종",
+          "term_at": "1990-06-06 07:44",
+          "start_date": "1997-01-17",
+          "start_year": 1997,
+          "note": "다음 절 망종까지 20.01일 ÷ 3 → 6년 8개월(대운수 6)"
+        },
+        "fortune.daewun.periods.0": {
+          "index": 1,
+          "start_year": 1997,
+          "end_year": 2006,
+          "start_age": 7,
+          "pillar": "壬午",
+          "stem_ten_god": "비견",
+          "branch_ten_god": "정재"
+        },
+        "fortune.daewun.current": {
+          "index": 4,
+          "start_year": 2027,
+          "end_year": 2036,
+          "start_age": 37,
+          "pillar": "乙酉",
+          "stem_ten_god": "상관",
+          "branch_ten_god": "정인"
+        },
+        "fortune.domains.wealth.level": "안정",
+        "fortune.domains.career.level": "상승",
+        "fortune.domains.health.level": "주의",
+        "fortune.domains.relationships.level": "상승",
+        "fortune.domains.career.score": 3
+      }
+    },
+    {
+      "id": "fortune_1995_male_2027",
+      "fn": "fortune",
+      "input": {
+        "birth": "1995-03-12",
+        "gender": "male",
+        "year": 2027
+      },
+      "checks": {
+        "birth_info.time_included": false,
+        "birth_info.saju_year": 1995,
+        "fortune.year_pillar": "丁未",
+        "fortune.daewun.direction": "backward",
+        "fortune.daewun.start": {
+          "years": 2,
+          "months": 0,
+          "daewun_su": 2,
+          "days": 6.07,
+          "term": "경칩",
+          "term_at": "1995-03-06 10:21",
+          "start_date": "1997-03-12",
+          "start_year": 1997,
+          "note": "이전 절 경칩까지 6.07일 ÷ 3 → 2년 0개월(대운수 2)"
+        },
+        "fortune.daewun.periods.0.pillar": "戊寅",
+        "fortune.daewun.periods.0.start_year": 1997,
+        "fortune.daewun.current.pillar": "乙亥",
+        "fortune.daewun.approximate": true
+      }
+    },
+    {
+      "id": "fortune_1995_female_2027",
+      "fn": "fortune",
+      "input": {
+        "birth": "1995-03-12",
+        "gender": "female",
+        "year": 2027
+      },
+      "checks": {
+        "fortune.daewun.direction": "forward",
+        "fortune.daewun.start": {
+          "years": 8,
+          "months": 1,
+          "daewun_su": 8,
+          "days": 24.13,
+          "term": "청명",
+          "term_at": "1995-04-05 15:13",
+          "start_date": "2003-04-12",
+          "start_year": 2003,
+          "note": "다음 절 청명까지 24.13일 ÷ 3 → 8년 1개월(대운수 8)"
+        },
+        "fortune.daewun.periods.0": {
+          "index": 1,
+          "start_year": 2003,
+          "end_year": 2012,
+          "start_age": 8,
+          "pillar": "庚辰",
+          "stem_ten_god": "편인",
+          "branch_ten_god": "칠살"
+        },
+        "fortune.daewun.current": {
+          "index": 3,
+          "start_year": 2023,
+          "end_year": 2032,
+          "start_age": 28,
+          "pillar": "壬午",
+          "stem_ten_god": "비견",
+          "branch_ten_god": "정재"
+        }
+      }
+    },
+    {
+      "id": "fortune_1990_no_gender_2027",
+      "fn": "fortune",
+      "input": {
+        "birth": "1990-05-17",
+        "time": "07:30",
+        "year": 2027
+      },
+      "checks": {
+        "fortune.daewun_status": "not_applicable",
+        "fortune.daewun": null
+      }
+    },
+    {
+      "id": "fortune_1990_no_time_female_2027",
+      "fn": "fortune",
+      "input": {
+        "birth": "1990-05-17",
+        "gender": "female",
+        "year": 2027
+      },
+      "checks": {
+        "birth_info.time_included": false,
+        "fortune.daewun.time_included": false,
+        "fortune.daewun.approximate": true,
+        "fortune.daewun.start.days": 11.35,
+        "fortune.daewun.start.years": 3,
+        "fortune.daewun.start.months": 9,
+        "fortune.daewun.start.term": "입하"
+      }
+    },
+    {
+      "id": "fortune_1995_female_2028",
+      "fn": "fortune",
+      "input": {
+        "birth": "1995-03-12",
+        "gender": "female",
+        "year": 2028
+      },
+      "checks": {
+        "fortune.target_year": 2028,
+        "fortune.year_pillar": "戊申",
+        "fortune.notes.0": "2028년 1월(소한 2028-01-06 04:53 ~ 입춘 2028-02-04 16:30)은 2027 丁未년 癸丑월에 해당 — 2028 사주년 월운은 입춘(寅月)부터 12개월."
+      }
+    },
+    {
+      "id": "match_kimseoyeon_vs_ijihun_love",
+      "fn": "match",
+      "input": {
+        "a": {
+          "birth": "1990-05-17",
+          "time": "07:30",
+          "gender": "female",
+          "name": "김서연",
+          "hanja": "金瑞妍"
+        },
+        "b": {
+          "birth": "1992-02-01",
+          "time": "12:00",
+          "gender": "male",
+          "name": "이지훈",
+          "hanja": "李智勳"
+        },
+        "relation": "love"
+      },
+      "checks": {
+        "match.relation": "love",
+        "match.relation_ko": "연애·부부 궁합",
+        "match.score": 84.5,
+        "match.grade": "양호",
+        "match.grade_key": "good",
+        "match.breakdown_100": {
+          "day_master": 25.0,
+          "branches": 28.5,
+          "elements": 24.0,
+          "names": 7.0
+        },
+        "match.max_100": {
+          "day_master": 25.0,
+          "branches": 30.0,
+          "elements": 30.0,
+          "names": 15.0
+        },
+        "match.status": {
+          "day_master": "ok",
+          "branches": "ok",
+          "elements": "ok",
+          "names": "ok"
+        },
+        "match.day_master": {
+          "a": {
+            "gan": "壬",
+            "ko": "임수",
+            "element": "water",
+            "yin_yang": "yang"
+          },
+          "b": {
+            "gan": "丁",
+            "ko": "정화",
+            "element": "fire",
+            "yin_yang": "yin"
+          },
+          "relation": "천간 합",
+          "detail": "丁壬 합목",
+          "fraction": 1.0,
+          "note": "천간 합·충을 먼저 보고, 없으면 오행 상생·상극·비화로 본다."
+        },
+        "match.branches": {
+          "pairs": [
+            {
+              "level": "day",
+              "label": "일지(배우자궁)",
+              "weight": 0.6,
+              "a": "午",
+              "b": "未",
+              "relations": [
+                {
+                  "name": "육합",
+                  "detail": "午未"
+                }
+              ],
+              "score": 1.0
+            },
+            {
+              "level": "month",
+              "label": "월지",
+              "weight": 0.2,
+              "a": "巳",
+              "b": "丑",
+              "relations": [],
+              "score": 0.5
+            },
+            {
+              "level": "year",
+              "label": "연지",
+              "weight": 0.2,
+              "a": "午",
+              "b": "未",
+              "relations": [
+                {
+                  "name": "육합",
+                  "detail": "午未"
+                }
+              ],
+              "score": 1.0
+            }
+          ],
+          "group_relations": [
+            {
+              "type": "방합",
+              "name": "巳午未 화방",
+              "detail": "巳午未 화방",
+              "members": [
+                "巳",
+                "午",
+                "未"
+              ]
+            }
+          ],
+          "fraction": 0.95,
+          "note": "일지(배우자궁) 60% · 월지 20% · 연지 20%, 두 사람 지지가 합쳐 만든 삼합·방합은 각 +0.05 보조."
+        },
+        "match.elements": {
+          "a": {
+            "day_element": "water",
+            "deficient_ordered": [
+              "water"
+            ],
+            "excess": [],
+            "ratios": {
+              "wood": 0.146,
+              "fire": 0.293,
+              "earth": 0.159,
+              "metal": 0.268,
+              "water": 0.134
+            }
+          },
+          "b": {
+            "day_element": "fire",
+            "deficient_ordered": [
+              "wood",
+              "water"
+            ],
+            "excess": [
+              "fire",
+              "earth"
+            ],
+            "ratios": {
+              "wood": 0.024,
+              "fire": 0.386,
+              "earth": 0.313,
+              "metal": 0.253,
+              "water": 0.024
+            }
+          },
+          "a_filled_by_b": [],
+          "b_filled_by_a": [
+            {
+              "element": "wood",
+              "element_ko": "목",
+              "a_ratio": 0.146,
+              "b_ratio": 0.024
+            },
+            {
+              "element": "water",
+              "element_ko": "수",
+              "a_ratio": 0.134,
+              "b_ratio": 0.024
+            }
+          ],
+          "excess_conflict": [],
+          "fraction": 0.8,
+          "note": "상대의 오행 비율이 12% 이상이고 내 비율보다 높을 때 '부족 오행을 채워 준다'로 계산. 과다 오행이 겹치면 감점."
+        },
+        "match.names": {
+          "applicable": true,
+          "a": {
+            "name": "김서연",
+            "hanja": "金瑞妍",
+            "elements": [
+              "wood",
+              "metal",
+              "earth",
+              "metal",
+              "metal",
+              "earth"
+            ],
+            "sound_elements": [
+              "wood",
+              "metal",
+              "earth"
+            ],
+            "hanja_elements": [
+              "metal",
+              "metal",
+              "earth"
+            ]
+          },
+          "b": {
+            "name": "이지훈",
+            "hanja": "李智勳",
+            "elements": [
+              "earth",
+              "metal",
+              "earth",
+              "wood",
+              "fire"
+            ],
+            "sound_elements": [
+              "earth",
+              "metal",
+              "earth"
+            ],
+            "hanja_elements": [
+              "wood",
+              "fire"
+            ]
+          },
+          "pair_count": 30,
+          "counts": {
+            "forward": 3,
+            "reverse": 8,
+            "same": 8,
+            "control": 11
+          },
+          "average": -0.1333,
+          "fraction": 0.4667,
+          "note": "두 사람 이름의 음령오행(초성)과 한자 자원오행 쌍을 모두 비교한 평균 — 참고 보조 점수."
+        },
+        "match.strengths": [
+          "두 사람의 일간이 천간합(丁壬 합목)을 이루어 서로 끌리는 정서적 인연이 강한 조합으로 해석됩니다.",
+          "일지(배우자궁)가 육합(일지(배우자궁) 午未)을 이루어 정서적 결속과 생활 리듬의 조화가 좋은 조합으로 해석됩니다.",
+          "연지가 육합(연지 午未)을 이루어 가족·사회적 배경에서 호응을 얻기 쉬운 조합으로 해석됩니다.",
+          "두 사람의 지지가 합쳐져 방합(巳午未 화방)을 이루어 같은 방향의 삶을 살아가기 쉬운 조합으로 해석됩니다.",
+          "B에게 부족한 오행을 A가 채워 주어 서로를 보완하는 균형 있는 조합으로 해석됩니다."
+        ],
+        "match.cautions": [],
+        "match.advice": {
+          "summary": "잘 맞는 부분은 살리고 다른 생활 리듬은 대화로 조율하면 안정적인 관계를 이어 가기 좋습니다.",
+          "tips": [
+            "기념일·생일처럼 서로를 챙기는 작은 약속을 지키는 것이 도움이 됩니다.",
+            "서운한 일은 쌓아 두지 말고 그날그날 표현하세요."
+          ]
+        },
+        "match.notes": [
+          "궁합 점수는 전통 해석 요소를 규칙 기반으로 합산한 참고 지표이며 관계의 성패를 단정하지 않습니다.",
+          "관계 모드(연애·비즈니스·일반)에 따라 같은 계산 결과를 다른 관점의 문구로 풀어냅니다.",
+          "생년월일시·이름은 계산에만 쓰고 저장하지 않습니다.",
+          "월지 사이에 두드러진 합·충이 없어 생활 환경의 차이가 크지 않은 조합으로 해석됩니다.",
+          "두 사람의 이름 음령오행·한자 오행이 무난하게 어울리는 편으로 해석됩니다."
+        ]
+      }
+    },
+    {
+      "id": "match_kimseoyeon_vs_ijihun_business",
+      "fn": "match",
+      "input": {
+        "a": {
+          "birth": "1990-05-17",
+          "time": "07:30",
+          "gender": "female",
+          "name": "김서연",
+          "hanja": "金瑞妍"
+        },
+        "b": {
+          "birth": "1992-02-01",
+          "time": "12:00",
+          "gender": "male",
+          "name": "이지훈",
+          "hanja": "李智勳"
+        },
+        "relation": "business"
+      },
+      "checks": {
+        "match.relation": "business",
+        "match.relation_ko": "비즈니스·동업 궁합",
+        "match.score": 84.5,
+        "match.breakdown_100": {
+          "day_master": 25.0,
+          "branches": 28.5,
+          "elements": 24.0,
+          "names": 7.0
+        },
+        "match.strengths.0": "두 사람의 일간이 천간합(丁壬 합목)을 이루어 신뢰와 협력의 바탕이 단단한 동업 조합으로 해석됩니다.",
+        "match.advice": {
+          "summary": "강점이 보완되는 조합이니 의사결정권과 책임 범위를 분명히 나누면 안정적으로 성과를 낼 수 있습니다.",
+          "tips": [
+            "중요한 합의는 구두가 아니라 문서·메신저 기록으로 남기는 것이 좋습니다.",
+            "역할·수익 배분은 시작할 때 합의하고 바뀌면 즉시 갱신하세요."
+          ]
+        }
+      }
+    },
+    {
+      "id": "match_kimseoyeon_vs_ijihun_general",
+      "fn": "match",
+      "input": {
+        "a": {
+          "birth": "1990-05-17",
+          "time": "07:30",
+          "gender": "female",
+          "name": "김서연",
+          "hanja": "金瑞妍"
+        },
+        "b": {
+          "birth": "1992-02-01",
+          "time": "12:00",
+          "gender": "male",
+          "name": "이지훈",
+          "hanja": "李智勳"
+        },
+        "relation": "general"
+      },
+      "checks": {
+        "match.relation": "general",
+        "match.relation_ko": "일반 궁합",
+        "match.score": 84.5,
+        "match.breakdown_100": {
+          "day_master": 25.0,
+          "branches": 28.5,
+          "elements": 24.0,
+          "names": 7.0
+        },
+        "match.strengths.0": "두 사람의 일간이 천간합(丁壬 합목)을 이루어 자연스럽게 가까워지기 쉬운 조합으로 해석됩니다.",
+        "match.advice": {
+          "summary": "편하게 어울리는 인연이니 상대의 영역을 존중하며 오래 이어 가기 좋습니다.",
+          "tips": [
+            "서로 다른 점을 비교하기보다 함께 배울 수 있는 주제를 찾아 보세요.",
+            "오랜 만남일수록 고마운 마음을 짧게라도 표현하면 좋습니다."
+          ]
+        }
+      }
+    },
+    {
+      "id": "match_kimseoyeon_vs_1992-01-01_no_names_love",
+      "fn": "match",
+      "input": {
+        "a": {
+          "birth": "1990-05-17",
+          "time": "07:30",
+          "gender": "female",
+          "name": "김서연",
+          "hanja": "金瑞妍"
+        },
+        "b": {
+          "birth": "1992-01-01",
+          "time": "12:00",
+          "gender": "male"
+        },
+        "relation": "love"
+      },
+      "checks": {
+        "match.relation": "love",
+        "match.score": 45.6,
+        "match.grade": "상충 요소 있음",
+        "match.grade_key": "low",
+        "match.breakdown_100": {
+          "day_master": 2.9,
+          "branches": 14.5,
+          "elements": 28.2
+        },
+        "match.max_100": {
+          "day_master": 29.4,
+          "branches": 35.3,
+          "elements": 35.3
+        },
+        "match.status": {
+          "day_master": "ok",
+          "branches": "ok",
+          "elements": "ok",
+          "names": "not_applicable"
+        },
+        "match.day_master": {
+          "a": {
+            "gan": "壬",
+            "ko": "임수",
+            "element": "water",
+            "yin_yang": "yang"
+          },
+          "b": {
+            "gan": "丙",
+            "ko": "병화",
+            "element": "fire",
+            "yin_yang": "yang"
+          },
+          "relation": "천간 충",
+          "detail": "丙壬 충",
+          "fraction": 0.1,
+          "note": "천간 합·충을 먼저 보고, 없으면 오행 상생·상극·비화로 본다."
+        },
+        "match.branches.pairs": [
+          {
+            "level": "day",
+            "label": "일지(배우자궁)",
+            "weight": 0.6,
+            "a": "午",
+            "b": "子",
+            "relations": [
+              {
+                "name": "충",
+                "detail": "子午"
+              }
+            ],
+            "score": 0.1
+          },
+          {
+            "level": "month",
+            "label": "월지",
+            "weight": 0.2,
+            "a": "巳",
+            "b": "子",
+            "relations": [],
+            "score": 0.5
+          },
+          {
+            "level": "year",
+            "label": "연지",
+            "weight": 0.2,
+            "a": "午",
+            "b": "未",
+            "relations": [
+              {
+                "name": "육합",
+                "detail": "午未"
+              }
+            ],
+            "score": 1.0
+          }
+        ],
+        "match.branches.group_relations": [
+          {
+            "type": "방합",
+            "name": "巳午未 화방",
+            "detail": "巳午未 화방",
+            "members": [
+              "巳",
+              "午",
+              "未"
+            ]
+          }
+        ],
+        "match.branches.fraction": 0.41,
+        "match.elements.a_filled_by_b": [
+          {
+            "element": "water",
+            "element_ko": "수",
+            "a_ratio": 0.134,
+            "b_ratio": 0.208
+          }
+        ],
+        "match.elements.b_filled_by_a": [
+          {
+            "element": "earth",
+            "element_ko": "토",
+            "a_ratio": 0.159,
+            "b_ratio": 0.13
+          }
+        ],
+        "match.elements.excess_conflict": [],
+        "match.elements.fraction": 0.8,
+        "match.names": null,
+        "match.strengths": [
+          "연지가 육합(연지 午未)을 이루어 가족·사회적 배경에서 호응을 얻기 쉬운 조합으로 해석됩니다.",
+          "두 사람의 지지가 합쳐져 방합(巳午未 화방)을 이루어 같은 방향의 삶을 살아가기 쉬운 조합으로 해석됩니다.",
+          "A에게 부족한 오행을 B가 채워 주어 A가 B와 함께할 때 안정감을 느끼기 쉬운 조합으로 해석됩니다.",
+          "B에게 부족한 오행을 A가 채워 주어 서로를 보완하는 균형 있는 조합으로 해석됩니다."
+        ],
+        "match.cautions": [
+          "두 사람의 일간이 천간충(丙壬 충)을 이루어 생각과 표현 방식이 정면으로 부딪칠 수 있어 여유 있는 소통이 필요하다고 봅니다.",
+          "일지(배우자궁)가 충(일지(배우자궁) 子午)을 이루어 생활 리듬과 가치관에서 부딪칠 수 있어 대화로 차이를 조율해야 한다고 봅니다."
+        ],
+        "match.notes": [
+          "궁합 점수는 전통 해석 요소를 규칙 기반으로 합산한 참고 지표이며 관계의 성패를 단정하지 않습니다.",
+          "관계 모드(연애·비즈니스·일반)에 따라 같은 계산 결과를 다른 관점의 문구로 풀어냅니다.",
+          "생년월일시·이름은 계산에만 쓰고 저장하지 않습니다.",
+          "두 사람 이름이 모두 입력되지 않아 이름 조화를 제외하고 나머지 항목으로 100점 정규화했습니다.",
+          "월지 사이에 두드러진 합·충이 없어 생활 환경의 차이가 크지 않은 조합으로 해석됩니다."
+        ]
+      }
+    },
+    {
+      "id": "match_kimseoyeon_vs_parkminsu_hangul_love",
+      "fn": "match",
+      "input": {
+        "a": {
+          "birth": "1990-05-17",
+          "time": "07:30",
+          "gender": "female",
+          "name": "김서연",
+          "hanja": "金瑞妍"
+        },
+        "b": {
+          "birth": "1992-02-06",
+          "time": "12:00",
+          "gender": "male",
+          "name": "박민수"
+        },
+        "relation": "love"
+      },
+      "checks": {
+        "match.score": 53.0,
+        "match.grade": "상충 요소 있음",
+        "match.grade_key": "low",
+        "match.day_master.relation": "같은 오행",
+        "match.day_master.fraction": 0.6,
+        "match.elements.a_filled_by_b": [
+          {
+            "element": "water",
+            "element_ko": "수",
+            "a_ratio": 0.134,
+            "b_ratio": 0.5
+          }
+        ],
+        "match.elements.b_filled_by_a": [
+          {
+            "element": "earth",
+            "element_ko": "토",
+            "a_ratio": 0.159,
+            "b_ratio": 0.05
+          }
+        ],
+        "match.elements.fraction": 0.8,
+        "match.names.applicable": true,
+        "match.names.b.hanja": "",
+        "match.names.fraction": 0.6111,
+        "match.strengths": [
+          "A에게 부족한 오행을 B가 채워 주어 A가 B와 함께할 때 안정감을 느끼기 쉬운 조합으로 해석됩니다.",
+          "B에게 부족한 오행을 A가 채워 주어 서로를 보완하는 균형 있는 조합으로 해석됩니다."
+        ]
+      }
+    }
+  ]
+}

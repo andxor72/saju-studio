@@ -1,0 +1,438 @@
+{
+ "meta": {
+  "name": "81수리 (원형이정 4격 참고표)",
+  "version": "0.2.0",
+  "source": "81수리는 일본 구마사키 겐오(熊崎健翁)가 1929년 성명학을 정리하면서 널리 퍼진 체계로 알려져 있으나 공신력 있는 단일 원전은 확인하지 못했다. 등급·격 이름 대조에 쓴 공개 표: https://sajuabc.com/성명학-수리-해설/ (확인일 2026-12-20). 보조 대조: https://duckming.com/bbs/board.php?bo_table=SM&wr_id=994 (확인일 2026-12-20), https://www.irum.com/Resource/Notify/10155 (확인일 2026-12-20, 77 누락). Schools differ in names and in 길/흉 judgments; this table is used only as a low-weight reference score.",
+  "note": "'흉' is never shown as a prediction — output only says '전통 수리 기준 주의'. 기준 표(sajuabc)에서 71 만달격은 '길'이지만 출처가 갈리므로 disputed로 유지한다. 51 격 이름은 춘추격(출처에 따라 길흉격·만성격으로도 표기), 43이 성쇠격이다.",
+  "scoring_points": {
+   "길": 1.0,
+   "반길": 0.5,
+   "평": 0.25,
+   "반흉": 0.0,
+   "흉": 0.0
+  },
+  "rules_version": "simple-v1",
+  "disputed_numbers": [
+   51,
+   55,
+   71,
+   78
+  ],
+  "disputed_note": "51(춘추격)·55(외길격)·71(만달격)·78(무력격)은 출처에 따라 길·흉 분류가 갈리는 수(disputed). 77(전후격)은 확인 가능한 출처가 모두 반길이어 disputed에서 뺐다. 분류를 단정하지 않고 출력에 갈림 표시만 한다."
+ },
+ "grids": {
+  "1": {
+   "name": "태초격",
+   "grade": "대길",
+   "class": "길"
+  },
+  "2": {
+   "name": "분리격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "3": {
+   "name": "명예격",
+   "grade": "길",
+   "class": "길"
+  },
+  "4": {
+   "name": "부정격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "5": {
+   "name": "복록격",
+   "grade": "대길",
+   "class": "길"
+  },
+  "6": {
+   "name": "계승격",
+   "grade": "길",
+   "class": "길"
+  },
+  "7": {
+   "name": "독립격",
+   "grade": "길",
+   "class": "길"
+  },
+  "8": {
+   "name": "발전격",
+   "grade": "길",
+   "class": "길"
+  },
+  "9": {
+   "name": "궁박격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "10": {
+   "name": "공허격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "11": {
+   "name": "신성격",
+   "grade": "대길",
+   "class": "길"
+  },
+  "12": {
+   "name": "박약격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "13": {
+   "name": "지모격",
+   "grade": "대길",
+   "class": "길"
+  },
+  "14": {
+   "name": "이산격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "15": {
+   "name": "통솔격",
+   "grade": "대길",
+   "class": "길"
+  },
+  "16": {
+   "name": "덕망격",
+   "grade": "대길",
+   "class": "길"
+  },
+  "17": {
+   "name": "건창격",
+   "grade": "길",
+   "class": "길"
+  },
+  "18": {
+   "name": "발전격",
+   "grade": "길",
+   "class": "길"
+  },
+  "19": {
+   "name": "중고격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "20": {
+   "name": "허망격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "21": {
+   "name": "두령격",
+   "grade": "대길",
+   "class": "길"
+  },
+  "22": {
+   "name": "중절격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "23": {
+   "name": "혁신격",
+   "grade": "대길",
+   "class": "길"
+  },
+  "24": {
+   "name": "입신격",
+   "grade": "대길",
+   "class": "길"
+  },
+  "25": {
+   "name": "건실격",
+   "grade": "길",
+   "class": "길"
+  },
+  "26": {
+   "name": "영웅격",
+   "grade": "반흉",
+   "class": "반흉"
+  },
+  "27": {
+   "name": "중단격",
+   "grade": "반흉",
+   "class": "반흉"
+  },
+  "28": {
+   "name": "파란격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "29": {
+   "name": "지혜격",
+   "grade": "길",
+   "class": "길"
+  },
+  "30": {
+   "name": "부몽격",
+   "grade": "반길",
+   "class": "반길"
+  },
+  "31": {
+   "name": "온옥격",
+   "grade": "대길",
+   "class": "길"
+  },
+  "32": {
+   "name": "요행격",
+   "grade": "길",
+   "class": "길"
+  },
+  "33": {
+   "name": "승천격",
+   "grade": "대길",
+   "class": "길"
+  },
+  "34": {
+   "name": "파멸격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "35": {
+   "name": "평범격",
+   "grade": "길",
+   "class": "길"
+  },
+  "36": {
+   "name": "의협격",
+   "grade": "반흉",
+   "class": "반흉"
+  },
+  "37": {
+   "name": "인덕격",
+   "grade": "길",
+   "class": "길"
+  },
+  "38": {
+   "name": "문예격",
+   "grade": "길",
+   "class": "길"
+  },
+  "39": {
+   "name": "장성격",
+   "grade": "대길",
+   "class": "길"
+  },
+  "40": {
+   "name": "무능격",
+   "grade": "반흉",
+   "class": "반흉"
+  },
+  "41": {
+   "name": "덕망격",
+   "grade": "대길",
+   "class": "길"
+  },
+  "42": {
+   "name": "고행격",
+   "grade": "반흉",
+   "class": "반흉"
+  },
+  "43": {
+   "name": "산재격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "44": {
+   "name": "마장격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "45": {
+   "name": "순풍격",
+   "grade": "대길",
+   "class": "길"
+  },
+  "46": {
+   "name": "부지격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "47": {
+   "name": "출세격",
+   "grade": "대길",
+   "class": "길"
+  },
+  "48": {
+   "name": "유덕격",
+   "grade": "대길",
+   "class": "길"
+  },
+  "49": {
+   "name": "은퇴격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "50": {
+   "name": "불우격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "51": {
+   "name": "춘추격",
+   "grade": "반길",
+   "class": "반길",
+   "disputed": true,
+   "disputed_note": "출처에 따라 분류가 갈림 (반길·반흉·길)"
+  },
+  "52": {
+   "name": "시승격",
+   "grade": "대길",
+   "class": "길"
+  },
+  "53": {
+   "name": "내허격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "54": {
+   "name": "무공격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "55": {
+   "name": "외길격",
+   "grade": "반길",
+   "class": "반길",
+   "disputed": true,
+   "disputed_note": "출처에 따라 분류가 갈림 (흉·반길·흉)"
+  },
+  "56": {
+   "name": "한탄격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "57": {
+   "name": "노력격",
+   "grade": "길",
+   "class": "길"
+  },
+  "58": {
+   "name": "후영격",
+   "grade": "반길",
+   "class": "반길"
+  },
+  "59": {
+   "name": "불우격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "60": {
+   "name": "암흑격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "61": {
+   "name": "영화격",
+   "grade": "길",
+   "class": "길"
+  },
+  "62": {
+   "name": "고독격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "63": {
+   "name": "호운격",
+   "grade": "대길",
+   "class": "길"
+  },
+  "64": {
+   "name": "침체격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "65": {
+   "name": "휘양격",
+   "grade": "대길",
+   "class": "길"
+  },
+  "66": {
+   "name": "망세격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "67": {
+   "name": "통달격",
+   "grade": "대길",
+   "class": "길"
+  },
+  "68": {
+   "name": "명지격",
+   "grade": "대길",
+   "class": "길"
+  },
+  "69": {
+   "name": "종말격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "70": {
+   "name": "공허격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "71": {
+   "name": "만달격",
+   "grade": "반길",
+   "class": "반길",
+   "disputed": true,
+   "disputed_note": "출처에 따라 분류가 갈림 (반길·길·흉)"
+  },
+  "72": {
+   "name": "상반격",
+   "grade": "반흉",
+   "class": "반흉"
+  },
+  "73": {
+   "name": "평길격",
+   "grade": "길",
+   "class": "길"
+  },
+  "74": {
+   "name": "우매격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "75": {
+   "name": "정수격",
+   "grade": "반길",
+   "class": "반길"
+  },
+  "76": {
+   "name": "선곤격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "77": {
+   "name": "전후격",
+   "grade": "반길",
+   "class": "반길"
+  },
+  "78": {
+   "name": "무력격",
+   "grade": "반흉",
+   "class": "반흉",
+   "disputed": true,
+   "disputed_note": "출처에 따라 분류가 갈림 (반길·반길·흉)"
+  },
+  "79": {
+   "name": "종극격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "80": {
+   "name": "은둔격",
+   "grade": "흉",
+   "class": "흉"
+  },
+  "81": {
+   "name": "환원격",
+   "grade": "대길",
+   "class": "길"
+  }
+ }
+}

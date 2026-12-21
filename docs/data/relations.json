@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "name": "천간·지지 관계 규칙표 (합·충·형·파·해·원진·삼합·방합)",
+    "version": "1.0.0",
+    "rules_version": "saju-v1",
+    "checked": "2026-12-21",
+    "sources": [
+      {"url": "https://sajuclass.com/dict/hapchung/", "note": "천간합 5·천간충 4, 육합 6·삼합 4·방합 4, 충 6·형·파 6·해 6·원진 6", "checked": "2026-12-21"},
+      {"url": "https://secretsaju.com/encyclopedia/jiji-relations", "note": "지지 두 글자 관계표, 자형(辰辰·午午·酉酉·亥亥), 반합 정의(가운데 왕지 포함 두 글자)", "checked": "2026-12-21"},
+      {"url": "https://sajuplus.tistory.com/1399", "note": "합·충·형·파·해·원진 조견표 교차 확인", "checked": "2026-12-21"}
+    ],
+    "note": "합화(합이 되어 오행으로 변하는지)는 월지·주변 글자에 따라 학파 차이가 커 판정하지 않는다. 午未 육합의 화/토 속성, 삼합·방합의 세기 순서도 학파 차이가 있음을 메모로 남긴다. 같은 글자가 겹칠 때 형이 되는 것은 辰·午·酉·亥 네 글자(자형)뿐이다."
+  },
+  "gan_combine": [
+    {"pair": ["甲", "己"], "result": "土", "result_element": "earth", "name": "甲己 합토"},
+    {"pair": ["乙", "庚"], "result": "金", "result_element": "metal", "name": "乙庚 합금"},
+    {"pair": ["丙", "辛"], "result": "水", "result_element": "water", "name": "丙辛 합수"},
+    {"pair": ["丁", "壬"], "result": "木", "result_element": "wood", "name": "丁壬 합목"},
+    {"pair": ["戊", "癸"], "result": "火", "result_element": "fire", "name": "戊癸 합화"}
+  ],
+  "gan_clash": [
+    {"pair": ["甲", "庚"], "name": "甲庚 충"},
+    {"pair": ["乙", "辛"], "name": "乙辛 충"},
+    {"pair": ["丙", "壬"], "name": "丙壬 충"},
+    {"pair": ["丁", "癸"], "name": "丁癸 충"}
+  ],
+  "branch_six_combine": [
+    {"pair": ["子", "丑"], "result": "土", "name": "子丑 육합"},
+    {"pair": ["寅", "亥"], "result": "木", "name": "寅亥 육합"},
+    {"pair": ["卯", "戌"], "result": "火", "name": "卯戌 육합"},
+    {"pair": ["辰", "酉"], "result": "金", "name": "辰酉 육합"},
+    {"pair": ["巳", "申"], "result": "水", "name": "巳申 육합"},
+    {"pair": ["午", "未"], "result": "土", "name": "午未 육합", "note": "일설 火"}
+  ],
+  "branch_clash": [
+    {"pair": ["子", "午"], "name": "子午 충"},
+    {"pair": ["丑", "未"], "name": "丑未 충"},
+    {"pair": ["寅", "申"], "name": "寅申 충"},
+    {"pair": ["卯", "酉"], "name": "卯酉 충"},
+    {"pair": ["辰", "戌"], "name": "辰戌 충"},
+    {"pair": ["巳", "亥"], "name": "巳亥 충"}
+  ],
+  "branch_punishment": [
+    {"members": ["寅", "巳", "申"], "name": "寅巳申 삼형", "kind": "삼형"},
+    {"members": ["丑", "戌", "未"], "name": "丑戌未 삼형", "kind": "삼형"},
+    {"members": ["子", "卯"], "name": "子卯 상형", "kind": "상형"},
+    {"members": ["辰"], "name": "辰辰 자형", "kind": "자형"},
+    {"members": ["午"], "name": "午午 자형", "kind": "자형"},
+    {"members": ["酉"], "name": "酉酉 자형", "kind": "자형"},
+    {"members": ["亥"], "name": "亥亥 자형", "kind": "자형"}
+  ],
+  "branch_break": [
+    {"pair": ["子", "酉"], "name": "子酉 파"},
+    {"pair": ["丑", "辰"], "name": "丑辰 파"},
+    {"pair": ["寅", "亥"], "name": "寅亥 파"},
+    {"pair": ["卯", "午"], "name": "卯午 파"},
+    {"pair": ["巳", "申"], "name": "巳申 파"},
+    {"pair": ["未", "戌"], "name": "未戌 파"}
+  ],
+  "branch_harm": [
+    {"pair": ["子", "未"], "name": "子未 해"},
+    {"pair": ["丑", "午"], "name": "丑午 해"},
+    {"pair": ["寅", "巳"], "name": "寅巳 해"},
+    {"pair": ["卯", "辰"], "name": "卯辰 해"},
+    {"pair": ["申", "亥"], "name": "申亥 해"},
+    {"pair": ["酉", "戌"], "name": "酉戌 해"}
+  ],
+  "branch_wonjin": [
+    {"pair": ["子", "未"], "name": "子未 원진"},
+    {"pair": ["丑", "午"], "name": "丑午 원진"},
+    {"pair": ["寅", "酉"], "name": "寅酉 원진"},
+    {"pair": ["卯", "申"], "name": "卯申 원진"},
+    {"pair": ["辰", "亥"], "name": "辰亥 원진"},
+    {"pair": ["巳", "戌"], "name": "巳戌 원진"}
+  ],
+  "branch_trine": [
+    {"members": ["申", "子", "辰"], "middle": "子", "element": "water", "result": "水", "name": "申子辰 수국"},
+    {"members": ["寅", "午", "戌"], "middle": "午", "element": "fire", "result": "火", "name": "寅午戌 화국"},
+    {"members": ["巳", "酉", "丑"], "middle": "酉", "element": "metal", "result": "金", "name": "巳酉丑 금국"},
+    {"members": ["亥", "卯", "未"], "middle": "卯", "element": "wood", "result": "木", "name": "亥卯未 목국"}
+  ],
+  "branch_direction": [
+    {"members": ["寅", "卯", "辰"], "element": "wood", "result": "木", "name": "寅卯辰 목방"},
+    {"members": ["巳", "午", "未"], "element": "fire", "result": "火", "name": "巳午未 화방"},
+    {"members": ["申", "酉", "戌"], "element": "metal", "result": "金", "name": "申酉戌 금방"},
+    {"members": ["亥", "子", "丑"], "element": "water", "result": "水", "name": "亥子丑 수방"}
+  ]
+}

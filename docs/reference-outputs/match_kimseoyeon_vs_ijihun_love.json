@@ -1,0 +1,261 @@
+{
+  "birth_info": {
+    "a": {
+      "time_included": true,
+      "saju_year": 1990,
+      "month_term": {
+        "name": "입하",
+        "month": "사월",
+        "at": "1990-05-06 03:31"
+      },
+      "boundary": false,
+      "utc_offset": "UTC+09:00",
+      "time_adjusted": false,
+      "dst_applied": false,
+      "notes": []
+    },
+    "b": {
+      "time_included": true,
+      "saju_year": 1991,
+      "month_term": {
+        "name": "소한",
+        "month": "축월",
+        "at": "1992-01-06 11:07"
+      },
+      "boundary": false,
+      "utc_offset": "UTC+09:00",
+      "time_adjusted": false,
+      "dst_applied": false,
+      "notes": []
+    }
+  },
+  "match": {
+    "relation": "love",
+    "relation_ko": "연애·부부 궁합",
+    "score": 84.5,
+    "score_max": 100,
+    "grade": "양호",
+    "grade_key": "good",
+    "breakdown_100": {
+      "day_master": 25.0,
+      "branches": 28.5,
+      "elements": 24.0,
+      "names": 7.0
+    },
+    "max_100": {
+      "day_master": 25.0,
+      "branches": 30.0,
+      "elements": 30.0,
+      "names": 15.0
+    },
+    "status": {
+      "day_master": "ok",
+      "branches": "ok",
+      "elements": "ok",
+      "names": "ok"
+    },
+    "day_master": {
+      "a": {
+        "gan": "壬",
+        "ko": "임수",
+        "element": "water",
+        "yin_yang": "yang"
+      },
+      "b": {
+        "gan": "丁",
+        "ko": "정화",
+        "element": "fire",
+        "yin_yang": "yin"
+      },
+      "relation": "천간 합",
+      "detail": "丁壬 합목",
+      "fraction": 1.0,
+      "note": "천간 합·충을 먼저 보고, 없으면 오행 상생·상극·비화로 본다."
+    },
+    "branches": {
+      "pairs": [
+        {
+          "level": "day",
+          "label": "일지(배우자궁)",
+          "weight": 0.6,
+          "a": "午",
+          "b": "未",
+          "relations": [
+            {
+              "name": "육합",
+              "detail": "午未"
+            }
+          ],
+          "score": 1.0
+        },
+        {
+          "level": "month",
+          "label": "월지",
+          "weight": 0.2,
+          "a": "巳",
+          "b": "丑",
+          "relations": [],
+          "score": 0.5
+        },
+        {
+          "level": "year",
+          "label": "연지",
+          "weight": 0.2,
+          "a": "午",
+          "b": "未",
+          "relations": [
+            {
+              "name": "육합",
+              "detail": "午未"
+            }
+          ],
+          "score": 1.0
+        }
+      ],
+      "group_relations": [
+        {
+          "type": "방합",
+          "name": "巳午未 화방",
+          "detail": "巳午未 화방",
+          "members": [
+            "巳",
+            "午",
+            "未"
+          ]
+        }
+      ],
+      "fraction": 0.95,
+      "note": "일지(배우자궁) 60% · 월지 20% · 연지 20%, 두 사람 지지가 합쳐 만든 삼합·방합은 각 +0.05 보조."
+    },
+    "elements": {
+      "a": {
+        "day_element": "water",
+        "deficient_ordered": [
+          "water"
+        ],
+        "excess": [],
+        "ratios": {
+          "wood": 0.146,
+          "fire": 0.293,
+          "earth": 0.159,
+          "metal": 0.268,
+          "water": 0.134
+        }
+      },
+      "b": {
+        "day_element": "fire",
+        "deficient_ordered": [
+          "wood",
+          "water"
+        ],
+        "excess": [
+          "fire",
+          "earth"
+        ],
+        "ratios": {
+          "wood": 0.024,
+          "fire": 0.386,
+          "earth": 0.313,
+          "metal": 0.253,
+          "water": 0.024
+        }
+      },
+      "a_filled_by_b": [],
+      "b_filled_by_a": [
+        {
+          "element": "wood",
+          "element_ko": "목",
+          "a_ratio": 0.146,
+          "b_ratio": 0.024
+        },
+        {
+          "element": "water",
+          "element_ko": "수",
+          "a_ratio": 0.134,
+          "b_ratio": 0.024
+        }
+      ],
+      "excess_conflict": [],
+      "fraction": 0.8,
+      "note": "상대의 오행 비율이 12% 이상이고 내 비율보다 높을 때 '부족 오행을 채워 준다'로 계산. 과다 오행이 겹치면 감점."
+    },
+    "names": {
+      "applicable": true,
+      "a": {
+        "name": "김서연",
+        "hanja": "金瑞妍",
+        "elements": [
+          "wood",
+          "metal",
+          "earth",
+          "metal",
+          "metal",
+          "earth"
+        ],
+        "sound_elements": [
+          "wood",
+          "metal",
+          "earth"
+        ],
+        "hanja_elements": [
+          "metal",
+          "metal",
+          "earth"
+        ]
+      },
+      "b": {
+        "name": "이지훈",
+        "hanja": "李智勳",
+        "elements": [
+          "earth",
+          "metal",
+          "earth",
+          "wood",
+          "fire"
+        ],
+        "sound_elements": [
+          "earth",
+          "metal",
+          "earth"
+        ],
+        "hanja_elements": [
+          "wood",
+          "fire"
+        ]
+      },
+      "pair_count": 30,
+      "counts": {
+        "forward": 3,
+        "reverse": 8,
+        "same": 8,
+        "control": 11
+      },
+      "average": -0.1333,
+      "fraction": 0.4667,
+      "note": "두 사람 이름의 음령오행(초성)과 한자 자원오행 쌍을 모두 비교한 평균 — 참고 보조 점수."
+    },
+    "strengths": [
+      "두 사람의 일간이 천간합(丁壬 합목)을 이루어 서로 끌리는 정서적 인연이 강한 조합으로 해석됩니다.",
+      "일지(배우자궁)가 육합(일지(배우자궁) 午未)을 이루어 정서적 결속과 생활 리듬의 조화가 좋은 조합으로 해석됩니다.",
+      "연지가 육합(연지 午未)을 이루어 가족·사회적 배경에서 호응을 얻기 쉬운 조합으로 해석됩니다.",
+      "두 사람의 지지가 합쳐져 방합(巳午未 화방)을 이루어 같은 방향의 삶을 살아가기 쉬운 조합으로 해석됩니다.",
+      "B에게 부족한 오행을 A가 채워 주어 서로를 보완하는 균형 있는 조합으로 해석됩니다."
+    ],
+    "cautions": [],
+    "notes": [
+      "궁합 점수는 전통 해석 요소를 규칙 기반으로 합산한 참고 지표이며 관계의 성패를 단정하지 않습니다.",
+      "관계 모드(연애·비즈니스·일반)에 따라 같은 계산 결과를 다른 관점의 문구로 풀어냅니다.",
+      "생년월일시·이름은 계산에만 쓰고 저장하지 않습니다.",
+      "월지 사이에 두드러진 합·충이 없어 생활 환경의 차이가 크지 않은 조합으로 해석됩니다.",
+      "두 사람의 이름 음령오행·한자 오행이 무난하게 어울리는 편으로 해석됩니다."
+    ],
+    "advice": {
+      "summary": "잘 맞는 부분은 살리고 다른 생활 리듬은 대화로 조율하면 안정적인 관계를 이어 가기 좋습니다.",
+      "tips": [
+        "기념일·생일처럼 서로를 챙기는 작은 약속을 지키는 것이 도움이 됩니다.",
+        "서운한 일은 쌓아 두지 말고 그날그날 표현하세요."
+      ]
+    },
+    "disclaimer": "전통 해석의 참고이며 미래를 단정하지 않음. 투자·의료·법률 판단을 대체하지 않음."
+  }
+}

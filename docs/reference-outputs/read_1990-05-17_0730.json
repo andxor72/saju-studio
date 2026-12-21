@@ -1,0 +1,292 @@
+{
+  "birth_info": {
+    "time_included": true,
+    "saju_year": 1990,
+    "month_term": {
+      "name": "입하",
+      "month": "사월",
+      "at": "1990-05-06 03:31"
+    },
+    "boundary": false,
+    "utc_offset": "UTC+09:00",
+    "time_adjusted": false,
+    "dst_applied": false,
+    "notes": []
+  },
+  "saju": {
+    "pillars": {
+      "year": "庚午",
+      "month": "辛巳",
+      "day": "壬午",
+      "hour": "甲辰"
+    },
+    "day_master": {
+      "gan": "壬",
+      "ko": "임수",
+      "element": "water",
+      "yin_yang": "yang"
+    },
+    "hidden_stems": {
+      "year": [
+        {
+          "gan": "丁",
+          "element": "fire",
+          "ten_god": "정재",
+          "weight": 0.8
+        },
+        {
+          "gan": "己",
+          "element": "earth",
+          "ten_god": "정관",
+          "weight": 0.2
+        }
+      ],
+      "month": [
+        {
+          "gan": "丙",
+          "element": "fire",
+          "ten_god": "편재",
+          "weight": 0.8
+        },
+        {
+          "gan": "庚",
+          "element": "metal",
+          "ten_god": "편인",
+          "weight": 0.2
+        },
+        {
+          "gan": "戊",
+          "element": "earth",
+          "ten_god": "칠살",
+          "weight": 0.1
+        }
+      ],
+      "day": [
+        {
+          "gan": "丁",
+          "element": "fire",
+          "ten_god": "정재",
+          "weight": 0.8
+        },
+        {
+          "gan": "己",
+          "element": "earth",
+          "ten_god": "정관",
+          "weight": 0.2
+        }
+      ],
+      "hour": [
+        {
+          "gan": "戊",
+          "element": "earth",
+          "ten_god": "칠살",
+          "weight": 0.8
+        },
+        {
+          "gan": "乙",
+          "element": "wood",
+          "ten_god": "상관",
+          "weight": 0.2
+        },
+        {
+          "gan": "癸",
+          "element": "water",
+          "ten_god": "겁재",
+          "weight": 0.1
+        }
+      ]
+    },
+    "ten_gods": {
+      "by_pillar": {
+        "year": {
+          "stem": "편인",
+          "hidden": [
+            "정재",
+            "정관"
+          ]
+        },
+        "month": {
+          "stem": "정인",
+          "hidden": [
+            "편재",
+            "편인",
+            "칠살"
+          ]
+        },
+        "day": {
+          "stem": "일간",
+          "hidden": [
+            "정재",
+            "정관"
+          ]
+        },
+        "hour": {
+          "stem": "식신",
+          "hidden": [
+            "칠살",
+            "상관",
+            "겁재"
+          ]
+        }
+      },
+      "weighted": {
+        "비견": 0.0,
+        "겁재": 0.1,
+        "식신": 1.0,
+        "상관": 0.2,
+        "편재": 0.8,
+        "정재": 1.6,
+        "칠살": 0.9,
+        "정관": 0.4,
+        "편인": 1.2,
+        "정인": 1.0
+      },
+      "method": "천간 1.0 · 지장간 본기 0.8 / 중기 0.2 / 여기 0.1"
+    },
+    "elements": {
+      "wood": 1.2,
+      "fire": 2.4,
+      "earth": 1.3,
+      "metal": 2.2,
+      "water": 1.1
+    },
+    "ratios": {
+      "wood": 0.146,
+      "fire": 0.293,
+      "earth": 0.159,
+      "metal": 0.268,
+      "water": 0.134
+    },
+    "deficient": [
+      "water"
+    ],
+    "deficient_ordered": [
+      "water"
+    ],
+    "primary_deficient": "water",
+    "excess": [],
+    "strength": {
+      "method": "strength-v1",
+      "score": 50.0,
+      "label": "중화",
+      "confidence": "high",
+      "factors": [
+        {
+          "name": "득령",
+          "delta": -10.0,
+          "reason": "월지 巳(火·화) 본기가 재성"
+        },
+        {
+          "name": "득지",
+          "delta": 6.0,
+          "reason": "시지 辰 지장간 癸(수, 여기)에 통근"
+        },
+        {
+          "name": "득세",
+          "delta": 4.0,
+          "reason": "인성 2개(+8)·식상 1개(-4)"
+        }
+      ],
+      "ratio_percent": 40.2,
+      "note": "비율 지표: 같은 오행+생하는 오행 40.2% — 신강/신약은 참고 지표이며 용신을 확정하지 않음"
+    },
+    "gongmang": {
+      "day": {
+        "xun": "甲戌旬",
+        "branches": [
+          "申",
+          "酉"
+        ],
+        "hit_pillars": [],
+        "note": "전통적으로 비어 있는 기운으로 보는 참고 지표 — 단정하지 않음"
+      },
+      "year": {
+        "xun": "甲子旬",
+        "branches": [
+          "戌",
+          "亥"
+        ],
+        "hit_pillars": [],
+        "note": "전통적으로 비어 있는 기운으로 보는 참고 지표 — 단정하지 않음"
+      }
+    },
+    "sinsal": [
+      {
+        "name": "망신",
+        "hanja": "亡神",
+        "pillar": "month",
+        "branch": "巳",
+        "stem": null,
+        "matched": "巳",
+        "note": "전통적으로 실수·구설에 대한 주의 신호로 봄",
+        "basis": "년지 午(寅午戌) → 巳; 일지 午(寅午戌) → 巳"
+      },
+      {
+        "name": "천을귀인",
+        "hanja": "天乙貴人",
+        "pillar": "month",
+        "branch": "巳",
+        "stem": null,
+        "matched": "巳",
+        "note": "전통적으로 귀인·도움의 기회로 봄",
+        "basis": "일간 壬 → 卯巳"
+      },
+      {
+        "name": "천덕귀인",
+        "hanja": "天德貴人",
+        "pillar": "month",
+        "branch": null,
+        "stem": "辛",
+        "matched": "辛",
+        "note": "전통적으로 덕·복의 기회로 봄 (卯·午·酉·子월은 지지, 나머지는 천간에서 찾음)",
+        "basis": "월지 巳 → 辛"
+      },
+      {
+        "name": "월덕귀인",
+        "hanja": "月德貴人",
+        "pillar": "year",
+        "branch": null,
+        "stem": "庚",
+        "matched": "庚",
+        "note": "전통적으로 덕·복의 기회로 봄 (월지 삼합의 양간을 천간에서 찾음)",
+        "basis": "월지 巳(巳酉丑) → 庚"
+      }
+    ],
+    "yongsin": {
+      "method": "eokbu+johu-v1",
+      "strength_label": "중화",
+      "candidates": [
+        {
+          "element": "water",
+          "element_ko": "수",
+          "hanja": "水",
+          "role": "용신 후보",
+          "score": 5.0,
+          "reasons": [
+            "조후: 여름(巳) → 水",
+            "부족 오행: 水 보완",
+            "일간 壬(水) 기준 비겁 계열"
+          ]
+        },
+        {
+          "element": "metal",
+          "element_ko": "금",
+          "hanja": "金",
+          "role": "희신 후보",
+          "score": 0.5,
+          "reasons": [
+            "희신 보조: 水을 생하는 金",
+            "일간 壬(水) 기준 인성 계열"
+          ]
+        }
+      ],
+      "gisin": [],
+      "note": "억부·조후 규칙 기반 후보이며 유파·학파에 따라 달라 확정하지 않음 — 참고용 순위"
+    },
+    "method": "simple-v1 (천간 1.0 · 지장간 본기 0.8 / 중기 0.2 / 여기 0.1)",
+    "simple_strength_note": "신강 쪽(같은 오행 + 생하는 오행 비율이 40% 이상) — 참고 지표이며 용신을 확정하지 않음",
+    "notes": [
+      "십성·강약(strength-v1)·공망·신살·용신 후보는 규칙 기반 참고 지표이며 유파에 따라 다를 수 있습니다."
+    ]
+  }
+}

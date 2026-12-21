@@ -1,0 +1,762 @@
+{
+ "meta": {
+  "note": "26 common Korean surnames. rank is an indicative population order — verify against 통계청 인구총조사 before public release. Strokes: Unihan kTotalStrokes + 원획 보정. v0.2.0 (2026-12-20): added 유 (柳·兪·劉·庾), 신 愼, 장 蔣, 배 裵 후보; 權 원획 22.",
+  "source": "curated",
+  "echo_note": "roman_echo = phonetic/romanization variants; roman_cognate = same-Hanja surname read in another language (동원 에코). Echo matches are suggestions, not confirmations."
+ },
+ "surnames": [
+  {
+   "hangul": "김",
+   "hanja": "金",
+   "hanja_alt": [],
+   "romanized": {
+    "common": "Kim",
+    "revised": "Gim"
+   },
+   "roman_echo": [
+    "Kim",
+    "Gim"
+   ],
+   "meaning_en": [
+    "gold",
+    "metal",
+    "precious"
+   ],
+   "meaning_ko": "쇠",
+   "cho": "ㄱ",
+   "element": "wood",
+   "strokes": {
+    "fil": 8,
+    "won": 8
+   },
+   "rank": 1,
+   "roman_cognate": []
+  },
+  {
+   "hangul": "이",
+   "hanja": "李",
+   "hanja_alt": [],
+   "romanized": {
+    "common": "Lee",
+    "revised": "I"
+   },
+   "roman_echo": [
+    "Lee",
+    "Li",
+    "Yi",
+    "Rhee",
+    "Rhi",
+    "I"
+   ],
+   "meaning_en": [
+    "plum",
+    "tree",
+    "wisdom"
+   ],
+   "meaning_ko": "오얏",
+   "cho": "ㅇ",
+   "element": "earth",
+   "strokes": {
+    "fil": 7,
+    "won": 7
+   },
+   "rank": 2,
+   "roman_cognate": [
+    "Li"
+   ]
+  },
+  {
+   "hangul": "박",
+   "hanja": "朴",
+   "hanja_alt": [],
+   "romanized": {
+    "common": "Park",
+    "revised": "Bak"
+   },
+   "roman_echo": [
+    "Park",
+    "Bak",
+    "Pak"
+   ],
+   "meaning_en": [
+    "gourd",
+    "nature",
+    "pure"
+   ],
+   "meaning_ko": "나무껍질",
+   "cho": "ㅂ",
+   "element": "water",
+   "strokes": {
+    "fil": 6,
+    "won": 6
+   },
+   "rank": 3,
+   "roman_cognate": []
+  },
+  {
+   "hangul": "최",
+   "hanja": "崔",
+   "hanja_alt": [],
+   "romanized": {
+    "common": "Choi",
+    "revised": "Choe"
+   },
+   "roman_echo": [
+    "Choi",
+    "Choe"
+   ],
+   "meaning_en": [
+    "pinnacle",
+    "mountain",
+    "peak"
+   ],
+   "meaning_ko": "산 우뚝할",
+   "cho": "ㅊ",
+   "element": "metal",
+   "strokes": {
+    "fil": 11,
+    "won": 11
+   },
+   "rank": 4,
+   "roman_cognate": []
+  },
+  {
+   "hangul": "정",
+   "hanja": "鄭",
+   "hanja_alt": [
+    "丁"
+   ],
+   "romanized": {
+    "common": "Jung",
+    "revised": "Jeong"
+   },
+   "roman_echo": [
+    "Jung",
+    "Jeong",
+    "Chung",
+    "Cheong"
+   ],
+   "meaning_en": [
+    "harmony",
+    "justice",
+    "state"
+   ],
+   "meaning_ko": "나라이름",
+   "cho": "ㅈ",
+   "element": "metal",
+   "strokes": {
+    "fil": 15,
+    "won": 19
+   },
+   "rank": 5,
+   "roman_cognate": []
+  },
+  {
+   "hangul": "강",
+   "hanja": "姜",
+   "hanja_alt": [
+    "康",
+    "強"
+   ],
+   "romanized": {
+    "common": "Kang",
+    "revised": "Gang"
+   },
+   "roman_echo": [
+    "Kang",
+    "Gang"
+   ],
+   "meaning_en": [
+    "river",
+    "strength",
+    "mighty"
+   ],
+   "meaning_ko": "강할",
+   "cho": "ㄱ",
+   "element": "wood",
+   "strokes": {
+    "fil": 9,
+    "won": 9
+   },
+   "rank": 6,
+   "roman_cognate": []
+  },
+  {
+   "hangul": "조",
+   "hanja": "趙",
+   "hanja_alt": [
+    "曺"
+   ],
+   "romanized": {
+    "common": "Cho",
+    "revised": "Jo"
+   },
+   "roman_echo": [
+    "Cho",
+    "Jo"
+   ],
+   "meaning_en": [
+    "dawn",
+    "bright",
+    "noble"
+   ],
+   "meaning_ko": "조나라",
+   "cho": "ㅈ",
+   "element": "metal",
+   "strokes": {
+    "fil": 14,
+    "won": 14
+   },
+   "rank": 7,
+   "roman_cognate": []
+  },
+  {
+   "hangul": "윤",
+   "hanja": "尹",
+   "hanja_alt": [],
+   "romanized": {
+    "common": "Yoon",
+    "revised": "Yun"
+   },
+   "roman_echo": [
+    "Yoon",
+    "Yun"
+   ],
+   "meaning_en": [
+    "governor",
+    "ruler",
+    "righteous"
+   ],
+   "meaning_ko": "다스릴",
+   "cho": "ㅇ",
+   "element": "earth",
+   "strokes": {
+    "fil": 4,
+    "won": 4
+   },
+   "rank": 8,
+   "roman_cognate": []
+  },
+  {
+   "hangul": "장",
+   "hanja": "張",
+   "hanja_alt": [
+    "蔣"
+   ],
+   "romanized": {
+    "common": "Jang",
+    "revised": "Jang"
+   },
+   "roman_echo": [
+    "Jang",
+    "Chang",
+    "Zhang"
+   ],
+   "meaning_en": [
+    "expand",
+    "bow",
+    "vision"
+   ],
+   "meaning_ko": "베풀",
+   "cho": "ㅈ",
+   "element": "metal",
+   "strokes": {
+    "fil": 11,
+    "won": 11
+   },
+   "rank": 9,
+   "roman_cognate": [
+    "Zhang"
+   ]
+  },
+  {
+   "hangul": "임",
+   "hanja": "林",
+   "hanja_alt": [
+    "任"
+   ],
+   "romanized": {
+    "common": "Lim",
+    "revised": "Im"
+   },
+   "roman_echo": [
+    "Lim",
+    "Im",
+    "Yim",
+    "Lin"
+   ],
+   "meaning_en": [
+    "forest",
+    "wood",
+    "nature"
+   ],
+   "meaning_ko": "수풀",
+   "cho": "ㅇ",
+   "element": "earth",
+   "strokes": {
+    "fil": 8,
+    "won": 8
+   },
+   "rank": 10,
+   "roman_cognate": [
+    "Lin"
+   ]
+  },
+  {
+   "hangul": "한",
+   "hanja": "韓",
+   "hanja_alt": [],
+   "romanized": {
+    "common": "Han",
+    "revised": "Han"
+   },
+   "roman_echo": [
+    "Han"
+   ],
+   "meaning_en": [
+    "nation",
+    "sovereign",
+    "great"
+   ],
+   "meaning_ko": "나라 이름",
+   "cho": "ㅎ",
+   "element": "earth",
+   "strokes": {
+    "fil": 17,
+    "won": 17
+   },
+   "rank": 11,
+   "roman_cognate": []
+  },
+  {
+   "hangul": "오",
+   "hanja": "吳",
+   "hanja_alt": [],
+   "romanized": {
+    "common": "Oh",
+    "revised": "O"
+   },
+   "roman_echo": [
+    "Oh",
+    "O"
+   ],
+   "meaning_en": [
+    "harmony",
+    "joy",
+    "great"
+   ],
+   "meaning_ko": "오나라",
+   "cho": "ㅇ",
+   "element": "earth",
+   "strokes": {
+    "fil": 7,
+    "won": 7
+   },
+   "rank": 12,
+   "roman_cognate": []
+  },
+  {
+   "hangul": "서",
+   "hanja": "徐",
+   "hanja_alt": [],
+   "romanized": {
+    "common": "Seo",
+    "revised": "Seo"
+   },
+   "roman_echo": [
+    "Seo",
+    "Suh",
+    "Soh"
+   ],
+   "meaning_en": [
+    "sunrise",
+    "gentle",
+    "calm"
+   ],
+   "meaning_ko": "천천할",
+   "cho": "ㅅ",
+   "element": "metal",
+   "strokes": {
+    "fil": 10,
+    "won": 10
+   },
+   "rank": 13,
+   "roman_cognate": []
+  },
+  {
+   "hangul": "신",
+   "hanja": "申",
+   "hanja_alt": [
+    "辛",
+    "愼"
+   ],
+   "romanized": {
+    "common": "Shin",
+    "revised": "Sin"
+   },
+   "roman_echo": [
+    "Shin",
+    "Sin"
+   ],
+   "meaning_en": [
+    "trust",
+    "light",
+    "sacred"
+   ],
+   "meaning_ko": "펼",
+   "cho": "ㅅ",
+   "element": "metal",
+   "strokes": {
+    "fil": 5,
+    "won": 5
+   },
+   "rank": 14,
+   "roman_cognate": []
+  },
+  {
+   "hangul": "권",
+   "hanja": "權",
+   "hanja_alt": [],
+   "romanized": {
+    "common": "Kwon",
+    "revised": "Gwon"
+   },
+   "roman_echo": [
+    "Kwon",
+    "Gwon",
+    "Kweon"
+   ],
+   "meaning_en": [
+    "authority",
+    "judgment",
+    "balance"
+   ],
+   "meaning_ko": "권세",
+   "cho": "ㄱ",
+   "element": "wood",
+   "strokes": {
+    "fil": 21,
+    "won": 22
+   },
+   "rank": 15,
+   "roman_cognate": []
+  },
+  {
+   "hangul": "황",
+   "hanja": "黃",
+   "hanja_alt": [],
+   "romanized": {
+    "common": "Hwang",
+    "revised": "Hwang"
+   },
+   "roman_echo": [
+    "Hwang",
+    "Huang"
+   ],
+   "meaning_en": [
+    "gold",
+    "sunlight",
+    "imperial"
+   ],
+   "meaning_ko": "누를",
+   "cho": "ㅎ",
+   "element": "earth",
+   "strokes": {
+    "fil": 12,
+    "won": 12
+   },
+   "rank": 16,
+   "roman_cognate": [
+    "Huang"
+   ]
+  },
+  {
+   "hangul": "안",
+   "hanja": "安",
+   "hanja_alt": [],
+   "romanized": {
+    "common": "Ahn",
+    "revised": "An"
+   },
+   "roman_echo": [
+    "Ahn",
+    "An"
+   ],
+   "meaning_en": [
+    "peace",
+    "serenity"
+   ],
+   "meaning_ko": "편안할",
+   "cho": "ㅇ",
+   "element": "earth",
+   "strokes": {
+    "fil": 6,
+    "won": 6
+   },
+   "rank": 17,
+   "roman_cognate": []
+  },
+  {
+   "hangul": "송",
+   "hanja": "宋",
+   "hanja_alt": [],
+   "romanized": {
+    "common": "Song",
+    "revised": "Song"
+   },
+   "roman_echo": [
+    "Song"
+   ],
+   "meaning_en": [
+    "pine",
+    "evergreen",
+    "virtue"
+   ],
+   "meaning_ko": "송나라",
+   "cho": "ㅅ",
+   "element": "metal",
+   "strokes": {
+    "fil": 7,
+    "won": 7
+   },
+   "rank": 18,
+   "roman_cognate": []
+  },
+  {
+   "hangul": "류",
+   "hanja": "柳",
+   "hanja_alt": [
+    "劉"
+   ],
+   "romanized": {
+    "common": "Ryu",
+    "revised": "Ryu"
+   },
+   "roman_echo": [
+    "Ryu",
+    "Liu",
+    "Ryou"
+   ],
+   "meaning_en": [
+    "willow",
+    "grace",
+    "flexibility"
+   ],
+   "meaning_ko": "버들",
+   "cho": "ㄹ",
+   "element": "fire",
+   "strokes": {
+    "fil": 9,
+    "won": 9
+   },
+   "rank": 19,
+   "roman_cognate": [
+    "Liu"
+   ]
+  },
+  {
+   "hangul": "유",
+   "hanja": "柳",
+   "hanja_alt": [
+    "兪",
+    "劉",
+    "庾"
+   ],
+   "romanized": {
+    "common": "Yoo",
+    "revised": "Yu"
+   },
+   "roman_echo": [
+    "Yoo",
+    "Yu",
+    "You"
+   ],
+   "meaning_en": [
+    "willow",
+    "grace",
+    "flexibility"
+   ],
+   "meaning_ko": "버들",
+   "cho": "ㅇ",
+   "element": "earth",
+   "strokes": {
+    "fil": 9,
+    "won": 9
+   },
+   "rank": 20,
+   "roman_cognate": []
+  },
+  {
+   "hangul": "홍",
+   "hanja": "洪",
+   "hanja_alt": [],
+   "romanized": {
+    "common": "Hong",
+    "revised": "Hong"
+   },
+   "roman_echo": [
+    "Hong"
+   ],
+   "meaning_en": [
+    "wave",
+    "grand",
+    "benevolence"
+   ],
+   "meaning_ko": "큰물",
+   "cho": "ㅎ",
+   "element": "earth",
+   "strokes": {
+    "fil": 9,
+    "won": 10
+   },
+   "rank": 21,
+   "roman_cognate": []
+  },
+  {
+   "hangul": "전",
+   "hanja": "全",
+   "hanja_alt": [
+    "田",
+    "錢"
+   ],
+   "romanized": {
+    "common": "Jeon",
+    "revised": "Jeon"
+   },
+   "roman_echo": [
+    "Jeon",
+    "Jun",
+    "Chun",
+    "Jhun"
+   ],
+   "meaning_en": [
+    "wholeness",
+    "integrity"
+   ],
+   "meaning_ko": "온전할",
+   "cho": "ㅈ",
+   "element": "metal",
+   "strokes": {
+    "fil": 6,
+    "won": 6
+   },
+   "rank": 22,
+   "roman_cognate": []
+  },
+  {
+   "hangul": "고",
+   "hanja": "高",
+   "hanja_alt": [
+    "古"
+   ],
+   "romanized": {
+    "common": "Go",
+    "revised": "Go"
+   },
+   "roman_echo": [
+    "Ko",
+    "Go"
+   ],
+   "meaning_en": [
+    "heights",
+    "noble",
+    "majesty"
+   ],
+   "meaning_ko": "높을",
+   "cho": "ㄱ",
+   "element": "wood",
+   "strokes": {
+    "fil": 10,
+    "won": 10
+   },
+   "rank": 23,
+   "roman_cognate": []
+  },
+  {
+   "hangul": "문",
+   "hanja": "文",
+   "hanja_alt": [],
+   "romanized": {
+    "common": "Moon",
+    "revised": "Mun"
+   },
+   "roman_echo": [
+    "Moon",
+    "Mun"
+   ],
+   "meaning_en": [
+    "culture",
+    "letters",
+    "refinement"
+   ],
+   "meaning_ko": "무늬",
+   "cho": "ㅁ",
+   "element": "water",
+   "strokes": {
+    "fil": 4,
+    "won": 4
+   },
+   "rank": 24,
+   "roman_cognate": []
+  },
+  {
+   "hangul": "양",
+   "hanja": "梁",
+   "hanja_alt": [
+    "楊"
+   ],
+   "romanized": {
+    "common": "Yang",
+    "revised": "Yang"
+   },
+   "roman_echo": [
+    "Yang",
+    "Ryang"
+   ],
+   "meaning_en": [
+    "pillar",
+    "support",
+    "harmony"
+   ],
+   "meaning_ko": "푸조나무",
+   "cho": "ㅇ",
+   "element": "earth",
+   "strokes": {
+    "fil": 11,
+    "won": 11
+   },
+   "rank": 25,
+   "roman_cognate": []
+  },
+  {
+   "hangul": "배",
+   "hanja": "裴",
+   "hanja_alt": [
+    "裵"
+   ],
+   "romanized": {
+    "common": "Bae",
+    "revised": "Bae"
+   },
+   "roman_echo": [
+    "Bae",
+    "Pai",
+    "Pae"
+   ],
+   "meaning_en": [
+    "silk",
+    "robe",
+    "elegance"
+   ],
+   "meaning_ko": "옷 치렁치렁할",
+   "cho": "ㅂ",
+   "element": "water",
+   "strokes": {
+    "fil": 14,
+    "won": 14
+   },
+   "rank": 26,
+   "roman_cognate": []
+  }
+ ]
+}

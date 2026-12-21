@@ -1,0 +1,289 @@
+{
+  "birth_info": {
+    "time_included": true,
+    "saju_year": 1990,
+    "month_term": {
+      "name": "입하",
+      "month": "사월",
+      "at": "1990-05-06 03:31"
+    },
+    "boundary": false,
+    "utc_offset": "UTC+09:00",
+    "time_adjusted": false,
+    "dst_applied": false,
+    "notes": []
+  },
+  "name": {
+    "full_hangul": "김서연",
+    "full_hanja": "金瑞妍",
+    "surname": {
+      "hangul": "김",
+      "hanja": "金",
+      "hanja_status": "specified",
+      "hanja_candidates": [
+        "金"
+      ],
+      "in_table": true,
+      "cho": "ㄱ",
+      "strokes": {
+        "fil": 8,
+        "won": 8
+      },
+      "element": "metal",
+      "sound_element": "wood"
+    },
+    "given": {
+      "hangul": "서연",
+      "hanja": "瑞妍"
+    },
+    "chars": [
+      {
+        "char": "金",
+        "hangul": "김",
+        "kind": "surname",
+        "reading": "금",
+        "hun": "쇠",
+        "meaning_en": "gold; metals in general; money; Kangxi radical 167",
+        "strokes": {
+          "fil": 8,
+          "won": 8
+        },
+        "element": "metal",
+        "in_pool": true
+      },
+      {
+        "char": "瑞",
+        "hangul": "서",
+        "kind": "given",
+        "reading": "서",
+        "hun": "상서",
+        "meaning_en": "felicitous omen; auspicious",
+        "strokes": {
+          "fil": 13,
+          "won": 14
+        },
+        "element": "metal",
+        "in_pool": true
+      },
+      {
+        "char": "妍",
+        "hangul": "연",
+        "kind": "given",
+        "reading": "연",
+        "hun": "",
+        "meaning_en": "beautiful, handsome; seductive",
+        "strokes": {
+          "fil": 7,
+          "won": 9
+        },
+        "element": "earth",
+        "in_pool": true
+      }
+    ],
+    "sound": {
+      "chosung": [
+        "ㄱ",
+        "ㅅ",
+        "ㅇ"
+      ],
+      "effective_chosung": [
+        "ㄱ",
+        "ㅅ",
+        "ㅇ"
+      ],
+      "elements": [
+        "wood",
+        "metal",
+        "earth"
+      ],
+      "pairs": [
+        {
+          "from": "김",
+          "to": "서",
+          "relation": "controlled",
+          "relation_ko": "상극",
+          "score": -2.0
+        },
+        {
+          "from": "서",
+          "to": "연",
+          "relation": "reverse",
+          "relation_ko": "상생(역방향)",
+          "score": 1.0
+        }
+      ],
+      "average": -0.5,
+      "fraction": 0.375
+    },
+    "suri": {
+      "basis": "won",
+      "grids": {
+        "won": {
+          "label": "원격",
+          "stage": "초년",
+          "number": 23,
+          "name": "혁신격",
+          "grade": "대길",
+          "class": "길",
+          "disputed": false
+        },
+        "hyeong": {
+          "label": "형격",
+          "stage": "청년·중년",
+          "number": 22,
+          "name": "중절격",
+          "grade": "흉",
+          "class": "흉",
+          "disputed": false
+        },
+        "i": {
+          "label": "이격",
+          "stage": "중년·장년",
+          "number": 17,
+          "name": "건창격",
+          "grade": "길",
+          "class": "길",
+          "disputed": false
+        },
+        "jeong": {
+          "label": "정격",
+          "stage": "말년·총운",
+          "number": 31,
+          "name": "온옥격",
+          "grade": "대길",
+          "class": "길",
+          "disputed": false
+        }
+      },
+      "fraction": 0.75,
+      "disputed_numbers": [],
+      "other_basis": {
+        "basis": "fil",
+        "numbers": {
+          "won": 20,
+          "hyeong": 21,
+          "i": 15,
+          "jeong": 28
+        },
+        "grids": {
+          "won": {
+            "number": 20,
+            "name": "허망격",
+            "grade": "흉"
+          },
+          "hyeong": {
+            "number": 21,
+            "name": "두령격",
+            "grade": "대길"
+          },
+          "i": {
+            "number": 15,
+            "name": "통솔격",
+            "grade": "대길"
+          },
+          "jeong": {
+            "number": 28,
+            "name": "파란격",
+            "grade": "흉"
+          }
+        },
+        "fraction": 0.5
+      }
+    },
+    "saju_match": {
+      "deficient_ordered": [
+        "water"
+      ],
+      "excess": [],
+      "covered_by_sound": [],
+      "covered_by_element": [],
+      "missed": [
+        "water"
+      ],
+      "raw": 5.0,
+      "fraction": 0.2
+    },
+    "meaning": {
+      "filled": 3,
+      "total": 3,
+      "fraction": 1.0,
+      "chars": [
+        {
+          "char": "金",
+          "hun": "쇠",
+          "meaning_en": "gold; metals in general; money; Kangxi radical 167",
+          "element": "metal",
+          "element_status": "known"
+        },
+        {
+          "char": "瑞",
+          "hun": "상서",
+          "meaning_en": "felicitous omen; auspicious",
+          "element": "metal",
+          "element_status": "known"
+        },
+        {
+          "char": "妍",
+          "hun": "",
+          "meaning_en": "beautiful, handsome; seductive",
+          "element": "earth",
+          "element_status": "known"
+        }
+      ],
+      "elements_known": 3,
+      "elements_unknown": 0
+    },
+    "fluency": {
+      "raw": 10.0,
+      "fraction": 1.0,
+      "penalties": []
+    },
+    "score": 55.4,
+    "score_max": 100,
+    "grade": "보완 여지",
+    "breakdown_100": {
+      "saju": 6.0,
+      "sound": 9.4,
+      "suri": 15.0,
+      "meaning": 15.0,
+      "fluency": 10.0
+    },
+    "max_100": {
+      "saju": 30.0,
+      "sound": 25.0,
+      "suri": 20.0,
+      "meaning": 15.0,
+      "fluency": 10.0
+    },
+    "status": {
+      "saju": "ok",
+      "sound": "ok",
+      "suri": "ok",
+      "meaning": "ok",
+      "fluency": "ok"
+    },
+    "strengths": [
+      "원획 기준 원격 23(혁신격) — 전통 수리 대길수.",
+      "원획 기준 이격 17(건창격) — 전통 수리 길수.",
+      "원획 기준 정격 31(온옥격) — 전통 수리 대길수.",
+      "이름 한자의 훈·뜻이 모두 확인됩니다.",
+      "발음이 부드러워 걸림이 없습니다."
+    ],
+    "issues": [
+      "음령오행 김→서(木→金)이 상극입니다 — 전통 음령오행 기준 주의.",
+      "원획 기준 형격 22(중절격) — 전통 수리 기준 주의(예측 아님).",
+      "사주에서 부족한 水 오행을 이름의 초성·자원오행이 채우지 못했습니다."
+    ],
+    "improvements": [
+      "부족 오행 水를 채우려면 초성 ㅁ·ㅂ·ㅍ 계열이나 자원오행 水 한자가 전통적으로 보완으로 봅니다 — 해석 참고 포인트입니다.",
+      "이 진단은 이미 쓰고 있는 이름의 해석 참고이며 개명을 권하지 않습니다."
+    ],
+    "warnings": [
+      "획수 기준에 따라 수리가 달라집니다 — won 기준 0.75 / fil 기준 0.50 (원획 기준으로 계산, 기준 차이 참고)"
+    ],
+    "notes": [
+      "이 진단은 이미 쓰고 있는 이름의 해석 참고이며 개명을 권하지 않습니다.",
+      "scores are a cultural reference, not a judgment of a name's worth"
+    ]
+  }
+}

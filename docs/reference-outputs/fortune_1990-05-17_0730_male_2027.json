@@ -1,0 +1,647 @@
+{
+  "birth_info": {
+    "time_included": true,
+    "saju_year": 1990,
+    "month_term": {
+      "name": "입하",
+      "month": "사월",
+      "at": "1990-05-06 03:31"
+    },
+    "boundary": false,
+    "utc_offset": "UTC+09:00",
+    "time_adjusted": false,
+    "dst_applied": false,
+    "notes": []
+  },
+  "fortune": {
+    "target_year": 2027,
+    "year_pillar": "丁未",
+    "year_stem_ten_god": "정재",
+    "year_branch_ten_god": "정관",
+    "daewun": {
+      "applicable": true,
+      "status": "ok",
+      "direction": "forward",
+      "direction_ko": "순행",
+      "start": {
+        "years": 6,
+        "months": 8,
+        "daewun_su": 6,
+        "days": 20.01,
+        "term": "망종",
+        "term_at": "1990-06-06 07:44",
+        "start_date": "1997-01-17",
+        "start_year": 1997,
+        "note": "다음 절 망종까지 20.01일 ÷ 3 → 6년 8개월(대운수 6)"
+      },
+      "periods": [
+        {
+          "index": 1,
+          "start_year": 1997,
+          "end_year": 2006,
+          "start_age": 7,
+          "pillar": "壬午",
+          "stem_ten_god": "비견",
+          "branch_ten_god": "정재"
+        },
+        {
+          "index": 2,
+          "start_year": 2007,
+          "end_year": 2016,
+          "start_age": 17,
+          "pillar": "癸未",
+          "stem_ten_god": "겁재",
+          "branch_ten_god": "정관"
+        },
+        {
+          "index": 3,
+          "start_year": 2017,
+          "end_year": 2026,
+          "start_age": 27,
+          "pillar": "甲申",
+          "stem_ten_god": "식신",
+          "branch_ten_god": "편인"
+        },
+        {
+          "index": 4,
+          "start_year": 2027,
+          "end_year": 2036,
+          "start_age": 37,
+          "pillar": "乙酉",
+          "stem_ten_god": "상관",
+          "branch_ten_god": "정인"
+        },
+        {
+          "index": 5,
+          "start_year": 2037,
+          "end_year": 2046,
+          "start_age": 47,
+          "pillar": "丙戌",
+          "stem_ten_god": "편재",
+          "branch_ten_god": "칠살"
+        },
+        {
+          "index": 6,
+          "start_year": 2047,
+          "end_year": 2056,
+          "start_age": 57,
+          "pillar": "丁亥",
+          "stem_ten_god": "정재",
+          "branch_ten_god": "비견"
+        },
+        {
+          "index": 7,
+          "start_year": 2057,
+          "end_year": 2066,
+          "start_age": 67,
+          "pillar": "戊子",
+          "stem_ten_god": "칠살",
+          "branch_ten_god": "겁재"
+        },
+        {
+          "index": 8,
+          "start_year": 2067,
+          "end_year": 2076,
+          "start_age": 77,
+          "pillar": "己丑",
+          "stem_ten_god": "정관",
+          "branch_ten_god": "정관"
+        },
+        {
+          "index": 9,
+          "start_year": 2077,
+          "end_year": 2086,
+          "start_age": 87,
+          "pillar": "庚寅",
+          "stem_ten_god": "편인",
+          "branch_ten_god": "식신"
+        },
+        {
+          "index": 10,
+          "start_year": 2087,
+          "end_year": 2096,
+          "start_age": 97,
+          "pillar": "辛卯",
+          "stem_ten_god": "정인",
+          "branch_ten_god": "상관"
+        }
+      ],
+      "current": {
+        "index": 4,
+        "start_year": 2027,
+        "end_year": 2036,
+        "start_age": 37,
+        "pillar": "乙酉",
+        "stem_ten_god": "상관",
+        "branch_ten_god": "정인"
+      },
+      "time_included": true,
+      "approximate": false,
+      "notes": [
+        "대운수는 3일=1년 · 1일=4개월 관례(소수점 반올림). 절상·반올림 관례는 학파에 따라 차이가 있음.",
+        "양간 庚 · 남 → forward"
+      ]
+    },
+    "daewun_status": "ok",
+    "sewun": {
+      "pillar": "丁未",
+      "stem_ten_god": "정재",
+      "branch_ten_god": "정관",
+      "relations": [
+        {
+          "with": "year",
+          "pillar_branch": "午",
+          "relation": "육합",
+          "detail": "午未"
+        },
+        {
+          "with": "day",
+          "pillar_stem": "壬",
+          "relation": "천간 합",
+          "detail": "丁壬 합목",
+          "result_element": "wood"
+        },
+        {
+          "with": "day",
+          "pillar_branch": "午",
+          "relation": "육합",
+          "detail": "午未"
+        },
+        {
+          "with": "natal",
+          "relation": "방합",
+          "detail": "巳午未 화방",
+          "members": [
+            "巳",
+            "午",
+            "未"
+          ],
+          "element": "fire"
+        }
+      ],
+      "sinsal": [],
+      "summary": "2027 丁未년은 일간 壬 기준 천간 정재·지지 본기 정관의 기운이 들어오는 해입니다. 원국과의 관계: 년주 午 육합(午未), 일주 壬 천간 합(丁壬 합목), 일주 午 육합(午未), 원국 巳·午·未 방합(巳午未 화방)."
+    },
+    "monthly": [
+      {
+        "month": 1,
+        "term": "입춘",
+        "start": "2027-02-04 10:42",
+        "end": "2027-03-06 04:36",
+        "pillar": "壬寅",
+        "stem_ten_god": "비견",
+        "branch_ten_god": "식신",
+        "relations_to_natal": [
+          {
+            "with": "month",
+            "pillar_branch": "巳",
+            "relation": "형",
+            "detail": "寅巳申 삼형"
+          },
+          {
+            "with": "month",
+            "pillar_branch": "巳",
+            "relation": "해",
+            "detail": "寅巳"
+          },
+          {
+            "with": "year",
+            "pillar_branch": "午",
+            "relation": "반합",
+            "detail": "寅午 반합(寅午戌 화국)"
+          },
+          {
+            "with": "day",
+            "pillar_branch": "午",
+            "relation": "반합",
+            "detail": "寅午 반합(寅午戌 화국)"
+          }
+        ],
+        "note": "사주년 첫 달 — 입춘부터 시작"
+      },
+      {
+        "month": 2,
+        "term": "경칩",
+        "start": "2027-03-06 04:36",
+        "end": "2027-04-05 09:14",
+        "pillar": "癸卯",
+        "stem_ten_god": "겁재",
+        "branch_ten_god": "상관",
+        "relations_to_natal": [
+          {
+            "with": "year",
+            "pillar_branch": "午",
+            "relation": "파",
+            "detail": "卯午"
+          },
+          {
+            "with": "day",
+            "pillar_branch": "午",
+            "relation": "파",
+            "detail": "卯午"
+          },
+          {
+            "with": "hour",
+            "pillar_branch": "辰",
+            "relation": "해",
+            "detail": "卯辰"
+          }
+        ],
+        "note": ""
+      },
+      {
+        "month": 3,
+        "term": "청명",
+        "start": "2027-04-05 09:14",
+        "end": "2027-05-06 02:21",
+        "pillar": "甲辰",
+        "stem_ten_god": "식신",
+        "branch_ten_god": "칠살",
+        "relations_to_natal": [
+          {
+            "with": "year",
+            "pillar_stem": "庚",
+            "relation": "천간 충",
+            "detail": "甲庚 충"
+          },
+          {
+            "with": "hour",
+            "pillar_branch": "辰",
+            "relation": "형",
+            "detail": "辰辰 자형"
+          }
+        ],
+        "note": ""
+      },
+      {
+        "month": 4,
+        "term": "입하",
+        "start": "2027-05-06 02:21",
+        "end": "2027-06-06 06:22",
+        "pillar": "乙巳",
+        "stem_ten_god": "상관",
+        "branch_ten_god": "편재",
+        "relations_to_natal": [
+          {
+            "with": "year",
+            "pillar_stem": "庚",
+            "relation": "천간 합",
+            "detail": "乙庚 합금",
+            "result_element": "metal"
+          },
+          {
+            "with": "month",
+            "pillar_stem": "辛",
+            "relation": "천간 충",
+            "detail": "乙辛 충"
+          }
+        ],
+        "note": ""
+      },
+      {
+        "month": 5,
+        "term": "망종",
+        "start": "2027-06-06 06:22",
+        "end": "2027-07-07 16:34",
+        "pillar": "丙午",
+        "stem_ten_god": "편재",
+        "branch_ten_god": "정재",
+        "relations_to_natal": [
+          {
+            "with": "year",
+            "pillar_branch": "午",
+            "relation": "형",
+            "detail": "午午 자형"
+          },
+          {
+            "with": "month",
+            "pillar_stem": "辛",
+            "relation": "천간 합",
+            "detail": "丙辛 합수",
+            "result_element": "water"
+          },
+          {
+            "with": "day",
+            "pillar_stem": "壬",
+            "relation": "천간 충",
+            "detail": "丙壬 충"
+          },
+          {
+            "with": "day",
+            "pillar_branch": "午",
+            "relation": "형",
+            "detail": "午午 자형"
+          }
+        ],
+        "note": ""
+      },
+      {
+        "month": 6,
+        "term": "소서",
+        "start": "2027-07-07 16:34",
+        "end": "2027-08-08 02:25",
+        "pillar": "丁未",
+        "stem_ten_god": "정재",
+        "branch_ten_god": "정관",
+        "relations_to_natal": [
+          {
+            "with": "year",
+            "pillar_branch": "午",
+            "relation": "육합",
+            "detail": "午未"
+          },
+          {
+            "with": "day",
+            "pillar_stem": "壬",
+            "relation": "천간 합",
+            "detail": "丁壬 합목",
+            "result_element": "wood"
+          },
+          {
+            "with": "day",
+            "pillar_branch": "午",
+            "relation": "육합",
+            "detail": "午未"
+          },
+          {
+            "with": "natal",
+            "relation": "방합",
+            "detail": "巳午未 화방",
+            "members": [
+              "巳",
+              "午",
+              "未"
+            ],
+            "element": "fire"
+          }
+        ],
+        "note": ""
+      },
+      {
+        "month": 7,
+        "term": "입추",
+        "start": "2027-08-08 02:25",
+        "end": "2027-09-08 05:27",
+        "pillar": "戊申",
+        "stem_ten_god": "칠살",
+        "branch_ten_god": "편인",
+        "relations_to_natal": [
+          {
+            "with": "month",
+            "pillar_branch": "巳",
+            "relation": "육합",
+            "detail": "巳申"
+          },
+          {
+            "with": "month",
+            "pillar_branch": "巳",
+            "relation": "형",
+            "detail": "寅巳申 삼형"
+          },
+          {
+            "with": "month",
+            "pillar_branch": "巳",
+            "relation": "파",
+            "detail": "巳申"
+          }
+        ],
+        "note": ""
+      },
+      {
+        "month": 8,
+        "term": "백로",
+        "start": "2027-09-08 05:27",
+        "end": "2027-10-08 21:16",
+        "pillar": "己酉",
+        "stem_ten_god": "정관",
+        "branch_ten_god": "정인",
+        "relations_to_natal": [
+          {
+            "with": "hour",
+            "pillar_stem": "甲",
+            "relation": "천간 합",
+            "detail": "甲己 합토",
+            "result_element": "earth"
+          },
+          {
+            "with": "hour",
+            "pillar_branch": "辰",
+            "relation": "육합",
+            "detail": "辰酉"
+          },
+          {
+            "with": "month",
+            "pillar_branch": "巳",
+            "relation": "반합",
+            "detail": "巳酉 반합(巳酉丑 금국)"
+          }
+        ],
+        "note": ""
+      },
+      {
+        "month": 9,
+        "term": "한로",
+        "start": "2027-10-08 21:16",
+        "end": "2027-11-08 00:37",
+        "pillar": "庚戌",
+        "stem_ten_god": "편인",
+        "branch_ten_god": "칠살",
+        "relations_to_natal": [
+          {
+            "with": "month",
+            "pillar_branch": "巳",
+            "relation": "원진",
+            "detail": "巳戌"
+          },
+          {
+            "with": "hour",
+            "pillar_stem": "甲",
+            "relation": "천간 충",
+            "detail": "甲庚 충"
+          },
+          {
+            "with": "hour",
+            "pillar_branch": "辰",
+            "relation": "충",
+            "detail": "辰戌"
+          },
+          {
+            "with": "year",
+            "pillar_branch": "午",
+            "relation": "반합",
+            "detail": "午戌 반합(寅午戌 화국)"
+          },
+          {
+            "with": "day",
+            "pillar_branch": "午",
+            "relation": "반합",
+            "detail": "午戌 반합(寅午戌 화국)"
+          }
+        ],
+        "note": ""
+      },
+      {
+        "month": 10,
+        "term": "입동",
+        "start": "2027-11-08 00:37",
+        "end": "2027-12-07 17:36",
+        "pillar": "辛亥",
+        "stem_ten_god": "정인",
+        "branch_ten_god": "비견",
+        "relations_to_natal": [
+          {
+            "with": "month",
+            "pillar_branch": "巳",
+            "relation": "충",
+            "detail": "巳亥"
+          },
+          {
+            "with": "hour",
+            "pillar_branch": "辰",
+            "relation": "원진",
+            "detail": "辰亥"
+          }
+        ],
+        "note": ""
+      },
+      {
+        "month": 11,
+        "term": "대설",
+        "start": "2027-12-07 17:36",
+        "end": "2028-01-06 04:53",
+        "pillar": "壬子",
+        "stem_ten_god": "비견",
+        "branch_ten_god": "겁재",
+        "relations_to_natal": [
+          {
+            "with": "year",
+            "pillar_branch": "午",
+            "relation": "충",
+            "detail": "子午"
+          },
+          {
+            "with": "day",
+            "pillar_branch": "午",
+            "relation": "충",
+            "detail": "子午"
+          },
+          {
+            "with": "hour",
+            "pillar_branch": "辰",
+            "relation": "반합",
+            "detail": "子辰 반합(申子辰 수국)"
+          }
+        ],
+        "note": ""
+      },
+      {
+        "month": 12,
+        "term": "소한",
+        "start": "2028-01-06 04:53",
+        "end": "2028-02-04 16:30",
+        "pillar": "癸丑",
+        "stem_ten_god": "겁재",
+        "branch_ten_god": "정관",
+        "relations_to_natal": [
+          {
+            "with": "year",
+            "pillar_branch": "午",
+            "relation": "해",
+            "detail": "丑午"
+          },
+          {
+            "with": "year",
+            "pillar_branch": "午",
+            "relation": "원진",
+            "detail": "丑午"
+          },
+          {
+            "with": "day",
+            "pillar_branch": "午",
+            "relation": "해",
+            "detail": "丑午"
+          },
+          {
+            "with": "day",
+            "pillar_branch": "午",
+            "relation": "원진",
+            "detail": "丑午"
+          },
+          {
+            "with": "hour",
+            "pillar_branch": "辰",
+            "relation": "파",
+            "detail": "丑辰"
+          }
+        ],
+        "note": "달력상 다음 해 1월(소한~입춘) 구간"
+      }
+    ],
+    "domains": {
+      "wealth": {
+        "title": "재물",
+        "level": "안정",
+        "summary": "재물 흐름에 큰 자극이 적어 현상 유지와 계획 점검에 알맞은 해로 해석됩니다.",
+        "points": [
+          "세운에 재성 기운이 들어와 수입·거래 기회가 늘어날 수 있는 해로 해석됩니다.",
+          "세운 지지가 일지와 합하여 재물 거래가 안정적으로 이어지기 쉬운 해로 해석됩니다."
+        ],
+        "basis": [
+          "세운 재성",
+          "세운 지지 ↔ 일지 합"
+        ],
+        "score": 2,
+        "disclaimer": "전통 해석의 참고이며 미래를 단정하지 않음. 투자·의료·법률 판단을 대체하지 않음."
+      },
+      "career": {
+        "title": "직장·사업",
+        "level": "상승",
+        "summary": "관살·인성 기운이 받쳐 주어 안정과 성장의 기회가 열리는 해로 해석됩니다.",
+        "points": [
+          "세운의 관살 기운과 원국의 인성 기운이 어우러져 안정·승진·책임 확대의 흐름으로 해석됩니다.",
+          "대운이 바뀌는 전환기로, 새로운 일의 방향과 역할을 점검해 볼 만한 해로 해석됩니다."
+        ],
+        "basis": [
+          "세운 관살 + 원국 인성",
+          "대운 전환기"
+        ],
+        "score": 3,
+        "disclaimer": "전통 해석의 참고이며 미래를 단정하지 않음. 투자·의료·법률 판단을 대체하지 않음."
+      },
+      "health": {
+        "title": "건강",
+        "level": "주의",
+        "summary": "오행 편중·충형 신호가 있어 과로를 피하고 정기적인 휴식을 챙기라는 해로 해석됩니다.",
+        "points": [
+          "水 기운이 부족해 신장·방광·냉증 등 계절 관리가 전통적으로 권장됩니다."
+        ],
+        "basis": [
+          "원국 水 부족"
+        ],
+        "score": -1,
+        "disclaimer": "전통 해석의 참고이며 미래를 단정하지 않음. 투자·의료·법률 판단을 대체하지 않음."
+      },
+      "relationships": {
+        "title": "관계",
+        "level": "상승",
+        "summary": "합·귀인·도화 신호가 받쳐 주어 인연과 화합이 커지는 해로 해석됩니다.",
+        "points": [
+          "세운 지지가 일지(배우자궁)와 육합하여 인연·화합의 기회가 커지는 해로 해석됩니다.",
+          "세운 지지가 원국과 삼합·방합을 이루어 결속과 협력이 커지는 해로 해석됩니다."
+        ],
+        "basis": [
+          "세운 지지 ↔ 일지 육합",
+          "세운 지지 + 원국 삼합·방합"
+        ],
+        "score": 3,
+        "disclaimer": "전통 해석의 참고이며 미래를 단정하지 않음. 투자·의료·법률 판단을 대체하지 않음."
+      }
+    },
+    "notes": [
+      "2027년 1월(소한 2027-01-05 23:05 ~ 입춘 2027-02-04 10:42)은 2026 丙午년 辛丑월에 해당 — 2027 사주년 월운은 입춘(寅月)부터 12개월.",
+      "대운수는 3일=1년 · 1일=4개월 관례(소수점 반올림). 절상·반올림 관례는 학파에 따라 차이가 있음.",
+      "양간 庚 · 남 → forward",
+      "전통 해석의 참고이며 미래를 단정하지 않음. 투자·의료·법률 판단을 대체하지 않음."
+    ]
+  }
+}

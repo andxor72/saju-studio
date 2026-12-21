@@ -1,0 +1,204 @@
+{
+  "birth_info": {
+    "a": {
+      "time_included": true,
+      "saju_year": 1990,
+      "month_term": {
+        "name": "입하",
+        "month": "사월",
+        "at": "1990-05-06 03:31"
+      },
+      "boundary": false,
+      "utc_offset": "UTC+09:00",
+      "time_adjusted": false,
+      "dst_applied": false,
+      "notes": []
+    },
+    "b": {
+      "time_included": true,
+      "saju_year": 1991,
+      "month_term": {
+        "name": "대설",
+        "month": "자월",
+        "at": "1991-12-07 23:55"
+      },
+      "boundary": false,
+      "utc_offset": "UTC+09:00",
+      "time_adjusted": false,
+      "dst_applied": false,
+      "notes": []
+    }
+  },
+  "match": {
+    "relation": "love",
+    "relation_ko": "연애·부부 궁합",
+    "score": 45.6,
+    "score_max": 100,
+    "grade": "상충 요소 있음",
+    "grade_key": "low",
+    "breakdown_100": {
+      "day_master": 2.9,
+      "branches": 14.5,
+      "elements": 28.2
+    },
+    "max_100": {
+      "day_master": 29.4,
+      "branches": 35.3,
+      "elements": 35.3
+    },
+    "status": {
+      "day_master": "ok",
+      "branches": "ok",
+      "elements": "ok",
+      "names": "not_applicable"
+    },
+    "day_master": {
+      "a": {
+        "gan": "壬",
+        "ko": "임수",
+        "element": "water",
+        "yin_yang": "yang"
+      },
+      "b": {
+        "gan": "丙",
+        "ko": "병화",
+        "element": "fire",
+        "yin_yang": "yang"
+      },
+      "relation": "천간 충",
+      "detail": "丙壬 충",
+      "fraction": 0.1,
+      "note": "천간 합·충을 먼저 보고, 없으면 오행 상생·상극·비화로 본다."
+    },
+    "branches": {
+      "pairs": [
+        {
+          "level": "day",
+          "label": "일지(배우자궁)",
+          "weight": 0.6,
+          "a": "午",
+          "b": "子",
+          "relations": [
+            {
+              "name": "충",
+              "detail": "子午"
+            }
+          ],
+          "score": 0.1
+        },
+        {
+          "level": "month",
+          "label": "월지",
+          "weight": 0.2,
+          "a": "巳",
+          "b": "子",
+          "relations": [],
+          "score": 0.5
+        },
+        {
+          "level": "year",
+          "label": "연지",
+          "weight": 0.2,
+          "a": "午",
+          "b": "未",
+          "relations": [
+            {
+              "name": "육합",
+              "detail": "午未"
+            }
+          ],
+          "score": 1.0
+        }
+      ],
+      "group_relations": [
+        {
+          "type": "방합",
+          "name": "巳午未 화방",
+          "detail": "巳午未 화방",
+          "members": [
+            "巳",
+            "午",
+            "未"
+          ]
+        }
+      ],
+      "fraction": 0.41,
+      "note": "일지(배우자궁) 60% · 월지 20% · 연지 20%, 두 사람 지지가 합쳐 만든 삼합·방합은 각 +0.05 보조."
+    },
+    "elements": {
+      "a": {
+        "day_element": "water",
+        "deficient_ordered": [
+          "water"
+        ],
+        "excess": [],
+        "ratios": {
+          "wood": 0.146,
+          "fire": 0.293,
+          "earth": 0.159,
+          "metal": 0.268,
+          "water": 0.134
+        }
+      },
+      "b": {
+        "day_element": "fire",
+        "deficient_ordered": [
+          "earth"
+        ],
+        "excess": [],
+        "ratios": {
+          "wood": 0.143,
+          "fire": 0.26,
+          "earth": 0.13,
+          "metal": 0.26,
+          "water": 0.208
+        }
+      },
+      "a_filled_by_b": [
+        {
+          "element": "water",
+          "element_ko": "수",
+          "a_ratio": 0.134,
+          "b_ratio": 0.208
+        }
+      ],
+      "b_filled_by_a": [
+        {
+          "element": "earth",
+          "element_ko": "토",
+          "a_ratio": 0.159,
+          "b_ratio": 0.13
+        }
+      ],
+      "excess_conflict": [],
+      "fraction": 0.8,
+      "note": "상대의 오행 비율이 12% 이상이고 내 비율보다 높을 때 '부족 오행을 채워 준다'로 계산. 과다 오행이 겹치면 감점."
+    },
+    "names": null,
+    "strengths": [
+      "연지가 육합(연지 午未)을 이루어 가족·사회적 배경에서 호응을 얻기 쉬운 조합으로 해석됩니다.",
+      "두 사람의 지지가 합쳐져 방합(巳午未 화방)을 이루어 같은 방향의 삶을 살아가기 쉬운 조합으로 해석됩니다.",
+      "A에게 부족한 오행을 B가 채워 주어 A가 B와 함께할 때 안정감을 느끼기 쉬운 조합으로 해석됩니다.",
+      "B에게 부족한 오행을 A가 채워 주어 서로를 보완하는 균형 있는 조합으로 해석됩니다."
+    ],
+    "cautions": [
+      "두 사람의 일간이 천간충(丙壬 충)을 이루어 생각과 표현 방식이 정면으로 부딪칠 수 있어 여유 있는 소통이 필요하다고 봅니다.",
+      "일지(배우자궁)가 충(일지(배우자궁) 子午)을 이루어 생활 리듬과 가치관에서 부딪칠 수 있어 대화로 차이를 조율해야 한다고 봅니다."
+    ],
+    "notes": [
+      "궁합 점수는 전통 해석 요소를 규칙 기반으로 합산한 참고 지표이며 관계의 성패를 단정하지 않습니다.",
+      "관계 모드(연애·비즈니스·일반)에 따라 같은 계산 결과를 다른 관점의 문구로 풀어냅니다.",
+      "생년월일시·이름은 계산에만 쓰고 저장하지 않습니다.",
+      "두 사람 이름이 모두 입력되지 않아 이름 조화를 제외하고 나머지 항목으로 100점 정규화했습니다.",
+      "월지 사이에 두드러진 합·충이 없어 생활 환경의 차이가 크지 않은 조합으로 해석됩니다."
+    ],
+    "advice": {
+      "summary": "성향 차이가 크게 드러나는 조합이니 감정이 올라오면 잠시 쉬고 사실과 요청으로 말하는 연습을 해 보세요.",
+      "tips": [
+        "기념일·생일처럼 서로를 챙기는 작은 약속을 지키는 것이 도움이 됩니다.",
+        "서운한 일은 쌓아 두지 말고 그날그날 표현하세요."
+      ]
+    },
+    "disclaimer": "전통 해석의 참고이며 미래를 단정하지 않음. 투자·의료·법률 판단을 대체하지 않음."
+  }
+}
