@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Saju Studio — 사주풀이 · 내 이름 진단 · 2027 운세 · 궁합 무료 데모</title>
 <meta name="description" content="생년월일시로 사주풀이, 내 이름 진단, 2027 운세, 궁합을 브라우저 안에서 바로 계산하는 무료 데모입니다. 입력한 내용은 전송·저장되지 않습니다.">
-<link rel="icon" href="assets/favicon.svg?v=0.1.4" type="image/svg+xml">
+<link rel="icon" href="assets/favicon.svg?v=0.1.5" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&family=Song+Myung&family=Nanum+Brush+Script&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=0.1.4">
+<link rel="stylesheet" href="assets/style.css?v=0.1.5">
 </head>
 <body>
 <header class="site-header">
@@ -20,7 +20,7 @@
       </span>
     </a>
     <nav class="header-actions" aria-label="Studio links">
-      <a class="header-link" href="https://knamestudio.pages.dev/" target="_blank" rel="noopener noreferrer">K-Name Studio</a>
+      <a class="header-link" href="https://kname.chorokong.com/" target="_blank" rel="noopener noreferrer">K-Name Studio</a>
       <button id="lang-toggle" class="lang-toggle" type="button" aria-label="Switch language / 언어 전환">EN</button>
     </nav>
   </div>
@@ -48,11 +48,11 @@
       <div class="form-grid">
         <div class="field">
           <label for="read-birth" data-i18n="birthLabel">생년월일</label>
-          <input id="read-birth" type="date" required>
+          <input id="read-birth" type="text" inputmode="numeric" maxlength="10" data-i18n-placeholder="birthDatePlaceholder" placeholder="예: 1990-05-17" autocomplete="off" required>
         </div>
         <div class="field">
           <label for="read-time" data-i18n="timeOptionalLabel">태어난 시각 (선택)</label>
-          <input id="read-time" type="time">
+          <input id="read-time" type="text" inputmode="numeric" maxlength="5" data-i18n-placeholder="birthTimePlaceholder" placeholder="예: 07:30" autocomplete="off">
         </div>
         <div class="field">
           <label for="read-gender" data-i18n="genderOptionalLabel">성별 (선택)</label>
@@ -89,11 +89,11 @@
         </div>
         <div class="field">
           <label for="name-birth" data-i18n="birthOptionalLabel">생년월일 (선택, 사주 보완용)</label>
-          <input id="name-birth" type="date">
+          <input id="name-birth" type="text" inputmode="numeric" maxlength="10" data-i18n-placeholder="birthDatePlaceholder" placeholder="예: 1990-05-17" autocomplete="off">
         </div>
         <div class="field">
           <label for="name-time" data-i18n="timeOptionalLabel">태어난 시각 (선택)</label>
-          <input id="name-time" type="time">
+          <input id="name-time" type="text" inputmode="numeric" maxlength="5" data-i18n-placeholder="birthTimePlaceholder" placeholder="예: 07:30" autocomplete="off">
         </div>
         <div class="field">
           <label for="name-strokes" data-i18n="strokesLabel">획수 기준</label>
@@ -135,11 +135,11 @@
       <div class="form-grid">
         <div class="field">
           <label for="fortune-birth" data-i18n="birthLabel">생년월일</label>
-          <input id="fortune-birth" type="date" required>
+          <input id="fortune-birth" type="text" inputmode="numeric" maxlength="10" data-i18n-placeholder="birthDatePlaceholder" placeholder="예: 1990-05-17" autocomplete="off" required>
         </div>
         <div class="field">
           <label for="fortune-time" data-i18n="timeOptionalLabel">태어난 시각 (선택)</label>
-          <input id="fortune-time" type="time">
+          <input id="fortune-time" type="text" inputmode="numeric" maxlength="5" data-i18n-placeholder="birthTimePlaceholder" placeholder="예: 07:30" autocomplete="off">
         </div>
         <div class="field">
           <label for="fortune-gender" data-i18n="genderDaewunLabel">성별 (대운 계산용)</label>
@@ -174,11 +174,11 @@
           <legend data-i18n="personALegend">첫 번째 사람 (A)</legend>
           <div class="field">
             <label for="match-a-birth" data-i18n="birthLabel">생년월일</label>
-            <input id="match-a-birth" type="date" required>
+            <input id="match-a-birth" type="text" inputmode="numeric" maxlength="10" data-i18n-placeholder="birthDatePlaceholder" placeholder="예: 1990-05-17" autocomplete="off" required>
           </div>
           <div class="field">
             <label for="match-a-time" data-i18n="timeOptionalLabel">태어난 시각 (선택)</label>
-            <input id="match-a-time" type="time">
+            <input id="match-a-time" type="text" inputmode="numeric" maxlength="5" data-i18n-placeholder="birthTimePlaceholder" placeholder="예: 07:30" autocomplete="off">
           </div>
           <div class="field">
             <label for="match-a-gender" data-i18n="genderOptionalLabel">성별 (선택)</label>
@@ -201,11 +201,11 @@
           <legend data-i18n="personBLegend">두 번째 사람 (B)</legend>
           <div class="field">
             <label for="match-b-birth" data-i18n="birthLabel">생년월일</label>
-            <input id="match-b-birth" type="date" required>
+            <input id="match-b-birth" type="text" inputmode="numeric" maxlength="10" data-i18n-placeholder="birthDatePlaceholder" placeholder="예: 1990-05-17" autocomplete="off" required>
           </div>
           <div class="field">
             <label for="match-b-time" data-i18n="timeOptionalLabel">태어난 시각 (선택)</label>
-            <input id="match-b-time" type="time">
+            <input id="match-b-time" type="text" inputmode="numeric" maxlength="5" data-i18n-placeholder="birthTimePlaceholder" placeholder="예: 07:30" autocomplete="off">
           </div>
           <div class="field">
             <label for="match-b-gender" data-i18n="genderOptionalLabel">성별 (선택)</label>
@@ -217,11 +217,11 @@
           </div>
           <div class="field">
             <label for="match-b-name" data-i18n="nameOptionalLabel">한글 이름 (선택)</label>
-            <input id="match-b-name" type="text" placeholder="예: 이지훈">
+            <input id="match-b-name" type="text" data-i18n-placeholder="nameBPlaceholder" placeholder="예: 이지훈">
           </div>
           <div class="field">
             <label for="match-b-hanja" data-i18n="hanjaOptionalLabel">한자 이름 (선택)</label>
-            <input id="match-b-hanja" type="text" placeholder="예: 李智勳">
+            <input id="match-b-hanja" type="text" data-i18n-placeholder="hanjaBPlaceholder" placeholder="예: 李智勳">
           </div>
         </fieldset>
       </div>
@@ -266,14 +266,14 @@
     <p data-i18n="footerDisclaimer">이 도구는 전통 사주·성명학 요소를 문화적으로 안내하는 참고 도구입니다. 전문적인 작명·개명·의료·투자·법률 조언이 아닙니다. 해석은 유파에 따라 다릅니다.</p>
     <p class="footer-links">
       <span data-i18n="footerKNameLead">새 이름을 짓고 싶다면</span>
-      <a href="https://knamestudio.pages.dev/" target="_blank" rel="noopener noreferrer">K-Name Studio</a>
+      <a href="https://kname.chorokong.com/" target="_blank" rel="noopener noreferrer">K-Name Studio</a>
     </p>
   </div>
 </footer>
 
-<script src="assets/data.js?v=0.1.4"></script>
-<script src="assets/engine.js?v=0.1.4"></script>
-<script src="assets/en.js?v=0.1.4"></script>
-<script src="assets/app.js?v=0.1.4"></script>
+<script src="assets/data.js?v=0.1.5"></script>
+<script src="assets/engine.js?v=0.1.5"></script>
+<script src="assets/en.js?v=0.1.5"></script>
+<script src="assets/app.js?v=0.1.5"></script>
 </body>
 </html>

@@ -85,13 +85,34 @@ check("Saju Studio" in parser.title, "document title contains Saju Studio")
 for needle in ["Noto+Serif+KR", "Song+Myung", "Nanum+Brush+Script"]:
     check(needle in index_html, "Google Fonts includes " + needle)
 for asset in ["assets/style.css", "assets/data.js", "assets/engine.js", "assets/en.js", "assets/app.js"]:
-    check(asset + "?v=0.1.4" in index_html, asset + " linked with ?v=0.1.4")
-check(index_html.count("?v=0.1.4") >= 4, "?v=0.1.4 appears at least 4 times")
+    check(asset + "?v=0.1.5" in index_html, asset + " linked with ?v=0.1.5")
+check(index_html.count("?v=0.1.5") >= 5, "?v=0.1.5 appears at least 5 times")
 check('lang="ko"' in index_html, "html lang=ko")
 kname_links = [e for e in elements if e["tag"] == "a"
-               and e["attrs"].get("href") == "https://knamestudio.pages.dev/"]
+               and e["attrs"].get("href") == "https://kname.chorokong.com/"]
 check(bool(kname_links) and all(e["attrs"].get("target") == "_blank" for e in kname_links),
       "K-Name Studio link opens in a new tab")
+check(len(kname_links) >= 2, "K-Name Studio links point to kname.chorokong.com (header + footer)")
+check("pages.dev" not in index_html and "github.io" not in index_html,
+      "no old K-Name Studio / github.io links left in index.html")
+# Native date/time inputs follow the OS/browser locale (연도-월-일, 오전/오후), so they are plain text fields
+check('type="date"' not in index_html and 'type="time"' not in index_html,
+      "index.html has no native date/time inputs (locale leak)")
+for _fid in ["read-birth", "name-birth", "fortune-birth", "match-a-birth", "match-b-birth"]:
+    _el = by_id.get(_fid, {})
+    _a = _el.get("attrs", {})
+    check(_el.get("tag") == "input" and _a.get("type") == "text" and _a.get("inputmode") == "numeric"
+          and _a.get("data-i18n-placeholder") == "birthDatePlaceholder" and _a.get("placeholder"),
+          "%s is a text date field with an i18n placeholder" % _fid)
+for _fid in ["read-time", "name-time", "fortune-time", "match-a-time", "match-b-time"]:
+    _el = by_id.get(_fid, {})
+    _a = _el.get("attrs", {})
+    check(_el.get("tag") == "input" and _a.get("type") == "text" and _a.get("inputmode") == "numeric"
+          and _a.get("data-i18n-placeholder") == "birthTimePlaceholder" and _a.get("placeholder"),
+          "%s is a text time field with an i18n placeholder" % _fid)
+for _fid, _key in [("match-b-name", "nameBPlaceholder"), ("match-b-hanja", "hanjaBPlaceholder")]:
+    check(by_id.get(_fid, {}).get("attrs", {}).get("data-i18n-placeholder") == _key,
+          "%s placeholder is bound to i18n" % _fid)
 
 for asset in [("assets", "data.js"), ("assets", "engine.js"), ("assets", "en.js"), ("assets", "app.js")]:
     if not os.path.exists(os.path.join(SITE, *asset)):
@@ -198,6 +219,12 @@ var document = {
     if (sel.charAt(0) === '[' && sel.charAt(sel.length - 1) === ']') {
       var attr = sel.slice(1, -1);
       return __els.filter(function (el) { return el.attrs[attr] !== undefined; });
+    }
+    var _m = /^([a-zA-Z]+)\[([^=\]]+)="([^"]*)"\]$/.exec(sel);
+    if (_m) {
+      return __els.filter(function (el) {
+        return el.tagName === _m[1].toUpperCase() && el.attrs[_m[2]] === _m[3];
+      });
     }
     return [];
   },
@@ -459,7 +486,7 @@ check("not professional" in js("__byI18n('footerDisclaimer').textContent"),
 check("Good" in js("__html('match-results')"), "EN grade in re-rendered match results")
 en_match = js("__html('match-results')")
 for needle in ["At-a-glance summary", "Compatibility score", "Why you fit", "To harmonize",
-               "stem combination of the day masters"]:
+               "Stem combination of the day masters"]:
     check(needle in en_match, "EN match easy summary contains " + needle)
 en_read = js("__html('read-results')")
 for needle in ["At-a-glance summary", "Innate temperament", "Element balance",
@@ -477,6 +504,50 @@ for needle in ["At-a-glance summary", "Overall flow", "Favorable &amp; watch are
     check(needle in en_fortune, "EN fortune easy summary/term help contains " + needle)
 check(js("__val('match-a-name')") == saved_name and saved_name == "김서연",
       "input preserved across language toggle")
+# EN form controls: format placeholders, meta description, toggle aria-label
+check(js("document.getElementById('read-birth').placeholder") == "YYYY-MM-DD",
+      "EN birth date placeholder is YYYY-MM-DD")
+check(js("document.getElementById('read-time').placeholder") == "HH:MM",
+      "EN birth time placeholder is HH:MM")
+check(js("document.getElementById('name-birth').placeholder") == "YYYY-MM-DD"
+      and js("document.getElementById('fortune-time').placeholder") == "HH:MM",
+      "EN placeholders applied to all date/time fields")
+check(js("document.getElementById('name-full').placeholder") == "e.g. 김서연"
+      and js("document.getElementById('name-hanja').placeholder") == "e.g. 金瑞妍",
+      "EN name/hanja examples stay in Hangul/hanja")
+check(js("document.getElementById('match-b-name').placeholder") == "e.g. 이지훈"
+      and js("document.getElementById('match-b-hanja').placeholder") == "e.g. 李智勳",
+      "EN person B placeholders are translated (no 예: left)")
+_en_meta = js("document.querySelector('meta[name=\"description\"]').getAttribute('content')")
+check("free demo" in _en_meta and "browser" in _en_meta, "EN meta description is translated")
+check(js("document.getElementById('lang-toggle').getAttribute('aria-label')") == "Switch to Korean",
+      "EN language toggle aria-label")
+check("Show weighted ten-god totals" in en_read and "Weighted ten-god totals show" not in en_read,
+      "EN weighted ten-gods summary label reads naturally")
+# EN error messages for date/time text fields
+js("__click('tab-read'); __set('read-birth','2026-13-99'); __set('read-time',''); __submit('read-form');")
+check(js("__err('read-error')") == "That date does not exist. Please check the date.",
+      "EN invalid date error")
+js("__set('read-birth','17/05/1990'); __submit('read-form');")
+check(js("__err('read-error')") == "Please enter a valid date (YYYY-MM-DD).",
+      "EN date format error")
+js("__set('read-birth','1990-05-17'); __set('read-time','25:00'); __submit('read-form');")
+check(js("__err('read-error')") == "Please enter a valid time (HH:MM).",
+      "EN time format error")
+js("__set('read-birth',''); __set('read-time','07:30'); __submit('read-form');")
+check(js("__err('read-error')") == "Please enter your birth date.",
+      "EN time-without-birth error")
+js("__set('read-birth','19900517'); __set('read-time','0730'); __submit('read-form');")
+check(js("__err('read-error')") == "" and not js("__hidden('read-results')"),
+      "EN accepts 8-digit date and 4-digit time shorthand")
+js("__set('read-birth','1990-5-7'); __set('read-time','7:30'); __submit('read-form');")
+check(js("__err('read-error')") == "" and "1990" in js("__html('read-results')"),
+      "EN accepts single-digit month/day and hour")
+js("document.getElementById('read-birth').value='19900517'; document.getElementById('read-birth').listeners.blur();")
+check(js("__val('read-birth')") == "1990-05-17", "date field normalized on blur")
+js("document.getElementById('read-time').value='730'; document.getElementById('read-time').listeners.blur();")
+check(js("__val('read-time')") == "07:30", "time field normalized on blur")
+js("__click('tab-read'); __set('read-birth','1990-05-17'); __set('read-time','07:30'); __click('read-sample');")
 # Inline KO glosses do not leak into the EN screen (EN body text is handled separately)
 for en_label, en_html in [("read", en_read), ("name", en_name), ("fortune", en_fortune), ("match", en_match)]:
     check("gloss-term" not in en_html and "gloss-tip" not in en_html,
@@ -490,6 +561,15 @@ check(js("document.documentElement.lang") == "ko", "html lang back to ko")
 check(js("document.getElementById('tab-read').textContent") == "사주풀이", "KO tab label restored")
 check("생년월일을 입력해 주세요" in js("__err('read-error')"),
       "error re-rendered in Korean after toggle back")
+check(js("document.getElementById('read-birth').placeholder") == "예: 1990-05-17"
+      and js("document.getElementById('read-time').placeholder") == "예: 07:30",
+      "KO date/time placeholders restored")
+check(js("document.getElementById('match-b-name').placeholder") == "예: 이지훈",
+      "KO person B name placeholder restored")
+_ko_meta = js("document.querySelector('meta[name=\"description\"]').getAttribute('content')")
+check("무료 데모" in _ko_meta, "KO meta description restored")
+check(js("document.getElementById('lang-toggle').getAttribute('aria-label')") == "Switch to English",
+      "KO language toggle aria-label")
 
 # §7-9 error paths (KO)
 js("__click('tab-name'); __set('name-full',''); __set('name-hanja',''); __submit('name-form');")
