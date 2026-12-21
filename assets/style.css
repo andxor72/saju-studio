@@ -372,6 +372,59 @@ input:focus-visible, select:focus-visible, a:focus-visible {
   font-weight: 700;
   color: var(--ink-2);
 }
+/* Inline term help (dotted underline + one-line popover; hover/focus on desktop, tap on touch) */
+.gloss-term {
+  position: relative;
+  cursor: help;
+  text-decoration: underline dotted rgba(184, 52, 42, 0.65);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  border-radius: 2px;
+}
+.gloss-term:hover,
+.gloss-term:focus,
+.gloss-term.is-open { background: rgba(184, 52, 42, 0.08); }
+.gloss-term:focus { outline: none; }
+.gloss-term:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
+.gloss-tip {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(240px, 72vw);
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper-2);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-decoration: none;
+  white-space: normal;
+  word-break: keep-all;
+  text-align: center;
+  box-shadow: var(--shadow);
+  z-index: 30;
+  pointer-events: none;
+}
+.gloss-tip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--ink);
+}
+.gloss-term.is-below > .gloss-tip { bottom: auto; top: calc(100% + 8px); }
+.gloss-term.is-below > .gloss-tip::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--ink); }
+.gloss-term:hover > .gloss-tip,
+.gloss-term:focus > .gloss-tip,
+.gloss-term.is-open > .gloss-tip { display: block; }
 details.more {
   margin-top: 12px;
   border: 1px dashed var(--line);
@@ -572,6 +625,8 @@ ul.tight li:last-child { margin-bottom: 0; }
   .easy-list li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .term-grid { grid-template-columns: minmax(0, 1fr); }
   .term-item dt { white-space: normal; }
+  .gloss-term { cursor: pointer; }
+  .gloss-tip { font-size: 12.5px; max-width: 230px; padding: 7px 9px; }
 }
 @media (max-width: 520px) {
   .wrap { padding-left: 14px; padding-right: 14px; }

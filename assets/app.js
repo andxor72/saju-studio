@@ -65,7 +65,6 @@
       /* common result labels */
       none: '없음', excluded: '제외(재정규화)', notApplicable: '해당 없음',
       disclaimerHead: '안내', basis: '근거', note: '참고',
-      pillarYear: '년주 (태어난 해)', pillarMonth: '월주 (태어난 달)', pillarDay: '일주 (태어난 날 · 나)', pillarHour: '시주 (태어난 시각)',
       pillarNatal: '원국', dayMaster: '일간', tenGod: '십성',
       /* easy summary */
       summaryTitle: '한눈에 보는 쉬운 요약', summaryHint: '전문 용어 없이 먼저 핵심만 읽어 보세요.',
@@ -131,9 +130,9 @@
       gongmangTitle: '공망', gongmangDay: '일주 기준 공망', gongmangYear: '연주 기준 공망',
       hitPillars: '걸린 뼈대', noHit: '걸린 뼈대 없음',
       sinsalTitle: '신살', noSinsal: '해당하는 신살이 없습니다.',
-      yongsinTitle: '용신·희신 (채우면 좋은 기운)', yongsinCandidate: '용신 후보', heesinCandidate: '희신 후보',
-      gisin: '기신 (덜어내면 좋은 기운)', noGisin: '따로 없음',
-      hiddenStemsTitle: '지장간 (지지 속 숨은 기운)', hiddenStemWeight: '가중치',
+      yongsinCandidate: '용신 후보', heesinCandidate: '희신 후보',
+      noGisin: '따로 없음',
+      hiddenStemWeight: '가중치',
       birthInfoTitle: '출생 정보·계산 기준', sajuYear: '사주년', utcOffset: '적용 표준시',
       timeIncluded: '출생 시각 반영', yes: '예', no: '아니오',
       boundaryWarn: '절입 경계와 가까운 출생입니다. 시각에 따라 월주·연주가 달라질 수 있어 해석에 주의가 필요합니다.',
@@ -164,12 +163,12 @@
       knameCta: 'K-Name Studio에서 새 이름 짓기',
       /* fortune */
       fortuneHeadSuffix: '년 운세', yearPillar: '세운 간지',
-      daewunTitle: '대운 (10년 큰 흐름)', daewunDirection: '방향', daewunSu: '대운수',
+      daewunDirection: '방향', daewunSu: '대운수',
       daewunCurrent: '현재 대운', daewunAge: '시작 나이', daewunPeriod: '기간',
       daewunNoGender: '성별을 입력하면 대운을 계산합니다. 성별 미입력 시 대운은 제외됩니다.',
-      sewunTitle: '세운 (올해 흐름)', sewunSummary: '세운 요약', natalRelations: '원국과의 관계',
+      sewunSummary: '세운 요약', natalRelations: '원국과의 관계',
       sewunSinsal: '세운 신살', noRelations: '두드러진 관계가 없습니다.',
-      monthlyTitle: '월운 (달별 흐름)', monthUnit: '월', monthlyRelation: '원국 관계 요약',
+      monthUnit: '월', monthlyRelation: '원국 관계 요약',
       domainsTitle: '분야별 해석', domainWealth: '재물', domainCareer: '직장·사업',
       domainHealth: '건강', domainRelationships: '관계',
       levelUp: '상승', levelStable: '안정', levelCaution: '주의', levelChange: '변화',
@@ -418,24 +417,61 @@
     '중화': { ko: '세상과 나 사이 힘의 균형이 고른 상태예요', en: 'an even balance between you and the world around you' },
     '신약': { ko: '주변의 도움과 지지가 있을 때 힘이 잘 나는 편이에요', en: 'you shine most with support and backing around you' }
   };
-  var TEN_GOD_GLOSS = [
-    { names: ['비견'], ko: '나와 같은 기운 — 자립심·자존심, 동료·경쟁', en: 'Same element as you — independence, self-respect, peers and friendly rivalry' },
-    { names: ['겁재'], ko: '나와 같은데 주도권을 다투는 기운 — 추진력·경쟁, 지출 주의', en: 'Same element, competing — drive and rivalry; watch the spending' },
-    { names: ['식신'], ko: '내가 낳아 주는 기운 — 표현·재능, 여유와 복', en: 'What you produce — expression, talent, ease and good fortune' },
-    { names: ['상관'], ko: '내가 낳아 밖으로 드러내는 기운 — 창의·표현, 말조심', en: 'What you produce outwardly — creativity, expression; watch your words' },
-    { names: ['편재'], ko: '내가 다루는 큰·유동 재물 — 사업·활동, 기회', en: 'Large, mobile wealth — business, activity and opportunity' },
-    { names: ['정재'], ko: '내가 다루는 안정된 재물 — 성실한 소득·관리', en: 'Steady wealth — dependable income and management' },
-    { names: ['편관', '칠살'], ko: '나를 누르는 강한 기운 — 책임·추진력, 압박감', en: 'Strong pressure on you — responsibility and drive, with stress' },
-    { names: ['정관'], ko: '나를 바르게 다스리는 기운 — 규율·직장·명예', en: 'Orderly control — discipline, career and reputation' },
-    { names: ['편인'], ko: '치우친 듯 나를 돕는 기운 — 직관·전문성, 생각 많음', en: 'Unconventional support — intuition, expertise, overthinking' },
-    { names: ['정인'], ko: '바르게 나를 돕는 기운 — 학문·도움·안정', en: 'Proper support — learning, help and stability' }
-  ];
-  var TEN_GOD_EN = {
-    '비견': 'Friend', '겁재': 'Rob Wealth', '식신': 'Eating God', '상관': 'Hurting Officer',
-    '편재': 'Indirect Wealth', '정재': 'Direct Wealth', '편관': 'Seven Killings', '칠살': 'Seven Killings',
-    '정관': 'Direct Officer', '편인': 'Indirect Resource', '정인': 'Direct Resource'
-  };
-  var SINSAL_EASY = {
+  /* Single source for the plain-language meaning of every technical term.
+     Inline popovers, the term tables and the parenthetical titles all read from here. */
+  var GLOSSARY = {
+    /* core saju */
+    '사주': { ko: '태어난 해·달·날·시의 네 간지', en: 'the four pillars of your birth' },
+    '원국': { ko: '태어난 순간의 사주 네 뼈대', en: 'your natal chart — the four birth pillars' },
+    '천간': { ko: '하늘 기운을 나타내는 열 글자', en: 'the ten heavenly stems' },
+    '지지': { ko: '땅 기운을 나타내는 열두 글자', en: 'the twelve earthly branches' },
+    '일간': { ko: '태어난 날의 천간 — 나 자신', en: 'day master — the stem of your birth day' },
+    '일지': { ko: '태어난 날의 지지 — 배우자궁', en: 'day branch — the spouse palace' },
+    '월지': { ko: '태어난 달의 지지', en: 'month branch — the branch of your birth month' },
+    '연지': { ko: '태어난 해의 지지', en: 'year branch — the branch of your birth year' },
+    '시지': { ko: '태어난 시각의 지지', en: 'hour branch — the branch of your birth hour' },
+    '배우자궁': { ko: '배우자 인연을 보는 자리', en: 'the spouse palace' },
+    '년주': { ko: '태어난 해', en: 'year pillar — your birth year' },
+    '월주': { ko: '태어난 달', en: 'month pillar — your birth month' },
+    '일주': { ko: '태어난 날 · 나', en: 'day pillar — your birth day' },
+    '시주': { ko: '태어난 시각', en: 'hour pillar — your birth hour' },
+    '지장간': { ko: '지지 속 숨은 기운', en: 'hidden stems inside a branch' },
+    '통근': { ko: '지장간에 뿌리를 내려 힘이 있음', en: 'rooted in a hidden stem — the element has support' },
+    '절입': { ko: '절기가 들어오는 시각', en: 'the moment a solar term begins' },
+    '사주년': { ko: '입춘부터 시작하는 사주 한 해', en: 'the saju year, beginning at the start of spring' },
+    '양간': { ko: '양의 성질을 띤 천간', en: 'a yang heavenly stem' },
+    '오행': { ko: '木·火·土·金·水 다섯 기운', en: 'the five elements: Wood, Fire, Earth, Metal, Water' },
+    /* ten gods */
+    '십성': { ko: '일간 기준으로 나눈 열 가지 역할', en: 'the ten gods — ten roles relative to your day master' },
+    '비견': { ko: '나와 같은 기운', en: 'same element as you' },
+    '겁재': { ko: '나와 같은데 주도권을 다투는 기운', en: 'same element, competing for the lead' },
+    '식신': { ko: '내가 낳아 주는 기운', en: 'what you produce — expression and talent' },
+    '상관': { ko: '내가 낳아 밖으로 드러내는 기운', en: 'what you produce outwardly — creativity and speech' },
+    '편재': { ko: '내가 다루는 큰·유동 재물', en: 'large, mobile wealth' },
+    '정재': { ko: '내가 다루는 안정된 재물', en: 'steady wealth' },
+    '편관': { ko: '나를 누르는 강한 기운', en: 'strong pressure on you' },
+    '정관': { ko: '나를 바르게 다스리는 기운', en: 'orderly control and discipline' },
+    '편인': { ko: '치우친 듯 나를 돕는 기운', en: 'unconventional support' },
+    '정인': { ko: '바르게 나를 돕는 기운', en: 'proper support — learning and help' },
+    '비겁': { ko: '나와 같은 편(비견·겁재)', en: 'peer group — friend and rival' },
+    '식상': { ko: '표현·활동 쪽(식신·상관)', en: 'expression group — output and creativity' },
+    '재성': { ko: '재물 쪽(편재·정재)', en: 'wealth group' },
+    '관살': { ko: '나를 누르는 쪽(편관·정관)', en: 'authority group — pressure and discipline' },
+    '인성': { ko: '나를 돕는 쪽(편인·정인)', en: 'resource group — support and learning' },
+    /* strength & yongsin */
+    '득령': { ko: '월지에서 힘을 얻음', en: 'gaining strength from the month branch' },
+    '득지': { ko: '일지·시지·년지에서 힘을 얻음', en: 'gaining support from a branch' },
+    '득세': { ko: '천간에 같은 편이 많아 힘을 얻음', en: 'gaining strength from allies on the stems' },
+    '조후': { ko: '계절 더위·추위의 균형', en: 'seasonal balance of heat and cold' },
+    '신강': { ko: '스스로 밀고 나가는 힘이 강함', en: 'strong — plenty of self-driven energy' },
+    '중화': { ko: '힘의 균형이 고른 상태', en: 'balanced strength' },
+    '신약': { ko: '주변 도움이 있을 때 힘이 남', en: 'weak — shines with support around' },
+    '용신': { ko: '채우면 좋은 기운', en: 'yongsin — the element your chart needs most' },
+    '희신': { ko: '용신을 도와주는 기운', en: 'heesin — the element that supports yongsin' },
+    '기신': { ko: '덜어내면 좋은 기운', en: 'gisin — the element better eased or reduced' },
+    /* gongmang & sinsal */
+    '공망': { ko: '비어 있는 기운으로 보는 글자', en: 'gongmang — branches read as “empty” or unfilled' },
+    '신살': { ko: '특별한 별 이름으로 보는 기운', en: 'sinsal — named “stars” marking traits or events' },
     '도화': { ko: '매력·인기·인연', en: 'charm, popularity, attraction' },
     '역마': { ko: '이동·변화·활동', en: 'movement, change, activity' },
     '화개': { ko: '예술·학문·영성', en: 'art, learning, spirituality' },
@@ -445,8 +481,83 @@
     '문창귀인': { ko: '학문·글재주', en: 'scholarship and writing talent' },
     '천덕귀인': { ko: '덕·복', en: 'virtue and good fortune' },
     '월덕귀인': { ko: '덕·복', en: 'virtue and good fortune' },
-    '양인': { ko: '추진력·고집', en: 'drive and stubbornness' }
+    '양인': { ko: '추진력·고집', en: 'drive and stubbornness' },
+    /* fortune flow */
+    '대운': { ko: '10년 큰 흐름', en: 'daewun — the ten-year flow' },
+    '세운': { ko: '올해 흐름', en: 'sewun — the flow of the target year' },
+    '월운': { ko: '달별 흐름', en: 'monthly flow, month by month' },
+    '대운수': { ko: '대운이 시작되는 나이', en: 'the age when the first daewun period begins' },
+    '순행': { ko: '대운이 순서대로 흐르는 방향', en: 'forward direction of daewun' },
+    '역행': { ko: '대운이 거꾸로 흐르는 방향', en: 'backward direction of daewun' },
+    /* branch relations */
+    '육합': { ko: '두 지지가 짝을 이뤄 합함', en: 'six-harmony — two branches paired in harmony' },
+    '삼합': { ko: '세 지지가 모여 한 오행을 이룸', en: 'triple harmony — three branches forming one element' },
+    '방합': { ko: '같은 계절 세 지지가 뭉침', en: 'directional harmony — three branches of one season' },
+    '반합': { ko: '삼합 중 두 글자가 만난 합', en: 'half triple harmony — two of the three branches' },
+    '비화': { ko: '같은 글자가 겹쳐 힘이 세짐', en: 'same element reinforced by repetition' },
+    '천간 합': { ko: '두 천간이 서로 합하는 관계', en: 'stem combination' },
+    '천간 충': { ko: '두 천간이 서로 부딪히는 관계', en: 'stem clash' },
+    '상생': { ko: '서로 북돋아 주는 관계', en: 'mutual generation — one feeds the other' },
+    '상극': { ko: '서로 누르고 깎는 관계', en: 'overcoming — one controls the other' },
+    '상비': { ko: '같은 오행끼리 나란히 있음', en: 'same element side by side' },
+    '원진': { ko: '서로 꺼리는 미묘한 관계', en: 'wongjin — a subtle mutual aversion' },
+    '자형': { ko: '같은 글자끼리 부딪히는 형', en: 'self-punishment — a branch clashing with itself' },
+    /* name study */
+    '음령오행': { ko: '이름 첫소리(초성)로 정하는 오행', en: 'sound elements — the five elements of a name’s initial sounds' },
+    '자원오행': { ko: '한자 글자 속에 담긴 오행', en: 'character elements — the element inside each hanja' },
+    '수리': { ko: '이름 획수로 보는 전통 운수', en: 'numerology read from stroke counts' },
+    '원격': { ko: '이름 두 글자 획수의 합', en: 'won grid — strokes of the given name' },
+    '형격': { ko: '성과 이름 앞 글자의 획수 합', en: 'hyeong grid — surname plus first given syllable' },
+    '이격': { ko: '성과 이름 끝 글자의 획수 합', en: 'i grid — surname plus last given syllable' },
+    '정격': { ko: '이름 전체 획수의 합', en: 'jeong grid — total strokes of the full name' },
+    '초성': { ko: '한글 음절의 첫 자음', en: 'the first consonant of a syllable' },
+    '획수': { ko: '한자를 쓸 때의 획 수', en: 'the number of strokes in a hanja' },
+    '원획': { ko: '원래 글자 본래의 획수', en: 'original stroke count' },
+    '필획': { ko: '실제로 쓰는 획수', en: 'written stroke count' },
+    '인명용 한자': { ko: '이름에 쓸 수 있는 한자', en: 'hanja permitted in names' }
   };
+  var GLOSSARY_ALIAS = { '칠살': '편관', '년지': '연지', '연주': '년주' };
+  var GLOSSARY_KEYS = Object.keys(GLOSSARY).sort(function (a, b) { return b.length - a.length; });
+
+  /* Term tables are built from the one glossary, with the longer plain-language detail appended. */
+  var TEN_GOD_DETAIL = {
+    '비견': { ko: '자립심·자존심, 동료·경쟁', en: 'independence, self-respect, peers and friendly rivalry' },
+    '겁재': { ko: '추진력·경쟁, 지출 주의', en: 'drive and rivalry; watch the spending' },
+    '식신': { ko: '표현·재능, 여유와 복', en: 'expression, talent, ease and good fortune' },
+    '상관': { ko: '창의·표현, 말조심', en: 'creativity, expression; watch your words' },
+    '편재': { ko: '사업·활동, 기회', en: 'business, activity and opportunity' },
+    '정재': { ko: '성실한 소득·관리', en: 'dependable income and management' },
+    '편관': { ko: '책임·추진력, 압박감', en: 'responsibility and drive, with stress' },
+    '정관': { ko: '규율·직장·명예', en: 'discipline, career and reputation' },
+    '편인': { ko: '직관·전문성, 생각 많음', en: 'intuition, expertise, overthinking' },
+    '정인': { ko: '학문·도움·안정', en: 'learning, help and stability' }
+  };
+  var TEN_GOD_GLOSS = [['비견'], ['겁재'], ['식신'], ['상관'], ['편재'], ['정재'],
+    ['편관', '칠살'], ['정관'], ['편인'], ['정인']].map(function (names) {
+    var g = GLOSSARY[names[0]], d = TEN_GOD_DETAIL[names[0]];
+    return { names: names, ko: g.ko + ' — ' + d.ko, en: g.en + ' — ' + d.en };
+  });
+  var TEN_GOD_EN = {
+    '비견': 'Friend', '겁재': 'Rob Wealth', '식신': 'Eating God', '상관': 'Hurting Officer',
+    '편재': 'Indirect Wealth', '정재': 'Direct Wealth', '편관': 'Seven Killings', '칠살': 'Seven Killings',
+    '정관': 'Direct Officer', '편인': 'Indirect Resource', '정인': 'Direct Resource'
+  };
+  var SINSAL_EASY = {};
+  ['도화', '역마', '화개', '겁살', '망신', '천을귀인', '문창귀인', '천덕귀인', '월덕귀인', '양인']
+    .forEach(function (name) { SINSAL_EASY[name] = GLOSSARY[name]; });
+  /* Korean titles that pair a term with its plain meaning use the same glossary wording. */
+  function glossKo(key) { return GLOSSARY[key].ko; }
+  STR.ko.pillarYear = '년주 (' + glossKo('년주') + ')';
+  STR.ko.pillarMonth = '월주 (' + glossKo('월주') + ')';
+  STR.ko.pillarDay = '일주 (' + glossKo('일주') + ')';
+  STR.ko.pillarHour = '시주 (' + glossKo('시주') + ')';
+  STR.ko.yongsinTitle = '용신·희신 (' + glossKo('용신') + ')';
+  STR.ko.gisin = '기신 (' + glossKo('기신') + ')';
+  STR.ko.hiddenStemsTitle = '지장간 (' + glossKo('지장간') + ')';
+  STR.ko.daewunTitle = '대운 (' + glossKo('대운') + ')';
+  STR.ko.sewunTitle = '세운 (' + glossKo('세운') + ')';
+  STR.ko.monthlyTitle = '월운 (' + glossKo('월운') + ')';
+
   var FACTOR_EASY = {
     saju: { ko: '사주에서 부족한 오행을 이름이 채워 주는지 보는 점수예요.', en: 'how much the name fills the elements your chart lacks.' },
     sound: { ko: '이름 첫소리(초성) 오행이 서로 잘 이어지는지 보는 점수예요.', en: 'how smoothly the initial-sound elements flow.' },
@@ -547,9 +658,51 @@
   function secHint(key) {
     return '<p class="sec-hint">' + esc(t(key)) + '</p>';
   }
+  /* Inline term help: each glossary term is explained once, where it first appears in a result. */
+  var glossUsed = {};
+  function resetGloss() { glossUsed = {}; }
+  function glossaryEntry(term) {
+    var key = GLOSSARY_ALIAS[term] || term;
+    var entry = GLOSSARY[key];
+    if (!entry) return null;
+    return { key: key, text: lang === 'en' ? (entry.en || entry.ko) : entry.ko };
+  }
+  function glossSpan(term) {
+    var entry = glossaryEntry(term);
+    if (!entry || lang !== 'ko' || glossUsed[entry.key]) return esc(term);
+    glossUsed[entry.key] = true;
+    return '<span class="gloss-term" tabindex="0" role="button" data-gloss="' + esc(term) +
+      '" aria-label="' + esc(term + ' — ' + entry.text) + '">' + esc(term) +
+      '<span class="gloss-tip" aria-hidden="true">' + esc(entry.text) + '</span></span>';
+  }
+  /* Wraps a short label that contains a glossary term (e.g. '대운 흐름') while keeping its text intact. */
+  function glossLabel(displayText, term) {
+    var entry = glossaryEntry(term);
+    if (!entry || lang !== 'ko' || glossUsed[entry.key] || displayText.indexOf(term) < 0) return esc(displayText);
+    glossUsed[entry.key] = true;
+    return '<span class="gloss-term" tabindex="0" role="button" data-gloss="' + esc(term) +
+      '" aria-label="' + esc(term + ' — ' + entry.text) + '">' + esc(displayText) +
+      '<span class="gloss-tip" aria-hidden="true">' + esc(entry.text) + '</span></span>';
+  }
+  function glossEsc(value) {
+    var text = String(value === null || value === undefined ? '' : value);
+    if (lang !== 'ko' || !text) return esc(text);
+    var out = '', i = 0;
+    while (i < text.length) {
+      var matched = null;
+      for (var k = 0; k < GLOSSARY_KEYS.length; k++) {
+        var term = GLOSSARY_KEYS[k];
+        if (text.substr(i, term.length) === term) { matched = term; break; }
+      }
+      if (matched) { out += glossSpan(matched); i += matched.length; }
+      else { out += esc(text.charAt(i)); i += 1; }
+    }
+    return out;
+  }
   function easySummaryCard(items) {
     var lis = items.map(function (it) {
-      return '<li><span class="easy-label">' + esc(it[0]) + '</span>' +
+      var label = String(it[0] === null || it[0] === undefined ? '' : it[0]);
+      return '<li><span class="easy-label">' + (label.charAt(0) === '<' ? label : esc(label)) + '</span>' +
         '<span class="easy-text">' + it[1] + '</span></li>';
     }).join('');
     return '<section class="card easy-summary"><h3>' + esc(t('summaryTitle')) + '</h3>' +
@@ -585,7 +738,7 @@
     var list = arr(items).filter(function (x) { return x !== null && x !== undefined && x !== ''; });
     if (!list.length) return '<p class="muted">' + esc(t('none')) + '</p>';
     return '<ul class="tight">' + list.map(function (x) {
-      return '<li>' + esc(x) + '</li>';
+      return '<li>' + glossEsc(x) + '</li>';
     }).join('') + '</ul>';
   }
   function cardHtml(title, body, extraClass) {
@@ -710,13 +863,13 @@
     if (relNames.length) {
       flow += lang === 'en'
         ? ' Connected to your natal chart by ' + esc(relNames.join(', ')) + '.'
-        : ' 원국과는 ' + esc(relNames.join('·')) + '으로 이어져요.';
+        : ' 원국과는 ' + glossEsc(relNames.join('·')) + '으로 이어져요.';
     } else {
       flow += ' ' + esc(t('summaryNoRelations'));
     }
     var sinNames = arr(sewun.sinsal).map(function (s) { return s.name; }).filter(Boolean);
     if (sinNames.length) {
-      flow += ' ' + esc(t('summarySinsalPrefix')) + ' ' + esc(sinNames.join('·')) + '.';
+      flow += ' ' + esc(t('summarySinsalPrefix')) + ' ' + glossEsc(sinNames.join('·')) + '.';
     }
     items.push([t('summaryFlow'), flow]);
 
@@ -755,7 +908,7 @@
     } else {
       daeLine = esc(t('summaryDaewunSee'));
     }
-    items.push([t('summaryDaewun'), daeLine]);
+    items.push([lang === 'ko' ? glossLabel(t('summaryDaewun'), '대운') : t('summaryDaewun'), daeLine]);
     return easySummaryCard(items);
   }
   function easySummaryMatch(res) {
@@ -865,6 +1018,7 @@
 
   /* ---------- 사주풀이 렌더링 ---------- */
   function renderRead(res) {
+    resetGloss();
     var saju = res.saju || {};
     var info = res.birth_info || {};
     var pillars = saju.pillars || {};
@@ -876,12 +1030,12 @@
     var monthBranch = pillars.month ? pillars.month.charAt(1) : '';
     var seasonKey = SEASON_BY_BRANCH[monthBranch];
     var season = seasonKey ? SEASON_LABEL[seasonKey][lang] : '';
-    html += '<div class="result-head"><div><h3>' + esc(t('dayMaster')) + ' ' + esc(dm.gan || '') +
+    html += '<div class="result-head"><div><h3>' + glossSpan(t('dayMaster')) + ' ' + esc(dm.gan || '') +
       ' ' + esc(dm.ko || '') + '</h3><p class="sub">' +
       esc(dm.yin_yang === 'yang' ? t('yang') : t('yin')) + ' · ' + elementLabel(dm.element) +
       (symbol ? ' · ' + esc(t('symbol')) + ': ' + esc(symbol) : '') + '</p>' +
       '<p class="sub">' + esc(t('season')) + ': ' + esc(season) +
-      ' (' + esc(t('monthBranch')) + ' ' + esc(monthBranch) + ')' +
+      ' (' + glossSpan(t('monthBranch')) + ' ' + esc(monthBranch) + ')' +
       (info.month_term ? ' · ' + esc(t('solarTerm')) + ' ' + esc(info.month_term.name || '') +
         ' ' + esc(info.month_term.month || '') + ' ' + esc(info.month_term.at || '') : '') +
       '</p></div></div>';
@@ -912,10 +1066,10 @@
 
     /* 일간 기질 + 계절 */
     html += cardHtml(t('dayMasterTemperament'),
-      '<p><strong>' + esc(t('dayMaster')) + ' ' + esc(dm.gan || '') + ' (' + esc(dm.ko || '') + ')</strong> — ' +
+      '<p><strong>' + glossSpan(t('dayMaster')) + ' ' + esc(dm.gan || '') + ' (' + esc(dm.ko || '') + ')</strong> — ' +
       esc(dm.yin_yang === 'yang' ? t('yang') : t('yin')) + ', ' + elementLabel(dm.element) +
       (symbol ? ', ' + esc(t('symbol')) + ' ' + esc(symbol) : '') + '</p>' +
-      '<p>' + esc(t('season')) + ': ' + esc(season) + ' (' + esc(t('monthBranch')) + ' ' +
+      '<p>' + esc(t('season')) + ': ' + esc(season) + ' (' + glossSpan(t('monthBranch')) + ' ' +
       esc(monthBranch) + ', ' + elementLabel(JI_ELEMENT[monthBranch]) + ')</p>');
 
     /* 오행 분포 */
@@ -934,8 +1088,8 @@
       (saju.primary_deficient ? ' (' + esc(t('primaryDeficient')) + ' ' + elementLabel(saju.primary_deficient) + ')' : '') + '</p>' +
       '<p>' + esc(t('excess')) + ': <strong>' +
       (arr(saju.excess).length ? elementList(saju.excess) : esc(t('noExcess'))) + '</strong></p>' +
-      (saju.method ? '<p class="muted small">' + esc(saju.method) + '</p>' : '') +
-      (saju.simple_strength_note ? '<p class="small">' + esc(saju.simple_strength_note) + '</p>' : ''));
+      (saju.method ? '<p class="muted small">' + glossEsc(saju.method) + '</p>' : '') +
+      (saju.simple_strength_note ? '<p class="small">' + glossEsc(saju.simple_strength_note) + '</p>' : ''));
 
     /* 십성 */
     var tgRows = PILLAR_KEYS.map(function (key) {
@@ -963,7 +1117,7 @@
       '<details class="more"><summary>' + esc(t('tenGodsWeighted')) + ' ' + esc(t('moreSee')) +
       '</summary><div class="details-body"><div class="chip-list">' + weightedChips + '</div>' +
       (saju.ten_gods && saju.ten_gods.method
-        ? '<p class="muted small">' + esc(saju.ten_gods.method) + '</p>' : '') + '</div></details>');
+        ? '<p class="muted small">' + glossEsc(saju.ten_gods.method) + '</p>' : '') + '</div></details>');
 
     /* 강약 */
     var strength = saju.strength || {};
@@ -972,13 +1126,13 @@
     var factors = arr(strength.factors).map(function (f) {
       var delta = Number(f.delta);
       var sign = delta > 0 ? '+' : '';
-      return '<li><strong>' + esc(f.name || '') + ' ' + sign + numTrim(delta) + '</strong> — ' +
-        esc(f.reason || '') + '</li>';
+      return '<li><strong>' + glossSpan(f.name || '') + ' ' + sign + numTrim(delta) + '</strong> — ' +
+        glossEsc(f.reason || '') + '</li>';
     }).join('');
     var strengthDetail = (factors ? '<ul class="tight">' + factors + '</ul>' : '') +
       (strength.ratio_percent !== undefined
         ? '<p class="small">' + esc(t('ratioPercent')) + ': ' + num1(strength.ratio_percent) + '%</p>' : '') +
-      (strength.note ? '<p class="small">' + esc(strength.note) + '</p>' : '');
+      (strength.note ? '<p class="small">' + glossEsc(strength.note) + '</p>' : '');
     html += cardHtml(t('strengthTitle'),
       secHint('secStrength') +
       '<p><strong>' + esc(t('strengthScore')) + ' ' + num1(strength.score) + '</strong> · ' +
@@ -999,7 +1153,7 @@
       return '<div class="mini-card"><h4>' + esc(title) + '</h4>' +
         '<p><strong>' + esc(g.xun || '') + '</strong> · ' + esc(arr(g.branches).join('')) + '</p>' +
         '<p>' + esc(t('hitPillars')) + ': ' + (hits ? esc(hits) : esc(t('noHit'))) + '</p>' +
-        (g.note ? '<p class="muted small">' + esc(g.note) + '</p>' : '') + '</div>';
+        (g.note ? '<p class="muted small">' + glossEsc(g.note) + '</p>' : '') + '</div>';
     }
     html += cardHtml(t('gongmangTitle'), secHint('secGongmang') +
       '<div class="grid-2">' + gongmangCard(t('gongmangDay'), gongmang.day) +
@@ -1021,8 +1175,8 @@
         return '<div class="mini-card"><h4>' + esc(s.name || '') + ' ' + esc(s.hanja || '') +
           (SINSAL_EASY[s.name] ? ' <span class="term-easy">' + esc(SINSAL_EASY[s.name][lang]) + '</span>' : '') +
           ' <span class="badge">' + esc(pillarShort(s.pillar)) + ' ' + esc(s.matched || '') + '</span></h4>' +
-          (s.basis ? '<p class="small">' + esc(t('basis')) + ': ' + esc(s.basis) + '</p>' : '') +
-          (s.note ? '<p class="small">' + esc(s.note) + '</p>' : '') +
+          (s.basis ? '<p class="small">' + esc(t('basis')) + ': ' + glossEsc(s.basis) + '</p>' : '') +
+          (s.note ? '<p class="small">' + glossEsc(s.note) + '</p>' : '') +
           (variants ? '<p class="small muted">' + esc(variants) + '</p>' : '') +
           (s.variants_note ? '<p class="small muted">' + esc(s.variants_note) + '</p>' : '') +
           '</div>';
@@ -1043,7 +1197,7 @@
       '<div class="grid-2 section-gap">' + candidates + '</div>' +
       '<p>' + esc(t('gisin')) + ': <strong>' +
       (arr(yongsin.gisin).length ? elementList(yongsin.gisin) : esc(t('noGisin'))) + '</strong></p>' +
-      (yongsin.note ? '<p class="small">' + esc(yongsin.note) + '</p>' : '') +
+      (yongsin.note ? '<p class="small">' + glossEsc(yongsin.note) + '</p>' : '') +
       (yongsin.method ? '<p class="muted small">' + esc(yongsin.method) + '</p>' : ''));
 
     /* 지장간 표 */
@@ -1079,6 +1233,7 @@
 
   /* ---------- 내 이름 진단 렌더링 ---------- */
   function renderName(res) {
+    resetGloss();
     var name = res.name || {};
     var html = '';
     html += '<div class="result-head"><div><h3>' + esc(name.full_hangul || '') +
@@ -1222,7 +1377,7 @@
     /* 발음 용이성 */
     var fluency = name.fluency || {};
     var penalties = arr(fluency.penalties).map(function (p) {
-      return '<li>' + esc(p.pair || '') + ' ' + numTrim(p.delta) + ' — ' + esc(p.reason || '') + '</li>';
+      return '<li>' + esc(p.pair || '') + ' ' + numTrim(p.delta) + ' — ' + glossEsc(p.reason || '') + '</li>';
     }).join('');
     html += cardHtml(t('fluencyTitle'),
       secHint('secFluency') +
@@ -1273,6 +1428,7 @@
   }
 
   function renderFortune(res) {
+    resetGloss();
     var fortune = res.fortune || {};
     var info = res.birth_info || {};
     var html = '';
@@ -1300,7 +1456,7 @@
           '<p class="small muted">' + esc(p.index) + ' · ' + esc(p.start_year) + '–' + esc(p.end_year) +
           (isCurrent ? ' <span class="badge badge-seal">' + esc(t('daewunCurrent')) + '</span>' : '') + '</p>' +
           '<p class="daewun-pillar">' + esc(p.pillar || '') + '</p>' +
-          '<p class="small">' + esc(p.stem_ten_god || '') + ' · ' + esc(p.branch_ten_god || '') +
+          '<p class="small">' + glossEsc(p.stem_ten_god || '') + ' · ' + glossEsc(p.branch_ten_god || '') +
           ' · ' + esc(t('daewunAge')) + ' ' + esc(p.start_age) + '</p></div>';
       }).join('');
       html += cardHtml(t('daewunTitle'),
@@ -1310,7 +1466,7 @@
         '</strong> · ' + esc(t('daewunSu')) + ' ' + esc(start.daewun_su) +
         ' (' + esc(start.years) + (lang === 'en' ? 'y ' : '년 ') + esc(start.months) +
         (lang === 'en' ? 'm' : '개월') + ')</p>' +
-        (start.note ? '<p class="small">' + esc(start.note) + '</p>' : '') +
+        (start.note ? '<p class="small">' + glossEsc(start.note) + '</p>' : '') +
         '<div class="daewun-grid section-gap">' + periodCards + '</div>' +
         (arr(daewun.notes).length ? listHtml(daewun.notes) : ''));
     }
@@ -1325,10 +1481,10 @@
     html += cardHtml(t('sewunTitle'),
       secHint('secSewun') +
       '<p><strong>' + esc(sewun.pillar || fortune.year_pillar || '') + '</strong> · ' +
-      esc(t('stemTenGod')) + ' ' + esc(sewun.stem_ten_god || fortune.year_stem_ten_god || '') +
+      esc(t('stemTenGod')) + ' ' + glossEsc(sewun.stem_ten_god || fortune.year_stem_ten_god || '') +
       ' · ' + esc(t('hiddenTenGods')) + ' ' +
-      esc(sewun.branch_ten_god || fortune.year_branch_ten_god || '') + '</p>' +
-      (sewun.summary ? '<p>' + esc(sewun.summary) + '</p>' : '') +
+      glossEsc(sewun.branch_ten_god || fortune.year_branch_ten_god || '') + '</p>' +
+      (sewun.summary ? '<p>' + glossEsc(sewun.summary) + '</p>' : '') +
       '<h4>' + esc(t('natalRelations')) + '</h4>' +
       (sewunRelations.length ? listHtml(sewunRelations)
         : '<p class="muted">' + esc(t('noRelations')) + '</p>') +
@@ -1343,10 +1499,10 @@
         ' · ' + esc(m.term || '') + '</p>' +
         '<p class="month-pillar">' + esc(m.pillar || '') + '</p>' +
         '<p class="small">' + esc(m.start || '') + ' ~ ' + esc(m.end || '') + '</p>' +
-        '<p class="small">' + esc(m.stem_ten_god || '') + ' · ' + esc(m.branch_ten_god || '') + '</p>' +
+        '<p class="small">' + glossEsc(m.stem_ten_god || '') + ' · ' + glossEsc(m.branch_ten_god || '') + '</p>' +
         '<p class="small">' + esc(t('monthlyRelation')) + ': ' +
-        esc(rels.length ? rels.join(', ') : t('noRelations')) + '</p>' +
-        (m.note ? '<p class="small muted">' + esc(m.note) + '</p>' : '') + '</div>';
+        glossEsc(rels.length ? rels.join(', ') : t('noRelations')) + '</p>' +
+        (m.note ? '<p class="small muted">' + glossEsc(m.note) + '</p>' : '') + '</div>';
     }).join('');
     html += cardHtml(t('monthlyTitle'), secHint('secMonthly') + '<div class="month-grid">' + monthCards + '</div>');
 
@@ -1363,10 +1519,10 @@
       return '<div class="card"><h3>' + esc(lang === 'en' ? t(pair[1]) : (d.title || t(pair[1]))) +
         ' <span class="badge ' + levelClass + '">' + esc(levelLabel(d.level)) +
         (lang === 'en' && d.level ? ' (' + esc(d.level) + ')' : '') + '</span></h3>' +
-        (d.summary ? '<p>' + esc(d.summary) + '</p>' : '') +
+        (d.summary ? '<p>' + glossEsc(d.summary) + '</p>' : '') +
         listHtml(d.points) +
         '<p class="small muted">' + esc(t('basis')) + ': ' +
-        esc(arr(d.basis).join(' · ') || '-') + ' · ' + esc(t('domainScore')) + ' ' +
+        glossEsc(arr(d.basis).join(' · ') || '-') + ' · ' + esc(t('domainScore')) + ' ' +
         esc(d.score !== undefined ? d.score : '-') + '</p>' +
         (d.disclaimer ? '<p class="small muted">' +
           esc(lang === 'en' ? t('footerDisclaimer') : d.disclaimer) + '</p>' : '') + '</div>';
@@ -1383,6 +1539,7 @@
 
   /* ---------- 궁합 렌더링 ---------- */
   function renderMatch(res) {
+    resetGloss();
     var match = res.match || {};
     var html = '';
     var relationLabel = lang === 'en'
@@ -1416,34 +1573,34 @@
       secHint('secDayMasterCard') +
       '<div class="grid-2 section-gap">' + personDm(t('personA'), dm.a) +
       personDm(t('personB'), dm.b) + '</div>' +
-      '<p>' + esc(t('relationWord')) + ': <strong>' + esc(dm.relation || '') + '</strong>' +
+      '<p>' + esc(t('relationWord')) + ': <strong>' + glossSpan(dm.relation || '') + '</strong>' +
       (dm.detail ? ' · ' + esc(dm.detail) : '') +
       ' · ' + esc(t('fraction')) + ' ' + numTrim(dm.fraction) + '</p>' +
-      (dm.note ? '<p class="small muted">' + esc(dm.note) + '</p>' : ''));
+      (dm.note ? '<p class="small muted">' + glossEsc(dm.note) + '</p>' : ''));
 
     /* 지지 관계 */
     var branches = match.branches || {};
     var pairCards = arr(branches.pairs).map(function (p) {
       var rels = arr(p.relations).map(function (r) {
-        return (r.name || '') + (r.detail ? '(' + r.detail + ')' : '');
+        return glossSpan(r.name || '') + (r.detail ? esc('(' + r.detail + ')') : '');
       });
       return '<div class="mini-card"><h4>' + esc(p.label || '') + ' ' +
         esc(p.a || '') + '·' + esc(p.b || '') + '</h4>' +
-        '<p>' + esc(rels.length ? rels.join(', ') : t('noRelations')) + '</p>' +
+        '<p>' + (rels.length ? rels.join(', ') : esc(t('noRelations'))) + '</p>' +
         '<p class="small">' + esc(t('pairScore')) + ' ' + numTrim(p.score) +
         ' · ' + esc(t('weight')) + ' ' + numTrim(p.weight) + '</p></div>';
     }).join('');
     var groups = arr(branches.group_relations).map(function (g) {
-      return (g.type || '') + ' ' + (g.name || g.detail || '') +
-        (arr(g.members).length ? ' (' + arr(g.members).join('·') + ')' : '');
+      return glossSpan(g.type || '') + ' ' + esc(g.name || g.detail || '') +
+        (arr(g.members).length ? esc(' (' + arr(g.members).join('·') + ')') : '');
     });
     html += cardHtml(t('branchesTitle'),
       secHint('secBranches') +
       '<div class="grid-3 section-gap">' + pairCards + '</div>' +
       '<p>' + esc(t('groupRelations')) + ': <strong>' +
-      esc(groups.length ? groups.join(', ') : t('none')) + '</strong></p>' +
+      (groups.length ? groups.join(', ') : esc(t('none'))) + '</strong></p>' +
       '<p class="small">' + esc(t('fraction')) + ' ' + numTrim(branches.fraction) + '</p>' +
-      (branches.note ? '<p class="small muted">' + esc(branches.note) + '</p>' : ''));
+      (branches.note ? '<p class="small muted">' + glossEsc(branches.note) + '</p>' : ''));
 
     /* 오행 보완 */
     var elements = match.elements || {};
@@ -1473,7 +1630,7 @@
       '<p>' + esc(t('excessConflict')) + ': <strong>' +
       (arr(elements.excess_conflict).length ? elementList(elements.excess_conflict) : esc(t('noConflict'))) +
       '</strong> · ' + esc(t('fraction')) + ' ' + numTrim(elements.fraction) + '</p>' +
-      (elements.note ? '<p class="small muted">' + esc(elements.note) + '</p>' : ''));
+      (elements.note ? '<p class="small muted">' + glossEsc(elements.note) + '</p>' : ''));
 
     /* 이름 조화 */
     var names = match.names;
@@ -1499,7 +1656,7 @@
         ' · ' + esc(t('countsControl')) + ' ' + esc(counts.control) + '</p>' +
         '<p class="small">' + esc(t('average')) + ' ' + numTrim(names.average) +
         ' · ' + esc(t('fraction')) + ' ' + numTrim(names.fraction) + '</p>' +
-        (names.note ? '<p class="small muted">' + esc(names.note) + '</p>' : ''));
+        (names.note ? '<p class="small muted">' + glossEsc(names.note) + '</p>' : ''));
     }
 
     html += '<div class="grid-2 section-gap">' +
@@ -1802,6 +1959,63 @@
       toggle.addEventListener('click', function () {
         lang = lang === 'ko' ? 'en' : 'ko';
         applyLang();
+      });
+    }
+    /* Inline term help: hover/focus shows on desktop, tap toggles on touch. */
+    function closeGloss(except) {
+      Array.prototype.forEach.call(document.querySelectorAll('.gloss-term.is-open'), function (el) {
+        if (el !== except) {
+          el.classList.remove('is-open');
+          el.removeAttribute('aria-expanded');
+        }
+      });
+    }
+    function placeGloss(el) {
+      var tip = el.querySelector ? el.querySelector('.gloss-tip') : null;
+      if (!tip || !tip.getBoundingClientRect) return;
+      tip.style.left = '50%';
+      el.classList.remove('is-below');
+      var rect = tip.getBoundingClientRect();
+      var vw = document.documentElement.clientWidth || window.innerWidth || 0;
+      if (rect.top < 4) el.classList.add('is-below');
+      if (rect.left < 8) tip.style.left = 'calc(50% + ' + Math.round(8 - rect.left) + 'px)';
+      else if (rect.right > vw - 8) tip.style.left = 'calc(50% - ' + Math.round(rect.right - (vw - 8)) + 'px)';
+    }
+    function glossTarget(event) {
+      var node = event && event.target;
+      if (!node || !node.closest) return null;
+      return node.closest('.gloss-term');
+    }
+    function toggleGloss(el, event) {
+      if (event && event.preventDefault) event.preventDefault();
+      var open = el.classList.toggle('is-open');
+      if (open) {
+        closeGloss(el);
+        el.setAttribute('aria-expanded', 'true');
+        placeGloss(el);
+      } else {
+        el.removeAttribute('aria-expanded');
+      }
+    }
+    if (document.addEventListener) {
+      document.addEventListener('click', function (event) {
+        var el = glossTarget(event);
+        if (!el) { closeGloss(null); return; }
+        toggleGloss(el, event);
+      });
+      document.addEventListener('keydown', function (event) {
+        var el = glossTarget(event);
+        if (!el) return;
+        if (event.key === 'Enter' || event.key === ' ') toggleGloss(el, event);
+        else if (event.key === 'Escape') { el.classList.remove('is-open'); el.removeAttribute('aria-expanded'); }
+      });
+      document.addEventListener('mouseover', function (event) {
+        var el = glossTarget(event);
+        if (el) placeGloss(el);
+      });
+      document.addEventListener('focusin', function (event) {
+        var el = glossTarget(event);
+        if (el) placeGloss(el);
       });
     }
     activateTab('read');

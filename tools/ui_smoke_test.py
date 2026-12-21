@@ -85,8 +85,8 @@ check("Saju Studio" in parser.title, "document title contains Saju Studio")
 for needle in ["Noto+Serif+KR", "Song+Myung", "Nanum+Brush+Script"]:
     check(needle in index_html, "Google Fonts includes " + needle)
 for asset in ["assets/style.css", "assets/data.js", "assets/engine.js", "assets/app.js"]:
-    check(asset + "?v=0.1.2" in index_html, asset + " linked with ?v=0.1.2")
-check(index_html.count("?v=0.1.2") >= 4, "?v=0.1.2 appears at least 4 times")
+    check(asset + "?v=0.1.3" in index_html, asset + " linked with ?v=0.1.3")
+check(index_html.count("?v=0.1.3") >= 4, "?v=0.1.3 appears at least 4 times")
 check('lang="ko"' in index_html, "html lang=ko")
 kname_links = [e for e in elements if e["tag"] == "a"
                and e["attrs"].get("href") == "https://knamestudio.pages.dev/"]
@@ -314,6 +314,27 @@ for needle in ["년주 (태어난 해)", "월주 (태어난 달)", "일주 (태�
                "<details class=\"more\"><summary>강약 점수 계산 근거 펼쳐 보기</summary>"]:
     check(needle in res, "read result term help contains " + needle)
 
+# §7-4c inline term glosses (KO read): dotted-underline term + one-line popover, once per term
+check('class="gloss-term"' in res and 'tabindex="0"' in res and 'role="button"' in res,
+      "read result has focusable inline gloss terms")
+check('aria-label="일간 — 태어난 날의 천간 — 나 자신"' in res,
+      "gloss term carries an aria-label with its meaning")
+check('data-gloss="지장간"' in res and
+      '<span class="gloss-tip" aria-hidden="true">지지 속 숨은 기운</span>' in res,
+      "지장간 gloss uses the shared glossary wording")
+check('data-gloss="통근"' in res and '지장간에 뿌리를 내려 힘이 있음' in res,
+      "read result explains 통근 inline")
+for term in ["일간", "천간", "지장간", "십성", "신살", "공망", "용신", "희신", "기신",
+             "사주", "원국", "오행", "통근", "월지", "일지", "연지", "시지", "양간",
+             "득령", "득지", "득세", "조후", "신강", "중화", "신약", "비겁", "식상", "재성", "관살", "인성"]:
+    n = res.count('data-gloss="%s"' % term)
+    check(n <= 1, "read gloss '%s' appears at most once (got %d)" % (term, n))
+for term in ["지장간", "통근", "월지", "일지", "용신", "희신", "십성", "공망", "신살", "오행"]:
+    check('data-gloss="%s"' % term in res, "read result has an inline gloss for " + term)
+check(res.find('data-gloss="월지"') >= 0 and
+      res.find('월지') == res.find('data-gloss="월지"') + len('data-gloss="'),
+      "월지 is explained where it first appears in the body")
+
 # read without a birth time still renders a summary
 js("__set('read-birth','1995-03-12'); __set('read-time',''); __set('read-gender','');"
    "__submit('read-form');")
@@ -332,6 +353,13 @@ check(privacy_ko in res, "name results contain privacy note")
 for needle in ["한눈에 보는 쉬운 요약", "총점", "55.4 / 100", "강점", "보완 포인트",
                "<strong>사주 보완</strong> 6.0/30.0", "水 수 오행은 이름이 채우지 못했어요"]:
     check(needle in res, "name easy summary contains " + needle)
+
+# §7-5b inline term glosses (KO name)
+for term in ["음령오행", "자원오행", "초성", "수리", "원격", "형격", "이격", "정격", "원획", "획수"]:
+    n = res.count('data-gloss="%s"' % term)
+    check(n <= 1, "name gloss '%s' appears at most once (got %d)" % (term, n))
+for term in ["음령오행", "자원오행", "초성", "수리", "원격", "형격", "이격", "정격"]:
+    check('data-gloss="%s"' % term in res, "name result has an inline gloss for " + term)
 check(res.find("easy-summary") < res.find("5요소 점수"),
       "name easy summary is above the detail cards")
 
@@ -358,6 +386,16 @@ for needle in ["한눈에 보는 쉬운 요약", "전반 흐름", "좋은 분야
                "대운 (10년 큰 흐름)", "세운 (올해 흐름)", "월운 (달별 흐름)",
                "대운은 10년마다 바뀌는 큰 흐름이에요", "세운은 대상 연도 한 해의 흐름이에요"]:
     check(needle in res, "fortune easy summary/term help contains " + needle)
+
+# §7-6b inline term glosses (KO fortune)
+for term in ["대운", "세운", "월운", "대운수", "원국", "육합", "삼합", "방합", "반합", "천간 합",
+             "천간 충", "자형", "원진", "도화", "역마", "배우자궁"]:
+    n = res.count('data-gloss="%s"' % term)
+    check(n <= 1, "fortune gloss '%s' appears at most once (got %d)" % (term, n))
+for term in ["대운", "세운", "월운", "원국", "육합", "방합", "천간 합", "반합"]:
+    check('data-gloss="%s"' % term in res, "fortune result has an inline gloss for " + term)
+check('data-gloss="반합"' in res and '삼합 중 두 글자가 만난 합' in res,
+      "fortune result explains 반합 inline")
 check(res.find("easy-summary") < res.find("분야별 해석"),
       "fortune easy summary is above the detail cards")
 
@@ -381,6 +419,16 @@ for needle in ["한눈에 보는 쉬운 요약", "궁합 점수", "84.5 / 100", 
                "조율 포인트", "크게 부딪히는 요소는 없어요",
                "두 사람의 일간(타고난 기질)이 서로 어떤 관계인지 봐요"]:
     check(needle in res_love, "match easy summary/term help contains " + needle)
+
+# §7-7b inline term glosses (KO match)
+for term in ["일간", "천간 합", "일지", "배우자궁", "육합", "연지", "월지", "방합", "삼합",
+             "비화", "상생", "상극", "음령오행", "자원오행"]:
+    n = res_love.count('data-gloss="%s"' % term)
+    check(n <= 1, "match gloss '%s' appears at most once (got %d)" % (term, n))
+for term in ["일간", "천간 합", "일지", "육합", "연지", "방합", "오행"]:
+    check('data-gloss="%s"' % term in res_love, "match result has an inline gloss for " + term)
+check('data-gloss="비화"' in res_love and '같은 글자가 겹쳐 힘이 세짐' in res_love,
+      "match result explains 비화 inline")
 check(res_love.find("easy-summary") < res_love.find("4요소 점수"),
       "match easy summary is above the detail cards")
 
@@ -429,6 +477,10 @@ for needle in ["At-a-glance summary", "Overall flow", "Favorable &amp; watch are
     check(needle in en_fortune, "EN fortune easy summary/term help contains " + needle)
 check(js("__val('match-a-name')") == saved_name and saved_name == "김서연",
       "input preserved across language toggle")
+# Inline KO glosses do not leak into the EN screen (EN body text is handled separately)
+for en_label, en_html in [("read", en_read), ("name", en_name), ("fortune", en_fortune), ("match", en_match)]:
+    check("gloss-term" not in en_html and "gloss-tip" not in en_html,
+          "EN %s screen has no Korean gloss popovers" % en_label)
 
 js("__click('tab-read'); __set('read-birth',''); __submit('read-form');")
 check(js("__err('read-error')") == "Please enter your birth date.",
@@ -472,6 +524,21 @@ for path, text in sources.items():
     for needle in banned:
         check(needle not in text, "%s has no %s" % (path, needle))
 check("Math.random" not in sources["assets/engine.js"], "engine.js has no Math.random")
+# §7-10b glossary single source + gloss stylesheet
+css_text = read_file("assets", "style.css")
+for needle in [".gloss-term", ".gloss-tip", ".gloss-term:focus", "focus-visible",
+               ".gloss-term.is-open", ".gloss-term.is-below", "text-decoration: underline dotted"]:
+    check(needle in css_text, "style.css defines " + needle)
+app_js = sources["assets/app.js"]
+check("var GLOSSARY = {" in app_js and app_js.count("var GLOSSARY = {") == 1,
+      "one glossary data block manages every term explanation")
+check("TEN_GOD_GLOSS = [['비견']" in app_js and "SINSAL_EASY[name] = GLOSSARY[name]" in app_js,
+      "ten-god and sinsal tables are derived from the glossary")
+check("STR.ko.hiddenStemsTitle = '지장간 (' + glossKo('지장간') + ')'" in app_js,
+      "parenthetical titles reuse the glossary wording")
+check("document.addEventListener('click'" in app_js and
+      "document.addEventListener('keydown'" in app_js,
+      "tap/click and keyboard toggles are wired for gloss terms")
 
 # §7-11 accessibility
 label_fors = {e["attrs"].get("for") for e in elements if e["tag"] == "label"}
