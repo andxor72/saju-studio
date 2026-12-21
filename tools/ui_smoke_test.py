@@ -1,0 +1,424 @@
+#!/usr/bin/env python3
+"""DOM-shim UI smoke test for Saju Studio (needs the Python `quickjs` package).
+
+Parses the real index.html into a tiny fake DOM, loads the real
+assets/data.js + assets/engine.js + assets/app.js in QuickJS, then drives
+the four tabs, samples, language toggle, and error paths (Issue #1 §7).
+Prints OK/FAIL per check and ALL PASSED; exits 1 on any failure.
+"""
+import json
+import os
+import sys
+from html.parser import HTMLParser
+
+try:
+    import quickjs
+except ImportError:
+    print("FAIL quickjs package is required: pip install quickjs")
+    sys.exit(1)
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SITE = os.path.dirname(HERE)
+
+fails = []
+
+
+def check(cond, label):
+    print(("OK   " if cond else "FAIL ") + label)
+    if not cond:
+        fails.append(label)
+
+
+def read_file(*parts):
+    with open(os.path.join(SITE, *parts), encoding="utf-8") as f:
+        return f.read()
+
+
+# ---------------------------------------------------------------- index.html
+VOID = {"meta", "link", "input", "br", "hr", "img", "source"}
+
+
+class Collector(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.elements = []
+        self.stack = []
+        self.title = ""
+
+    def handle_starttag(self, tag, attrs):
+        el = {"tag": tag, "attrs": dict(attrs), "text": "", "options": []}
+        self.elements.append(el)
+        if tag == "option":
+            for parent in reversed(self.stack):
+                if parent["tag"] == "select":
+                    parent["options"].append(el)
+                    break
+        if tag not in VOID:
+            self.stack.append(el)
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if self.stack and self.stack[-1]["tag"] == tag:
+            self.stack.pop()
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i]["tag"] == tag:
+                del self.stack[i:]
+                break
+
+    def handle_data(self, data):
+        if self.stack:
+            self.stack[-1]["text"] += data
+            if self.stack[-1]["tag"] == "title":
+                self.title += data
+
+
+index_html = read_file("index.html")
+parser = Collector()
+parser.feed(index_html)
+elements = parser.elements
+by_id = {e["attrs"]["id"]: e for e in elements if "id" in e["attrs"]}
+
+# §7-1 document basics
+check("Saju Studio" in parser.title, "document title contains Saju Studio")
+for needle in ["Noto+Serif+KR", "Song+Myung", "Nanum+Brush+Script"]:
+    check(needle in index_html, "Google Fonts includes " + needle)
+for asset in ["assets/style.css", "assets/data.js", "assets/engine.js", "assets/app.js"]:
+    check(asset + "?v=0.1.0" in index_html, asset + " linked with ?v=0.1.0")
+check(index_html.count("?v=0.1.0") >= 4, "?v=0.1.0 appears at least 4 times")
+check('lang="ko"' in index_html, "html lang=ko")
+kname_links = [e for e in elements if e["tag"] == "a"
+               and e["attrs"].get("href") == "https://knamestudio.pages.dev/"]
+check(bool(kname_links) and all(e["attrs"].get("target") == "_blank" for e in kname_links),
+      "K-Name Studio link opens in a new tab")
+
+for asset in [("assets", "data.js"), ("assets", "engine.js"), ("assets", "app.js")]:
+    if not os.path.exists(os.path.join(SITE, *asset)):
+        check(False, "/".join(asset) + " exists")
+        print("\nFAILED: %d" % len(fails))
+        sys.exit(1)
+
+# ------------------------------------------------------------- fake DOM shim
+def element_spec(el):
+    attrs = el["attrs"]
+    value = attrs.get("value", "")
+    if el["tag"] == "select" and el["options"]:
+        chosen = next((o for o in el["options"] if "selected" in o["attrs"]),
+                      el["options"][0])
+        value = chosen["attrs"].get("value", "")
+    return {
+        "tag": el["tag"],
+        "id": attrs.get("id", ""),
+        "attrs": {k: ("" if v is None else v) for k, v in attrs.items()},
+        "text": el["text"].strip(),
+        "value": value,
+        "hidden": "hidden" in attrs,
+    }
+
+
+specs = [element_spec(e) for e in elements if e["tag"] not in ("html", "head", "body")]
+
+HARNESS = r"""
+var __specs = __SPECS__;
+var __els = [];
+var __byId = {};
+function __mkEl(spec) {
+  var el = {
+    tagName: (spec.tag || 'div').toUpperCase(), id: spec.id || '',
+    value: spec.value || '', checked: false, hidden: !!spec.hidden,
+    disabled: false, innerHTML: '', textContent: spec.text || '',
+    type: (spec.attrs && spec.attrs.type) || '', placeholder: '',
+    attrs: {}, dataset: {}, listeners: {}, _classes: []
+  };
+  Object.keys(spec.attrs || {}).forEach(function (k) {
+    el.attrs[k] = spec.attrs[k];
+    if (k.indexOf('data-') === 0) {
+      var camel = k.slice(5).replace(/-([a-z])/g, function (_, c) { return c.toUpperCase(); });
+      el.dataset[camel] = spec.attrs[k];
+    }
+  });
+  el._classes = (el.attrs['class'] || '').split(/\s+/).filter(Boolean);
+  el.classList = {
+    add: function (c) { if (el._classes.indexOf(c) < 0) el._classes.push(c); },
+    remove: function (c) { el._classes = el._classes.filter(function (x) { return x !== c; }); },
+    contains: function (c) { return el._classes.indexOf(c) >= 0; },
+    toggle: function (c, force) {
+      var on = force === undefined ? !el.classList.contains(c) : !!force;
+      if (on) el.classList.add(c); else el.classList.remove(c);
+      return on;
+    }
+  };
+  el.addEventListener = function (ev, fn) { el.listeners[ev] = fn; };
+  el.getAttribute = function (k) {
+    return el.attrs[k] !== undefined ? el.attrs[k] : null;
+  };
+  el.setAttribute = function (k, v) { el.attrs[k] = String(v); };
+  el.removeAttribute = function (k) { delete el.attrs[k]; };
+  el.focus = function () {};
+  el.scrollIntoView = function () {};
+  el.querySelector = function () { return null; };
+  el.querySelectorAll = function () { return []; };
+  el.getBoundingClientRect = function () { return { top: 100 }; };
+  return el;
+}
+__specs.forEach(function (spec) {
+  var el = __mkEl(spec);
+  __els.push(el);
+  if (el.id) __byId[el.id] = el;
+});
+function __getEl(id) {
+  if (!__byId[id]) {
+    var el = __mkEl({ tag: 'div', id: id, attrs: {}, text: '', value: '', hidden: false });
+    __els.push(el);
+    __byId[id] = el;
+  }
+  return __byId[id];
+}
+function __byI18n(key) {
+  for (var i = 0; i < __els.length; i++) {
+    if (__els[i].attrs['data-i18n'] === key) return __els[i];
+  }
+  return null;
+}
+var document = {
+  readyState: 'complete',
+  documentElement: { lang: 'ko' },
+  title: __TITLE__,
+  getElementById: __getEl,
+  querySelector: function (sel) {
+    var found = document.querySelectorAll(sel);
+    return found.length ? found[0] : null;
+  },
+  querySelectorAll: function (sel) {
+    if (sel.charAt(0) === '.') {
+      var cls = sel.slice(1);
+      return __els.filter(function (el) { return el.classList.contains(cls); });
+    }
+    if (sel.charAt(0) === '[' && sel.charAt(sel.length - 1) === ']') {
+      var attr = sel.slice(1, -1);
+      return __els.filter(function (el) { return el.attrs[attr] !== undefined; });
+    }
+    return [];
+  },
+  addEventListener: function () {}
+};
+globalThis.document = document;
+globalThis.setTimeout = function (fn) { fn(); };
+globalThis.scrollTo = function () {};
+globalThis.pageYOffset = 0;
+globalThis.window = globalThis;
+function __click(id) { document.getElementById(id).listeners.click(); }
+function __submit(id) {
+  document.getElementById(id).listeners.submit({ preventDefault: function () {} });
+}
+function __set(id, value) { document.getElementById(id).value = value; }
+function __val(id) { return document.getElementById(id).value; }
+function __html(id) { return document.getElementById(id).innerHTML; }
+function __hidden(id) { return document.getElementById(id).hidden; }
+function __err(id) { return document.getElementById(id).textContent; }
+"""
+
+ctx = quickjs.Context()
+ctx.eval(HARNESS.replace("__SPECS__", json.dumps(specs, ensure_ascii=False))
+         .replace("__TITLE__", json.dumps(parser.title, ensure_ascii=False)))
+for asset in [("assets", "data.js"), ("assets", "engine.js"), ("assets", "app.js")]:
+    try:
+        ctx.eval(read_file(*asset))
+        check(True, "/".join(asset) + " loads")
+    except Exception as exc:  # noqa: BLE001 - report and stop
+        check(False, "/".join(asset) + " loads (%s)" % exc)
+        print("\nFAILED: %d" % len(fails))
+        sys.exit(1)
+
+
+def js(expr):
+    return ctx.eval(expr)
+
+
+# §7-2 tabs
+check(js("document.querySelectorAll('.studio-tab').length") == 4, "4 studio tabs")
+check(js("document.querySelectorAll('.studio-tab').map(function(t){return t.getAttribute('data-tab');}).join(',')")
+      == "read,name,fortune,match", "tab data-tab order read/name/fortune/match")
+check(js("document.querySelectorAll('.studio-tab').every(function(t){return t.getAttribute('role')==='tab';})"),
+      "tabs have role=tab")
+check(js("document.getElementById('tab-read').getAttribute('aria-selected')") == "true"
+      and js("document.getElementById('tab-read').classList.contains('active')"),
+      "read tab initially active")
+for tab in ["name", "fortune", "match", "read"]:
+    js("__click('tab-%s')" % tab)
+    visible = [p for p in ["read", "name", "fortune", "match"]
+               if not js("__hidden('panel-%s')" % p)]
+    check(visible == [tab], "clicking %s tab shows only its panel" % tab)
+    check(js("document.getElementById('tab-%s').getAttribute('aria-selected')" % tab) == "true",
+          "%s tab aria-selected=true" % tab)
+
+# §7-3 data bundle
+counts = json.loads(js(r"""
+(function () {
+  var d = window.SAJU_RAW_DATA || {};
+  function size(x) {
+    if (!x) return 0;
+    return Array.isArray(x) ? x.length : Object.keys(x).length;
+  }
+  function values(x) {
+    if (!x) return [];
+    return Array.isArray(x) ? x : Object.keys(x).map(function (k) { return x[k]; });
+  }
+  var hanja = d.hanja || d.hanja_inyeong;
+  var surnames = d.surnames || d.surnames_ko;
+  var sinsal = d.sinsal || {};
+  return JSON.stringify({
+    hanja: size(hanja),
+    hanjaElement: values(hanja).filter(function (h) { return h && h.element; }).length,
+    surnames: size(surnames),
+    stroke81: size(d.stroke81),
+    sinsal: size(sinsal.sinsal),
+    gongmang: size(sinsal.gongmang)
+  });
+})()
+"""))
+check(counts["hanja"] == 536, "SAJU_RAW_DATA hanja = 536 (got %s)" % counts["hanja"])
+check(counts["hanjaElement"] == 265, "hanja with element = 265 (got %s)" % counts["hanjaElement"])
+check(counts["surnames"] == 26, "surnames = 26 (got %s)" % counts["surnames"])
+check(counts["stroke81"] == 81, "stroke81 = 81 (got %s)" % counts["stroke81"])
+check(counts["sinsal"] == 10, "sinsal.sinsal = 10 (got %s)" % counts["sinsal"])
+check(counts["gongmang"] == 6, "sinsal.gongmang = 6 (got %s)" % counts["gongmang"])
+
+privacy_ko = "입력한 내용은 브라우저 밖으로 전송되지 않고 어디에도 저장되지 않습니다."
+
+# §7-4 read sample
+js("__click('tab-read'); __click('read-sample'); __submit('read-form');")
+res = js("__html('read-results')")
+check(not js("__hidden('read-results')") and len(res) > 1500,
+      "read results rendered (len %d)" % len(res))
+for needle in ["庚午", "壬午", "중화", "천을귀인", "용신 후보", "일간"]:
+    check(needle in res, "read result contains " + needle)
+check(privacy_ko in res, "read results contain privacy note")
+
+# §7-5 name sample + variants
+js("__click('tab-name'); __click('name-sample'); __submit('name-form');")
+res = js("__html('name-results')")
+check(not js("__hidden('name-results')"), "name results visible")
+for needle in ["김서연", "55.4", "보완 여지", "개명을 권하지 않습니다", "형격 22", "음령오행"]:
+    check(needle in res, "name result contains " + needle)
+check(privacy_ko in res, "name results contain privacy note")
+
+js("__set('name-full','김서연'); __set('name-hanja',''); __set('name-birth','');"
+   "__set('name-time',''); __submit('name-form');")
+res = js("__html('name-results')")
+check("재정규화" in res and "제외" in res, "hangul-only name shows renormalize/excluded note")
+
+js("__set('name-full','정서연'); __set('name-hanja',''); __submit('name-form');")
+res = js("__html('name-results')")
+check("한자 미확정" in res or "鄭·丁" in res or "ambiguous" in res,
+      "ambiguous surname 정 shows unconfirmed hanja note")
+
+# §7-6 fortune sample
+js("__click('tab-fortune'); __click('fortune-sample'); __submit('fortune-form');")
+res = js("__html('fortune-results')")
+check(not js("__hidden('fortune-results')"), "fortune results visible")
+for needle in ["2027", "丁未", "대운", "입춘", "재물", "관계", "정재", "정관"]:
+    check(needle in res, "fortune result contains " + needle)
+check("상승" in res or "안정" in res, "fortune result contains a domain level")
+check(privacy_ko in res, "fortune results contain privacy note")
+
+# §7-7 match sample + relation modes
+js("__click('tab-match'); __click('match-sample'); __submit('match-form');")
+res_love = js("__html('match-results')")
+check(not js("__hidden('match-results')"), "match results visible")
+for needle in ["84.5", "양호", "천간 합", "丁壬 합목", "午未", "巳午未 화방", "연애·부부 궁합"]:
+    check(needle in res_love, "match result contains " + needle)
+check(privacy_ko in res_love, "match results contain privacy note")
+
+js("__set('match-relation','business'); __submit('match-form');")
+res_biz = js("__html('match-results')")
+check("84.5" in res_biz and "비즈니스·동업 궁합" in res_biz and "신뢰와 협력" in res_biz,
+      "business mode keeps score, changes wording")
+check(res_biz != res_love, "business wording differs from love")
+
+js("__set('match-relation','general'); __submit('match-form');")
+res_gen = js("__html('match-results')")
+check("84.5" in res_gen and "일반 궁합" in res_gen, "general mode keeps score")
+
+# §7-8 language toggle
+js("__set('match-relation','love'); __submit('match-form');")
+saved_name = js("__val('match-a-name')")
+js("__click('lang-toggle');")
+check(js("document.documentElement.lang") == "en", "html lang switches to en")
+for tab_id, label in [("tab-read", "Saju Reading"), ("tab-name", "Name Diagnosis"),
+                      ("tab-fortune", "2027 Fortune"), ("tab-match", "Compatibility")]:
+    check(js("document.getElementById('%s').textContent" % tab_id) == label,
+          "EN tab label " + label)
+check(js("__byI18n('readTitle').textContent") == "Saju Reading", "EN section heading")
+check(js("document.getElementById('read-submit').textContent") == "Read my saju",
+      "EN submit button")
+check("not professional" in js("__byI18n('footerDisclaimer').textContent"),
+      "EN footer disclaimer")
+check("Good" in js("__html('match-results')"), "EN grade in re-rendered match results")
+check(js("__val('match-a-name')") == saved_name and saved_name == "김서연",
+      "input preserved across language toggle")
+
+js("__click('tab-read'); __set('read-birth',''); __submit('read-form');")
+check(js("__err('read-error')") == "Please enter your birth date.",
+      "EN empty-form error message")
+js("__click('lang-toggle');")
+check(js("document.documentElement.lang") == "ko", "html lang back to ko")
+check(js("document.getElementById('tab-read').textContent") == "사주풀이", "KO tab label restored")
+check("생년월일을 입력해 주세요" in js("__err('read-error')"),
+      "error re-rendered in Korean after toggle back")
+
+# §7-9 error paths (KO)
+js("__click('tab-name'); __set('name-full',''); __set('name-hanja',''); __submit('name-form');")
+check("이름을 입력해 주세요" in js("__err('name-error')"), "empty name error")
+js("__click('tab-read'); __set('read-birth',''); __submit('read-form');")
+check("생년월일을 입력해 주세요" in js("__err('read-error')"), "empty birth error")
+js("__set('read-birth','2026-13-99'); __submit('read-form');")
+check(len(js("__err('read-error')")) > 0, "invalid date 2026-13-99 error")
+js("__click('tab-name'); __set('name-full','김'); __submit('name-form');")
+check(len(js("__err('name-error')")) > 0, "one-syllable name error")
+js("__set('name-full','김2연'); __submit('name-form');")
+check(len(js("__err('name-error')")) > 0, "name with digit error")
+js("__set('name-full','김서연'); __set('name-hanja','金瑞'); __submit('name-form');")
+check("한자 길이가 이름과 같아야 합니다" in js("__err('name-error')"),
+      "hanja length mismatch error")
+js("__click('name-sample');")
+check("55.4" in js("__html('name-results')"), "app still works after errors")
+
+# §7-10 privacy / static checks
+for panel in ["read", "name", "fortune", "match"]:
+    check(privacy_ko in js("__html('%s-results')" % panel),
+          "%s result panel contains privacy note" % panel)
+banned = ["fetch(", "XMLHttpRequest", "sendBeacon", "localStorage",
+          "sessionStorage", "document.cookie"]
+sources = {
+    "index.html": index_html,
+    "assets/app.js": read_file("assets", "app.js"),
+    "assets/engine.js": read_file("assets", "engine.js"),
+    "assets/data.js": read_file("assets", "data.js"),
+}
+for path, text in sources.items():
+    for needle in banned:
+        check(needle not in text, "%s has no %s" % (path, needle))
+check("Math.random" not in sources["assets/engine.js"], "engine.js has no Math.random")
+
+# §7-11 accessibility
+label_fors = {e["attrs"].get("for") for e in elements if e["tag"] == "label"}
+field_ids = [e["attrs"]["id"] for e in elements
+             if e["tag"] in ("input", "select") and "id" in e["attrs"]]
+missing_labels = [i for i in field_ids if i not in label_fors]
+check(not missing_labels, "every form field has a label (missing: %s)" % missing_labels)
+for panel in ["read", "name", "fortune", "match"]:
+    el = by_id.get(panel + "-results", {})
+    check(el.get("attrs", {}).get("aria-live") is not None,
+          panel + "-results has aria-live")
+roles = [e["attrs"].get("role") for e in elements]
+check(roles.count("tablist") == 1 and roles.count("tab") == 4
+      and roles.count("tabpanel") == 4, "tablist/tab/tabpanel roles present")
+forms = [e for e in elements if e["tag"] == "form"]
+check(len(forms) == 4 and all("novalidate" in f["attrs"]
+      and f["attrs"].get("autocomplete") == "off" for f in forms),
+      "forms are novalidate autocomplete=off")
+
+print("\n%s" % ("ALL PASSED" if not fails else "FAILED: %d" % len(fails)))
+sys.exit(1 if fails else 0)
