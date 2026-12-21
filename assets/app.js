@@ -7,6 +7,8 @@
   var STR = {
     ko: {
       brandSub: '사주 · 이름 · 운세 · 궁합 스튜디오',
+      metaDescription: '생년월일시로 사주풀이, 내 이름 진단, 2027 운세, 궁합을 브라우저 안에서 바로 계산하는 무료 데모입니다. 입력한 내용은 전송·저장되지 않습니다.',
+      langToggleAria: 'Switch to English',
       heroEyebrow: '전통 사주·성명학 참고 데모',
       heroTitle: '내 사주와 이름, 2027년의 흐름을 한자리에서',
       heroLead: '생년월일시와 이름을 입력하면 사주 4주부터 이름 진단, 2027 운세, 두 사람의 궁합까지 브라우저 안에서 바로 계산합니다.',
@@ -26,6 +28,8 @@
       fullNameLabel: '한글 이름 (성 포함)', fullNamePlaceholder: '예: 김서연',
       hanjaOptionalLabel: '한자 이름 (선택)', hanjaPlaceholder: '예: 金瑞妍',
       nameOptionalLabel: '한글 이름 (선택)',
+      nameBPlaceholder: '예: 이지훈', hanjaBPlaceholder: '예: 李智勳',
+      birthDatePlaceholder: '예: 1990-05-17', birthTimePlaceholder: '예: 07:30',
       strokesLabel: '획수 기준', strokesWon: '원획', strokesFil: '필획',
       dialectLabel: '음령오행 표', dialectMainstream: '통용', dialectHaerye: '훈민정음 해례',
       pronunciationLabel: '발음 기준', pronunciationLink: '연음 적용', pronunciationSurface: '표기 그대로',
@@ -122,6 +126,7 @@
       elementsTitle: '오행 분포', deficient: '부족한 오행', excess: '과다한 오행',
       primaryDeficient: '가장 부족한 오행', noExcess: '과다한 오행 없음',
       tenGodsTitle: '십성', tenGodsByPillar: '뼈대별 십성', tenGodsWeighted: '가중 십성 합계',
+      tenGodsWeightedOpen: '가중 십성 합계 펼쳐 보기',
       stemTenGod: '천간 십성', hiddenTenGods: '지장간 십성',
       strengthTitle: '일간 강약', strengthScore: '강약 점수', confidence: '신뢰도',
       confHigh: '높음 (high)', confMedium: '보통 (medium)', confLow: '낮음 (low)',
@@ -189,6 +194,8 @@
     },
     en: {
       brandSub: 'Saju · Name · Fortune · Compatibility Studio',
+      metaDescription: 'Calculate your saju reading, name diagnosis, 2027 fortune, and compatibility right in your browser — a free demo. Your input is never sent or stored.',
+      langToggleAria: 'Switch to Korean',
       heroEyebrow: 'Traditional saju & name-study reference demo',
       heroTitle: 'Your saju, your name, and the flow of 2027 in one place',
       heroLead: 'Enter a birth date and name to calculate the four pillars, a name diagnosis, the 2027 fortune, and compatibility — entirely inside your browser.',
@@ -208,6 +215,8 @@
       fullNameLabel: 'Korean name (including surname)', fullNamePlaceholder: 'e.g. 김서연',
       hanjaOptionalLabel: 'Hanja name (optional)', hanjaPlaceholder: 'e.g. 金瑞妍',
       nameOptionalLabel: 'Korean name (optional)',
+      nameBPlaceholder: 'e.g. 이지훈', hanjaBPlaceholder: 'e.g. 李智勳',
+      birthDatePlaceholder: 'YYYY-MM-DD', birthTimePlaceholder: 'HH:MM',
       strokesLabel: 'Stroke basis', strokesWon: 'Original strokes (won)', strokesFil: 'Written strokes (fil)',
       dialectLabel: 'Sound-element table', dialectMainstream: 'Mainstream', dialectHaerye: 'Hunminjeongeum Haerye',
       pronunciationLabel: 'Pronunciation basis', pronunciationLink: 'With linking', pronunciationSurface: 'As written',
@@ -303,6 +312,7 @@
       elementsTitle: 'Five-element balance', deficient: 'Deficient elements', excess: 'Excess elements',
       primaryDeficient: 'Most deficient element', noExcess: 'No excess element',
       tenGodsTitle: 'Ten gods', tenGodsByPillar: 'Ten gods by pillar', tenGodsWeighted: 'Weighted ten-god totals',
+      tenGodsWeightedOpen: 'Show weighted ten-god totals',
       stemTenGod: 'Stem ten god', hiddenTenGods: 'Hidden-stem ten gods',
       strengthTitle: 'Day-master strength', strengthScore: 'Strength score', confidence: 'Confidence',
       confHigh: 'High', confMedium: 'Medium', confLow: 'Low',
@@ -1114,7 +1124,7 @@
       esc(t('fourPillars')) + '</th><th>' + esc(t('stemTenGod')) + '</th><th>' +
       esc(t('hiddenTenGods')) + '</th></tr></thead><tbody>' + tgRows + '</tbody></table></div>' +
       '<h4>' + esc(t('tenGodsLegend')) + '</h4>' + tenGodLegend +
-      '<details class="more"><summary>' + esc(t('tenGodsWeighted')) + ' ' + esc(t('moreSee')) +
+      '<details class="more"><summary>' + esc(t('tenGodsWeightedOpen')) +
       '</summary><div class="details-body"><div class="chip-list">' + weightedChips + '</div>' +
       (saju.ten_gods && saju.ten_gods.method
         ? '<p class="muted small">' + glossEsc(saju.ten_gods.method) + '</p>' : '') + '</div></details>');
@@ -1413,7 +1423,7 @@
     if (arr(name.notes).length) {
       html += cardHtml(t('notesTitle'), listHtml(name.notes));
     }
-    html += '<p><a class="kname-cta" href="https://knamestudio.pages.dev/" target="_blank" ' +
+    html += '<p><a class="kname-cta" href="https://kname.chorokong.com/" target="_blank" ' +
       'rel="noopener noreferrer">' + esc(t('knameCta')) + ' →</a></p>';
     html += resultFoot(res.disclaimer);
     return html;
@@ -1720,6 +1730,34 @@
     if (el) el.value = value;
   }
 
+  /* Date and time fields are plain text inputs so the browser's native picker
+     never shows a Korean-locale format (연도-월-일 / 오전·오후) in EN mode.
+     Shorthand entries like 19900517 or 1990-5-7 are normalized to YYYY-MM-DD / HH:MM. */
+  var DATE_FIELD_IDS = ['read-birth', 'name-birth', 'fortune-birth', 'match-a-birth', 'match-b-birth'];
+  var TIME_FIELD_IDS = ['read-time', 'name-time', 'fortune-time', 'match-a-time', 'match-b-time'];
+  function pad2(value) {
+    return String(value).length < 2 ? '0' + value : String(value);
+  }
+  function normalizeDateValue(value) {
+    var s = String(value || '').trim();
+    if (!s) return '';
+    var m = /^(\d{4})[-./](\d{1,2})[-./](\d{1,2})$/.exec(s);
+    if (m) return m[1] + '-' + pad2(m[2]) + '-' + pad2(m[3]);
+    if (/^\d{8}$/.test(s)) return s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6);
+    return s;
+  }
+  function normalizeTimeValue(value) {
+    var s = String(value || '').trim();
+    if (!s) return '';
+    var m = /^(\d{1,2})[:.](\d{1,2})$/.exec(s);
+    if (m) return pad2(m[1]) + ':' + pad2(m[2]);
+    if (/^\d{4}$/.test(s)) return s.slice(0, 2) + ':' + s.slice(2);
+    if (/^\d{3}$/.test(s)) return '0' + s.charAt(0) + ':' + s.slice(1);
+    return s;
+  }
+  function dateVal(id) { return normalizeDateValue(val(id)); }
+  function timeVal(id) { return normalizeTimeValue(val(id)); }
+
   var RENDERERS = { read: renderRead, name: renderName, fortune: renderFortune, match: renderMatch };
 
   function showError(panel, error) {
@@ -1776,7 +1814,7 @@
   }
 
   function submitRead() {
-    var birth = val('read-birth'), time = val('read-time'), gender = val('read-gender');
+    var birth = dateVal('read-birth'), time = timeVal('read-time'), gender = val('read-gender');
     var error = checkBirth(birth, 'errBirthRequired') || checkTime(time, birth);
     if (error) { showError('read', { key: error }); return; }
     var fn = engineFn('read');
@@ -1789,7 +1827,7 @@
 
   function submitName() {
     var name = val('name-full'), hanja = val('name-hanja');
-    var birth = val('name-birth'), time = val('name-time');
+    var birth = dateVal('name-birth'), time = timeVal('name-time');
     var error = checkName(name, true) || checkHanja(name, hanja) ||
       checkBirth(birth, null) || checkTime(time, birth);
     if (error) { showError('name', { key: error }); return; }
@@ -1805,7 +1843,7 @@
   }
 
   function submitFortune() {
-    var birth = val('fortune-birth'), time = val('fortune-time');
+    var birth = dateVal('fortune-birth'), time = timeVal('fortune-time');
     var gender = val('fortune-gender'), yearText = val('fortune-year');
     var error = checkBirth(birth, 'errBirthRequired') || checkTime(time, birth);
     var year = yearText === '' ? 2027 : Number(yearText);
@@ -1822,20 +1860,20 @@
   }
 
   function personInput(prefix) {
-    var person = { birth: val(prefix + '-birth') };
-    addIf(addIf(addIf(addIf(person, 'time', val(prefix + '-time')),
+    var person = { birth: dateVal(prefix + '-birth') };
+    addIf(addIf(addIf(addIf(person, 'time', timeVal(prefix + '-time')),
       'gender', val(prefix + '-gender')), 'name', val(prefix + '-name')),
       'hanja', val(prefix + '-hanja'));
     return person;
   }
   function submitMatch() {
-    var aBirth = val('match-a-birth'), bBirth = val('match-b-birth');
+    var aBirth = dateVal('match-a-birth'), bBirth = dateVal('match-b-birth');
     var error = checkBirth(aBirth, 'errBirthARequired') ||
-      checkTime(val('match-a-time'), aBirth) ||
+      checkTime(timeVal('match-a-time'), aBirth) ||
       checkName(val('match-a-name'), false) ||
       checkHanja(val('match-a-name'), val('match-a-hanja')) ||
       checkBirth(bBirth, 'errBirthBRequired') ||
-      checkTime(val('match-b-time'), bBirth) ||
+      checkTime(timeVal('match-b-time'), bBirth) ||
       checkName(val('match-b-name'), false) ||
       checkHanja(val('match-b-name'), val('match-b-hanja'));
     if (error) { showError('match', { key: error }); return; }
@@ -1898,7 +1936,12 @@
       ? 'Saju Studio — Saju Reading · Name Diagnosis · 2027 Fortune · Compatibility'
       : 'Saju Studio — 사주풀이 · 내 이름 진단 · 2027 운세 · 궁합 무료 데모';
     var toggle = byId('lang-toggle');
-    if (toggle) toggle.textContent = lang === 'ko' ? 'EN' : 'KO';
+    if (toggle) {
+      toggle.textContent = lang === 'ko' ? 'EN' : 'KO';
+      if (toggle.setAttribute) toggle.setAttribute('aria-label', t('langToggleAria'));
+    }
+    var meta = document.querySelector('meta[name="description"]');
+    if (meta && meta.setAttribute) meta.setAttribute('content', t('metaDescription'));
     Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (el) {
       el.textContent = t(el.getAttribute('data-i18n'));
     });
@@ -1952,6 +1995,24 @@
       var sample = byId(panel + '-sample');
       if (sample) {
         sample.addEventListener('click', function () { fillSample(panel); });
+      }
+    });
+    DATE_FIELD_IDS.forEach(function (id) {
+      var el = byId(id);
+      if (el && el.addEventListener) {
+        el.addEventListener('blur', function () {
+          var normalized = normalizeDateValue(el.value);
+          if (normalized !== el.value) el.value = normalized;
+        });
+      }
+    });
+    TIME_FIELD_IDS.forEach(function (id) {
+      var el = byId(id);
+      if (el && el.addEventListener) {
+        el.addEventListener('blur', function () {
+          var normalized = normalizeTimeValue(el.value);
+          if (normalized !== el.value) el.value = normalized;
+        });
       }
     });
     var toggle = byId('lang-toggle');
