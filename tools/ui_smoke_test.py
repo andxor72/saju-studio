@@ -85,8 +85,8 @@ check("Saju Studio" in parser.title, "document title contains Saju Studio")
 for needle in ["Noto+Serif+KR", "Song+Myung", "Nanum+Brush+Script"]:
     check(needle in index_html, "Google Fonts includes " + needle)
 for asset in ["assets/style.css", "assets/data.js", "assets/engine.js", "assets/app.js"]:
-    check(asset + "?v=0.1.1" in index_html, asset + " linked with ?v=0.1.1")
-check(index_html.count("?v=0.1.1") >= 4, "?v=0.1.1 appears at least 4 times")
+    check(asset + "?v=0.1.2" in index_html, asset + " linked with ?v=0.1.2")
+check(index_html.count("?v=0.1.2") >= 4, "?v=0.1.2 appears at least 4 times")
 check('lang="ko"' in index_html, "html lang=ko")
 kname_links = [e for e in elements if e["tag"] == "a"
                and e["attrs"].get("href") == "https://knamestudio.pages.dev/"]
@@ -296,6 +296,32 @@ for needle in ["庚午", "壬午", "중화", "천을귀인", "용신 후보", "�
     check(needle in res, "read result contains " + needle)
 check(privacy_ko in res, "read results contain privacy note")
 
+# §7-4b easy summary + plain-language term help (read)
+for needle in ["한눈에 보는 쉬운 요약", "타고난 기질", "오행 균형", "일간 강약",
+               "채우면 좋은 기운", "큰 바다·강물처럼 넓고 유연하게 흐르는 기질",
+               "세상과 나 사이 힘의 균형이 고른 상태예요", "용신 후보", "희신 후보"]:
+    check(needle in res, "read easy summary contains " + needle)
+check(res.find("easy-summary") >= 0 and res.find("easy-summary") < res.find("사주 4주"),
+      "read easy summary is at the top of the result cards")
+for needle in ["년주 (태어난 해)", "월주 (태어난 달)", "일주 (태어난 날 · 나)",
+               "시주 (태어난 시각)", "sec-hint", "십성 10가지 뜻", "비견",
+               "편관 (칠살)", "정인", "4개의 뼈대", "뼈대별 십성",
+               "용신·희신 (채우면 좋은 기운)", "기신 (덜어내면 좋은 기운)",
+               "지장간 (지지 속 숨은 기운)", "공망은 사주에서 비어 있는",
+               "신살은 특별한 별 이름이에요", "신강은 스스로 밀고 나가는 힘이 강한 편",
+               "<details class=\"more\"><summary>지장간 표 펼쳐 보기</summary>",
+               "<details class=\"more\"><summary>가중 십성 합계 펼쳐 보기</summary>",
+               "<details class=\"more\"><summary>강약 점수 계산 근거 펼쳐 보기</summary>"]:
+    check(needle in res, "read result term help contains " + needle)
+
+# read without a birth time still renders a summary
+js("__set('read-birth','1995-03-12'); __set('read-time',''); __set('read-gender','');"
+   "__submit('read-form');")
+res_nohour = js("__html('read-results')")
+check("한눈에 보는 쉬운 요약" in res_nohour and "타고난 기질" in res_nohour,
+      "read no-hour chart still shows easy summary")
+js("__click('read-sample');")
+
 # §7-5 name sample + variants
 js("__click('tab-name'); __click('name-sample'); __submit('name-form');")
 res = js("__html('name-results')")
@@ -303,6 +329,11 @@ check(not js("__hidden('name-results')"), "name results visible")
 for needle in ["김서연", "55.4", "보완 여지", "개명을 권하지 않습니다", "형격 22", "음령오행"]:
     check(needle in res, "name result contains " + needle)
 check(privacy_ko in res, "name results contain privacy note")
+for needle in ["한눈에 보는 쉬운 요약", "총점", "55.4 / 100", "강점", "보완 포인트",
+               "<strong>사주 보완</strong> 6.0/30.0", "水 수 오행은 이름이 채우지 못했어요"]:
+    check(needle in res, "name easy summary contains " + needle)
+check(res.find("easy-summary") < res.find("5요소 점수"),
+      "name easy summary is above the detail cards")
 
 js("__set('name-full','김서연'); __set('name-hanja',''); __set('name-birth','');"
    "__set('name-time',''); __submit('name-form');")
@@ -322,6 +353,20 @@ for needle in ["2027", "丁未", "대운", "입춘", "재물", "관계", "정재
     check(needle in res, "fortune result contains " + needle)
 check("상승" in res or "안정" in res, "fortune result contains a domain level")
 check(privacy_ko in res, "fortune results contain privacy note")
+for needle in ["한눈에 보는 쉬운 요약", "전반 흐름", "좋은 분야·주의 분야", "대운 흐름",
+               "2024~2033년", "천간 <strong>정재</strong>", "상승</strong>: 직장·사업, 관계",
+               "대운 (10년 큰 흐름)", "세운 (올해 흐름)", "월운 (달별 흐름)",
+               "대운은 10년마다 바뀌는 큰 흐름이에요", "세운은 대상 연도 한 해의 흐름이에요"]:
+    check(needle in res, "fortune easy summary/term help contains " + needle)
+check(res.find("easy-summary") < res.find("분야별 해석"),
+      "fortune easy summary is above the detail cards")
+
+# fortune without gender explains that daewun needs gender
+js("__set('fortune-gender',''); __submit('fortune-form');")
+res_nogender = js("__html('fortune-results')")
+check("성별을 입력하면 10년마다 바뀌는 큰 흐름(대운)도 함께 볼 수 있어요" in res_nogender,
+      "fortune no-gender summary explains daewun")
+js("__click('fortune-sample');")
 
 # §7-7 match sample + relation modes
 js("__click('tab-match'); __click('match-sample'); __submit('match-form');")
@@ -330,6 +375,14 @@ check(not js("__hidden('match-results')"), "match results visible")
 for needle in ["84.5", "양호", "천간 합", "丁壬 합목", "午未", "巳午未 화방", "연애·부부 궁합"]:
     check(needle in res_love, "match result contains " + needle)
 check(privacy_ko in res_love, "match results contain privacy note")
+for needle in ["한눈에 보는 쉬운 요약", "궁합 점수", "84.5 / 100", "잘 맞는 이유",
+               "일간 천간 합(丁壬 합목)", "일지(배우자궁) 육합(午未)",
+               "B의 부족 오행(木 목 · 水 수)을 A가 채워 줌", "방합(巳午未 화방)",
+               "조율 포인트", "크게 부딪히는 요소는 없어요",
+               "두 사람의 일간(타고난 기질)이 서로 어떤 관계인지 봐요"]:
+    check(needle in res_love, "match easy summary/term help contains " + needle)
+check(res_love.find("easy-summary") < res_love.find("4요소 점수"),
+      "match easy summary is above the detail cards")
 
 js("__set('match-relation','business'); __submit('match-form');")
 res_biz = js("__html('match-results')")
@@ -356,6 +409,24 @@ check(js("document.getElementById('read-submit').textContent") == "Read my saju"
 check("not professional" in js("__byI18n('footerDisclaimer').textContent"),
       "EN footer disclaimer")
 check("Good" in js("__html('match-results')"), "EN grade in re-rendered match results")
+en_match = js("__html('match-results')")
+for needle in ["At-a-glance summary", "Compatibility score", "Why you fit", "To harmonize",
+               "stem combination of the day masters"]:
+    check(needle in en_match, "EN match easy summary contains " + needle)
+en_read = js("__html('read-results')")
+for needle in ["At-a-glance summary", "Innate temperament", "Element balance",
+               "Day-master strength", "Elements to add", "Year pillar (birth year)",
+               "Day pillar (birth day · you)", "The ten gods in plain words",
+               "Yongsin / heesin (elements to add)", "Sinsal are named",
+               "How the strength score is built"]:
+    check(needle in en_read, "EN read easy summary/term help contains " + needle)
+en_name = js("__html('name-results')")
+for needle in ["At-a-glance summary", "Overall score", "Strengths", "To improve"]:
+    check(needle in en_name, "EN name easy summary contains " + needle)
+en_fortune = js("__html('fortune-results')")
+for needle in ["At-a-glance summary", "Overall flow", "Favorable &amp; watch areas",
+               "Ten-year flow", "Daewun (10-year flow)"]:
+    check(needle in en_fortune, "EN fortune easy summary/term help contains " + needle)
 check(js("__val('match-a-name')") == saved_name and saved_name == "김서연",
       "input preserved across language toggle")
 
