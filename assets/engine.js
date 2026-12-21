@@ -15,7 +15,38 @@ var YANG_GAN = '甲丙戊庚壬';
 var HIDDEN = {子:[['癸',0.8]],丑:[['己',0.8],['癸',0.2],['辛',0.1]],寅:[['甲',0.8],['丙',0.2],['戊',0.1]],卯:[['乙',0.8]],辰:[['戊',0.8],['乙',0.2],['癸',0.1]],巳:[['丙',0.8],['庚',0.2],['戊',0.1]],午:[['丁',0.8],['己',0.2]],未:[['己',0.8],['丁',0.2],['乙',0.1]],申:[['庚',0.8],['壬',0.2],['戊',0.1]],酉:[['辛',0.8]],戌:[['戊',0.8],['辛',0.2],['丁',0.1]],亥:[['壬',0.8],['甲',0.2]]};
 var JIE = [[285,1,11,'소한','축월'],[315,2,0,'입춘','인월'],[345,3,1,'경칩','묘월'],[15,4,2,'청명','진월'],[45,5,3,'입하','사월'],[75,6,4,'망종','오월'],[105,7,5,'소서','미월'],[135,8,6,'입추','신월'],[165,9,7,'백로','유월'],[195,10,8,'한로','술월'],[225,11,9,'입동','해월'],[255,0,10,'대설','자월']];
 var DISCLAIMER = '이 결과는 전통 사주·성명학 요소를 참고한 문화적 안내이며, 전문적인 작명·개명·의료·투자·법률 조언이 아닙니다. 유파에 따라 해석이 다릅니다.';
-function round(x, n) { var p = Math.pow(10, n); return Math.round((x + (x >= 0 ? 1e-9 : -1e-9)) * p) / p; }
+function round(x, n) {
+  if (!isFinite(x) || x === 0) return x;
+  var neg = x < 0, s = Math.abs(x).toFixed(100);
+  var dot = s.indexOf('.'), intPart = dot >= 0 ? s.slice(0, dot) : s;
+  var frac = dot >= 0 ? s.slice(dot + 1) : '';
+  while (frac.length < n) frac += '0';
+  var keep = frac.slice(0, n), rest = frac.slice(n);
+  var up = false;
+  if (rest.length) {
+    if (rest[0] > '5') up = true;
+    else if (rest[0] === '5') {
+      if (/[1-9]/.test(rest.slice(1))) up = true;
+      else {
+        var last = keep.length ? keep.charAt(keep.length - 1) : intPart.charAt(intPart.length - 1);
+        up = ((+last) % 2) === 1;
+      }
+    }
+  }
+  var digits = intPart + keep;
+  if (up) {
+    var arr = digits.split(''), carry = 1;
+    for (var i = arr.length - 1; i >= 0 && carry; i--) {
+      var d = (+arr[i]) + carry;
+      arr[i] = String(d % 10); carry = Math.floor(d / 10);
+    }
+    digits = (carry ? '1' : '') + arr.join('');
+  }
+  var outInt = digits.slice(0, digits.length - n) || '0';
+  var outFrac = n ? digits.slice(digits.length - n) : '';
+  var res = Number(outInt + (n ? '.' + outFrac : ''));
+  return neg ? -res : res;
+}
 function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
 function err(code, msg) { var e = new Error(msg); e.code = code; return e; }
 function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -76,19 +107,29 @@ function jdToParts(jd) { // JD -> {y,m,d,hh,mm} naive (UT-based clock)
   return {y:year, m:month, d:day, hh:Math.floor(mins/60), mm:mins%60};
 }
 function fmtParts(p) { return p.y + '-' + pad(p.m) + '-' + pad(p.d) + ' ' + pad(p.hh) + ':' + pad(p.mm); }
+function toLocalJd(jdUtc) {
+  var approx = jdToParts(jdUtc + 9/24);
+  return jdUtc + utcOffsetAt(approx.y, approx.m, approx.d).hours / 24;
+}
+function toLocalParts(jdUtc) { return jdToParts(toLocalJd(jdUtc)); }
+function toLocalStr(jdUtc) { return fmtParts(toLocalParts(jdUtc)); }
 function termCrossingKST(year, deg) { return fmtParts(jdToParts(termCrossingUTC(year, deg) + 9/24)); }
 var DST = [['1948-06-01','1948-09-13'],['1949-04-03','1949-09-11'],['1950-04-01','1950-09-10'],['1951-05-06','1951-09-09'],['1955-05-05','1955-09-09'],['1956-05-20','1956-09-30'],['1957-05-05','1957-09-22'],['1958-05-04','1958-09-21'],['1959-05-03','1959-09-20'],['1960-05-01','1960-09-18'],['1987-05-10','1987-10-11'],['1988-05-08','1988-10-09']];
+var DST_SWITCH_DATES = {};
+DST.forEach(function (r) { DST_SWITCH_DATES[r[0]] = true; DST_SWITCH_DATES[r[1]] = true; });
 function utcOffsetAt(y, m, d) {
-  var ds = y + '-' + pad(m) + '-' + pad(d), off, label;
-  if (ds < '1908-04-01') { off = 8 + 27/60 + 52/3600; label = 'UTC+08:27:52'; }
-  else if (ds <= '1911-12-31') { off = 8.5; label = 'UTC+08:30'; }
-  else if (ds <= '1954-03-20') { off = 9; label = 'UTC+09:00'; }
-  else if (ds <= '1961-08-09') { off = 8.5; label = 'UTC+08:30'; }
-  else { off = 9; label = 'UTC+09:00'; }
+  var ds = y + '-' + pad(m) + '-' + pad(d), off, histLabel;
+  if (ds < '1908-04-01') { off = 8 + 27/60 + 52/3600; histLabel = 'UTC+8:27:52 (표준시 이전 지방평균시)'; }
+  else if (ds <= '1911-12-31') { off = 8.5; histLabel = 'UTC+8:30'; }
+  else if (ds <= '1954-03-20') { off = 9; histLabel = 'UTC+9:00'; }
+  else if (ds <= '1961-08-09') { off = 8.5; histLabel = 'UTC+8:30'; }
+  else { off = 9; histLabel = 'UTC+9:00'; }
   var dst = false;
   for (var i = 0; i < DST.length; i++) if (ds >= DST[i][0] && ds < DST[i][1]) { dst = true; break; }
-  if (dst) { off += 1; var h = Math.floor(off), mi = Math.round((off - h) * 60); label = 'UTC+' + pad(h) + ':' + pad(mi); }
-  return {hours: off, label: label, dst: dst};
+  if (dst) { off += 1; histLabel += ' + 서머타임'; }
+  var totalSec = Math.round(off * 3600), h = Math.floor(totalSec / 3600), mi = Math.floor((totalSec % 3600) / 60), se = totalSec % 60;
+  var label = 'UTC+' + pad(h) + ':' + pad(mi) + (se ? ':' + pad(se) : '');
+  return {hours: off, label: label, histLabel: histLabel, dst: dst};
 }
 function parseBirth(birth, time) {
   if (!birth) throw err('MISSING_BIRTH', '생년월일을 입력해 주세요.');
@@ -119,10 +160,20 @@ function computeSaju(birth, time) {
   var jdLocal = jdn(p.y, p.m, p.d) - 0.5 + (p.hh + p.mm / 60) / 24;
   var jdUtc = jdLocal - off.hours / 24;
   var notes = [];
-  if (!p.timeIncluded) notes.push('시주 제외(출생 시각 미상) — 연·월·일 3주만 계산함.');
   if (p.timeIncluded && p.hh === 23) notes.push('23시생 — 자정에 일자가 바뀐다는 관례(정자시)로 계산함. 야자시설을 따르면 일주·시주가 다음 날이 됨.');
+  else if (!p.timeIncluded) notes.push('시주 제외(출생 시각 미상) — 연·월·일 3주만 계산함.');
   var timeAdjusted = Math.abs(off.hours - 9) > 1e-9;
-  if (timeAdjusted) notes.push('출생 당시 한국 법정시(' + off.label + (off.dst ? ', 서머타임 적용' : '') + ') 기준으로 UTC 변환해 절입과 비교함.');
+  if (timeAdjusted) {
+    var offDesc = off.dst ? off.histLabel + ' = ' + off.label : off.histLabel;
+    if (p.timeIncluded) {
+      var diffMin = Math.round(Math.abs(off.hours - 9) * 60);
+      notes.push('한국 표준시 이력 보정 — 출생 당시 법정 표준시는 ' + offDesc + '로 현행 UTC+9:00과 ' + diffMin + '분 차이. 입력 시각을 당시 표준시로 보고 절입 비교에 반영함.');
+    } else {
+      notes.push('한국 표준시 이력 — 출생 날짜가 현행 UTC+9:00이 아니던 기간(' + offDesc + ')에 해당. 출생 시각을 입력하면 그때 표준시로 오프셋을 보정함.');
+    }
+  }
+  var dateStr = p.y + '-' + pad(p.m) + '-' + pad(p.d);
+  if (DST_SWITCH_DATES[dateStr]) notes.push('서머타임 전환일(' + dateStr + ') — 전환은 당일 00:00~03:00 사이에 있었고 이 계산은 날짜 단위로 오프셋을 적용함. 시각이 전환 시각과 가까우면 ±1시간 오차가 있을 수 있음.');
   var ipchun = termCrossingUTC(p.y, 315);
   var sajuYear = jdUtc >= ipchun ? p.y : p.y - 1;
   var yearIdx = ((sajuYear - 4) % 60 + 60) % 60;
@@ -140,36 +191,42 @@ function computeSaju(birth, time) {
   }
   // boundary
   var boundary = false;
-  var nearest = [cur, next].filter(Boolean);
-  nearest.forEach(function (t) {
-    var kst = jdToParts(t.jd + 9/24);
-    if (kst.y === p.y && kst.m === p.m && kst.d === p.d) {
-      if (!boundary) notes.push('절입 경계일 — 절입(' + t.name + ' ' + fmtParts(kst) + ' KST)과 같은 날 출생이라 월주·연주가 시각에 민감함.');
+  var nearest = null, bestMin = Infinity;
+  list.forEach(function (t) { var dm = Math.abs((t.jd - jdUtc) * 1440); if (dm < bestMin) { bestMin = dm; nearest = t; } });
+  if (nearest) {
+    var nlParts = toLocalParts(nearest.jd);
+    var deltaMin = (jdUtc - nearest.jd) * 1440;
+    var sameDay = nlParts.y === p.y && nlParts.m === p.m && nlParts.d === p.d;
+    if (sameDay) {
       boundary = true;
+      if (p.timeIncluded) notes.push('절입 경계일 — ' + nearest.name + ' 절입 시각(' + fmtParts(nlParts) + ' KST)과 ' + Math.round(Math.abs(deltaMin)) + '분 차이. 시각에 따라 월주가 달라질 수 있음.');
+      else notes.push('절입 경계일 — ' + nearest.name + ' 절입일(' + pad(nlParts.m) + '-' + pad(nlParts.d) + ' ' + pad(nlParts.hh) + ':' + pad(nlParts.mm) + ' KST 무렵)에 태어남. 출생 시각을 모르면 월주(필요하면 년주도)가 달라질 수 있음.');
+    } else if (p.timeIncluded && Math.abs(deltaMin) <= 30) {
+      boundary = true;
+      notes.push('절입 시각과 가까움(' + nearest.name + ', ' + Math.round(Math.abs(deltaMin)) + '분 차이) — 월주가 달라질 수 있음.');
+    } else if (!p.timeIncluded) {
+      var bJdn = jdn(p.y, p.m, p.d);
+      for (var bi = 0; bi < list.length; bi++) {
+        var tj = list[bi], ljd = toLocalJd(tj.jd), lp = jdToParts(ljd);
+        var z = Math.floor(ljd + 0.5);
+        var todMin = ((ljd + 0.5) - z) * 1440;
+        if (z === bJdn + 1 && todMin <= 30 + 1e-6) {
+          boundary = true;
+          notes.push('이웃 날짜 절입 경계 — ' + tj.name + ' 절입(' + fmtParts(lp) + ' KST)이 자정 직후(00:00~00:30)라 전날 출생도 절입 경계로 표시함. 시각을 모르면 월주가 달라질 수 있음.');
+          break;
+        }
+        if (z === bJdn - 1 && todMin >= 1410 - 1e-6) {
+          boundary = true;
+          notes.push('이웃 날짜 절입 경계 — ' + tj.name + ' 절입(' + fmtParts(lp) + ' KST)이 자정 직전(23:30~24:00)이라 다음 날 출생도 절입 경계로 표시함. 시각을 모르면 월주가 달라질 수 있음.');
+          break;
+        }
+      }
     }
-  });
-  if (p.timeIncluded) {
-    nearest.forEach(function (t) {
-      if (Math.abs(jdUtc - t.jd) * 1440 <= 30) {
-        if (!boundary) notes.push('절입 시각과 가까움 — 절입(' + t.name + ') ±30분 이내라 월주·연주가 시각에 민감함.');
-        boundary = true;
-      }
-    });
-  } else {
-    // neighbor-date term within 30min of midnight (KST)
-    var midStart = jdn(p.y, p.m, p.d) - 0.5 - 9/24, midEnd = midStart + 1;
-    [cur, next].forEach(function (t) {
-      if (!t) return;
-      if (Math.abs(t.jd - midStart) * 1440 <= 30 || Math.abs(t.jd - midEnd) * 1440 <= 30) {
-        if (!boundary) notes.push('이웃 날짜 절입 경계 — 절입(' + t.name + ')이 자정 ±30분 이내라 출생 시각에 따라 월주가 달라질 수 있음.');
-        boundary = true;
-      }
-    });
   }
   var pillars = {year: ganzhi(yearIdx), month: monthPillar, day: ganzhi(dayIdx), hour: hourPillar};
   var birthInfo = {
     time_included: p.timeIncluded, saju_year: sajuYear,
-    month_term: {name: cur.name, month: cur.monthName, at: fmtParts(jdToParts(cur.jd + 9/24))},
+    month_term: {name: cur.name, month: cur.monthName, at: toLocalStr(cur.jd)},
     boundary: boundary, utc_offset: off.label, time_adjusted: timeAdjusted, dst_applied: off.dst,
     notes: notes
   };
@@ -214,27 +271,28 @@ function buildSaju(ctx) {
     byPillar[k] = {stem: stemTg, hidden: hidden[k].map(function (h) { return h.ten_god; })};
   });
   var total = ELEMENTS.reduce(function (s, e) { return s + elements[e]; }, 0);
-  var ratios = {}, els = {};
-  ELEMENTS.forEach(function (e) { els[e] = round(elements[e], 2); ratios[e] = round(elements[e] / total, 3); });
+  var rawRatios = {}, ratios = {}, els = {};
+  ELEMENTS.forEach(function (e) { els[e] = round(elements[e], 2); rawRatios[e] = elements[e] / total; ratios[e] = round(rawRatios[e], 3); });
   Object.keys(weighted).forEach(function (t) { weighted[t] = round(weighted[t], 2); });
   var zeros = ELEMENTS.filter(function (e) { return elements[e] === 0; });
   var deficient;
   if (zeros.length) deficient = zeros;
-  else { var mn = Math.min.apply(null, ELEMENTS.map(function (e) { return ratios[e]; }));
-    deficient = ELEMENTS.filter(function (e) { return ratios[e] === mn; }); }
-  var excess = ELEMENTS.filter(function (e) { return ratios[e] >= 0.30; });
+  else { var mn = Math.min.apply(null, ELEMENTS.map(function (e) { return elements[e]; }));
+    deficient = ELEMENTS.filter(function (e) { return Math.abs(elements[e] - mn) < 1e-9; }); }
+  var excess = ELEMENTS.filter(function (e) { return rawRatios[e] >= 0.30; });
   var monthBranch = pillars.month[1];
   var ordered = [];
   function pushEl(e) { if (e && deficient.indexOf(e) >= 0 && ordered.indexOf(e) < 0) ordered.push(e); }
   // ① generates month branch element ② generates day element ③ season ④ rest
   ELEMENTS.forEach(function (e) { if (GENERATES[e] === JI_ELEMENT[monthBranch]) pushEl(e); });
   ELEMENTS.forEach(function (e) { if (GENERATES[e] === dayEl) pushEl(e); });
-  if ('巳午未'.indexOf(monthBranch) >= 0) pushEl('water');
-  if ('亥子丑'.indexOf(monthBranch) >= 0) pushEl('fire');
+  var monthIdxForOrder = JI.indexOf(monthBranch);
+  if (monthIdxForOrder === 5 || monthIdxForOrder === 6 || monthIdxForOrder === 7) pushEl('water');
+  if (monthIdxForOrder === 10 || monthIdxForOrder === 11 || monthIdxForOrder === 0) pushEl('fire');
   deficient.forEach(pushEl);
   var genDay = elementForCategory(dayEl, '인성');
   var ratioPct = round((ratios[dayEl] + ratios[genDay]) * 100, 1);
-  var simpleNote = (ratios[dayEl] + ratios[genDay] >= 0.40)
+  var simpleNote = (rawRatios[dayEl] + rawRatios[genDay] >= 0.40)
     ? '신강 쪽(같은 오행 + 생하는 오행 비율이 40% 이상) — 참고 지표이며 용신을 확정하지 않음'
     : '신약 쪽(같은 오행 + 생하는 오행 비율이 40% 미만) — 참고 지표이며 용신을 확정하지 않음';
   var strength = buildStrength(ctx, pillars, dayGan, dayEl, excess, ratioPct);
@@ -262,20 +320,21 @@ function buildStrength(ctx, pillars, dayGan, dayEl, excess, ratioPct) {
   var deukryeong = {'비겁':20,'인성':15,'식상':-10,'재성':-10,'관살':-15}[cat];
   score += deukryeong;
   factors.push({name:'득령', delta:deukryeong * 1.0, reason:'월지 ' + monthBranch + '(' + EL_HANJA[JI_ELEMENT[monthBranch]] + '·' + EL_KO[JI_ELEMENT[monthBranch]] + ') 본기가 ' + cat});
-  var order = [['day','일지'],['hour','시지'],['year','년지']], found = null;
-  for (var i = 0; i < order.length && !found; i++) {
-    var pil = pillars[order[i][0]]; if (!pil) continue;
+  var order = [['day','일지'],['hour','시지'],['year','년지']];
+  order.forEach(function (ok) {
+    var pil = pillars[ok[0]]; if (!pil) return;
     var hs = HIDDEN[pil[1]];
     for (var j = 0; j < hs.length; j++) {
       if (GAN_ELEMENT[hs[j][0]] === dayEl) {
-        var kind = hs[j][1] === 0.8 ? '본기' : hs[j][1] === 0.2 ? '중기' : '여기';
-        var delta = kind === '본기' ? 10 : kind === '중기' ? 8 : 6;
-        found = {name:'득지', delta:delta * 1.0, reason:order[i][1] + ' ' + pil[1] + ' 지장간 ' + hs[j][0] + '(' + EL_KO[dayEl] + ', ' + kind + ')에 통근'};
+        var w = hs[j][1];
+        var kind = w >= 0.8 ? '본기' : w >= 0.2 ? '중기' : '여기';
+        var delta = w >= 0.8 ? 10 : w >= 0.2 ? 8 : 6;
+        score += delta;
+        factors.push({name:'득지', delta:delta * 1.0, reason:ok[1] + ' ' + pil[1] + ' 지장간 ' + hs[j][0] + '(' + EL_KO[dayEl] + ', ' + kind + ')에 통근'});
         break;
       }
     }
-  }
-  if (found) { score += found.delta; factors.push(found); }
+  });
   var counts = {'비겁':0,'인성':0,'식상':0,'재성':0,'관살':0};
   ['year','month','hour'].forEach(function (k) { if (pillars[k]) counts[categoryOf(tenGod(dayGan, pillars[k][0]))]++; });
   var per = {'비겁':5,'인성':4,'식상':-4,'재성':-3,'관살':-4}, dse = 0, parts = [];
@@ -286,14 +345,14 @@ function buildStrength(ctx, pillars, dayGan, dayEl, excess, ratioPct) {
   if ('巳午未'.indexOf(monthBranch) >= 0 && excess.indexOf('fire') >= 0) {
     score -= 5; factors.push({name:'조후', delta:-5.0, reason:'여름(' + monthBranch + ') 출생에 火 과다 — 조후상 열기 편중 감점'});
   } else if ('亥子丑'.indexOf(monthBranch) >= 0 && excess.indexOf('water') >= 0) {
-    score -= 5; factors.push({name:'조후', delta:-5.0, reason:'겨울(' + monthBranch + ') 출생에 水 과다 — 조후상 냉기 편중 감점'});
+    score -= 5; factors.push({name:'조후', delta:-5.0, reason:'겨울(' + monthBranch + ') 출생에 水 과다 — 조후상 한기 편중 감점'});
   }
   score = round(clamp(score, 0, 100), 1);
   var label = score >= 60 ? '신강' : score >= 40 ? '중화' : '신약';
   var confidence = ctx.birthInfo.boundary ? 'low' : !ctx.p.timeIncluded ? 'medium' : 'high';
   return {method:'strength-v1', score:score, label:label, confidence:confidence, factors:factors,
     ratio_percent:ratioPct,
-    note:'비율 지표: 같은 오행+생하는 오행 ' + ratioPct + '% — 신강/신약은 참고 지표이며 용신을 확정하지 않음'};
+    note:'비율 지표: 같은 오행+생하는 오행 ' + ratioPct.toFixed(1) + '% — 신강/신약은 참고 지표이며 용신을 확정하지 않음'};
 }
 function buildGongmang(ctx, pillars) {
   var table = RAW.sinsal.gongmang;
@@ -360,18 +419,19 @@ function buildYongsin(label, monthBranch, deficientOrdered, excess, dayGan, dayE
   function add(e, v, r) { scores[e] += v; if (r) reasons[e].push(r); }
   var catEl = {}; ['비겁','식상','재성','관살','인성'].forEach(function (c) { catEl[c] = elementForCategory(dayEl, c); });
   if (label === '신강') {
-    [['식상',2.0,'설기'],['재성',2.5,'소모'],['관살',2.0,'극제']].forEach(function (x) {
-      add(catEl[x[0]], x[1], '억부: 신강 → ' + x[0] + '(' + EL_HANJA[catEl[x[0]]] + ') ' + x[2]); });
+    [['식상',2.0],['재성',2.5],['관살',2.0]].forEach(function (x) {
+      add(catEl[x[0]], x[1], '억부: 신강 → ' + x[0] + '(' + EL_HANJA[catEl[x[0]]] + ') 설기·소모·극제'); });
     ['비겁','인성'].forEach(function (c) { add(catEl[c], -2.0, '억부: 신강 → ' + c + '(' + EL_HANJA[catEl[c]] + ') 억제 대상'); });
   } else if (label === '신약') {
     add(catEl['인성'], 2.5, '억부: 신약 → 인성(' + EL_HANJA[catEl['인성']] + ') 보강');
     add(catEl['비겁'], 2.0, '억부: 신약 → 비겁(' + EL_HANJA[catEl['비겁']] + ') 보강');
     ['식상','재성','관살'].forEach(function (c) { add(catEl[c], -1.5, '억부: 신약 → ' + c + '(' + EL_HANJA[catEl[c]] + ') 부담'); });
   }
-  if ('巳午未'.indexOf(monthBranch) >= 0) add('water', 3.0, '조후: 여름(' + monthBranch + ') → 水');
-  else if ('亥子丑'.indexOf(monthBranch) >= 0) add('fire', 3.0, '조후: 겨울(' + monthBranch + ') → 火');
-  else if ('寅卯辰'.indexOf(monthBranch) >= 0) { add('fire', 1.0, '조후: 봄(' + monthBranch + ') → 火 보조'); add('metal', 1.0, '조후: 봄(' + monthBranch + ') → 金 보조'); }
-  else if ('申酉戌'.indexOf(monthBranch) >= 0) { add('fire', 0.5, '조후: 가을(' + monthBranch + ') → 火 보조'); add('water', 0.5, '조후: 가을(' + monthBranch + ') → 水 보조'); }
+  var mi = JI.indexOf(monthBranch);
+  if (mi === 5 || mi === 6 || mi === 7) add('water', 3.0, '조후: 여름(' + monthBranch + ') → 水');
+  else if (mi === 10 || mi === 11 || mi === 0) add('fire', 3.0, '조후: 겨울(' + monthBranch + ') → 火');
+  else if (mi === 2 || mi === 3 || mi === 4) { add('fire', 1.0, '조후: 봄(' + monthBranch + ') → 火 보조'); add('metal', 1.0, '조후: 봄(' + monthBranch + ') → 金 보조'); }
+  else if (mi === 8 || mi === 9 || mi === 10) { add('fire', 0.5, '조후: 가을(' + monthBranch + ') → 火 보조'); add('water', 0.5, '조후: 가을(' + monthBranch + ') → 水 보조'); }
   deficientOrdered.forEach(function (e, i) { add(e, i === 0 ? 2.0 : 1.0, '부족 오행: ' + EL_HANJA[e] + ' 보완'); });
   excess.forEach(function (e) { add(e, -2.0, '과다 오행: ' + EL_HANJA[e] + ' 주의'); });
   var positives = ELEMENTS.filter(function (e) { return scores[e] > 0; });
@@ -383,20 +443,21 @@ function buildYongsin(label, monthBranch, deficientOrdered, excess, dayGan, dayE
   if (label === '신강') gisin = [catEl['비겁'], catEl['인성']];
   else if (label === '신약') gisin = [catEl['식상'], catEl['재성'], catEl['관살']];
   else gisin = excess.slice();
+  gisin = gisin.filter(function (g, idx, arr) { return arr.indexOf(g) === idx; });
   positives = ELEMENTS.filter(function (e) { return scores[e] > 0; })
     .sort(function (a, b) { return scores[b] - scores[a] || ELEMENTS.indexOf(a) - ELEMENTS.indexOf(b); });
-  var candidates = [];
   if (!positives.length) {
     var fb = deficientOrdered[0] || catEl['인성'];
-    candidates.push({element:fb, element_ko:EL_KO[fb], hanja:EL_HANJA[fb], role:'용신 후보', score:0.5,
-      reasons:['부족 오행 기준 참고 후보(가점 규칙 없음)', catReason(dayGan, dayEl, fb)]});
-  } else {
-    positives.slice(0, 3).forEach(function (e, i) {
-      candidates.push({element:e, element_ko:EL_KO[e], hanja:EL_HANJA[e],
-        role: i === 0 ? '용신 후보' : '희신 후보', score:round(scores[e], 1),
-        reasons: reasons[e].concat([catReason(dayGan, dayEl, e)])});
-    });
+    scores[fb] = 0.5;
+    reasons[fb].push('부족 오행 기준 참고 후보(가점 규칙 없음)');
+    positives = [fb];
   }
+  var candidates = [];
+  positives.slice(0, 3).forEach(function (e, i) {
+    candidates.push({element:e, element_ko:EL_KO[e], hanja:EL_HANJA[e],
+      role: i === 0 ? '용신 후보' : '희신 후보', score:round(scores[e], 2),
+      reasons: reasons[e].concat([catReason(dayGan, dayEl, e)])});
+  });
   return {method:'eokbu+johu-v1', strength_label:label, candidates:candidates, gisin:gisin,
     note:'억부·조후 규칙 기반 후보이며 유파·학파에 따라 달라 확정하지 않음 — 참고용 순위'};
 }
@@ -481,21 +542,27 @@ function sinsalForTarget(gan, branch, pillars, dayGan) {
   var out = [], rules = RAW.sinsal.sinsal;
   var yearBranch = pillars.year[1], dayBranch = pillars.day[1], monthBranch = pillars.month[1];
   rules.forEach(function (rule) {
-    var targets = [], basis = '';
+    var hits = [], matched = null;
     if (rule.basis === 'year_day_trine') {
-      var ty = trineOf(yearBranch), td = trineOf(dayBranch);
-      targets = [rule.table[ty], rule.table[td]];
-      basis = '년지 ' + yearBranch + '(' + ty + ') → ' + targets[0] + '; 일지 ' + dayBranch + '(' + td + ') → ' + targets[1];
-    } else if (rule.basis === 'day_gan') { targets = rule.table[dayGan] || []; basis = '일간 ' + dayGan + ' → ' + targets.join(''); }
-    else if (rule.basis === 'month_branch') { targets = [rule.table[monthBranch]]; basis = '월지 ' + monthBranch + ' → ' + targets[0]; }
-    else if (rule.basis === 'month_trine') { var tm = trineOf(monthBranch); targets = [rule.table[tm]]; basis = '월지 ' + monthBranch + '(' + tm + ') → ' + targets[0]; }
-    targets.forEach(function (t) {
-      var isBranch = JI.indexOf(t) >= 0;
-      if ((isBranch && branch === t) || (!isBranch && gan === t)) {
-        if (!out.some(function (o) { return o.name === rule.name && o.matched === t; }))
-          out.push({name:rule.name, hanja:rule.hanja, matched:t, basis:basis, note:rule.note});
-      }
-    });
+      [[yearBranch, '년지'], [dayBranch, '일지']].forEach(function (pair) {
+        var group = trineOf(pair[0]);
+        if (group && rule.table[group] === branch) hits.push(pair[1] + ' ' + pair[0] + '(' + group + ') → ' + branch);
+      });
+      matched = branch;
+    } else if (rule.basis === 'day_gan') {
+      var targets = rule.table[dayGan] || [];
+      if (targets.indexOf(branch) >= 0) hits.push('일간 ' + dayGan + ' → ' + targets.join(''));
+      matched = branch;
+    } else if (rule.basis === 'month_branch') {
+      var t = rule.table[monthBranch];
+      if (t === gan || t === branch) hits.push('월지 ' + monthBranch + ' → ' + t);
+      matched = (rule.target_kind === 'branch') ? branch : gan;
+    } else if (rule.basis === 'month_trine') {
+      var tm = trineOf(monthBranch);
+      if (tm && rule.table[tm] === gan) hits.push('월지 ' + monthBranch + '(' + tm + ') → ' + gan);
+      matched = gan;
+    }
+    if (hits.length) out.push({name:rule.name, hanja:rule.hanja, matched:matched, basis:hits.join('; '), note:rule.note});
   });
   return out;
 }
@@ -510,11 +577,17 @@ function buildDaewun(ctx, saju, gender, targetYear) {
   if (!gender) return null;
   var yearGan = ctx.pillars.year[0], yang = YANG_GAN.indexOf(yearGan) >= 0;
   var forward = (yang && gender === 'male') || (!yang && gender === 'female');
-  var list = jieList(ctx.p.y), term = null;
-  if (forward) { for (var i = 0; i < list.length; i++) if (list[i].jd > ctx.jdUtc) { term = list[i]; break; } }
-  else { for (var j = list.length - 1; j >= 0; j--) if (list[j].jd <= ctx.jdUtc) { term = list[j]; break; } }
-  var days = round(Math.abs(term.jd - ctx.jdUtc), 2);
-  var totalMonths = Math.round(days / 3 * 12);
+  var events = [];
+  [ctx.p.y - 1, ctx.p.y, ctx.p.y + 1].forEach(function (yy) {
+    JIE.forEach(function (j) { events.push({jd: termCrossingUTC(yy, j[0]), name: j[3]}); });
+  });
+  events.sort(function (a, b) { return a.jd - b.jd; });
+  var term = null;
+  if (forward) { for (var i = 0; i < events.length; i++) if (events[i].jd > ctx.jdUtc) { term = events[i]; break; } }
+  else { for (var j = events.length - 1; j >= 0; j--) if (events[j].jd <= ctx.jdUtc) { term = events[j]; break; } }
+  var daysRaw = Math.abs(term.jd - ctx.jdUtc);
+  var days = round(daysRaw, 2);
+  var totalMonths = round(daysRaw / 3 * 12, 0);
   var years = Math.floor(totalMonths / 12), months = totalMonths % 12;
   var sm = ctx.p.m + months, sy = ctx.p.y + years + Math.floor((sm - 1) / 12); sm = ((sm - 1) % 12) + 1;
   var dim = [31,(sy%4===0&&(sy%100!==0||sy%400===0))?29:28,31,30,31,30,31,31,30,31,30,31][sm-1];
@@ -621,8 +694,9 @@ function buildDomains(ctx, saju, sewun, daewun, targetYear) {
   saju.excess.forEach(function (e) { hit('health', 'health_excess_' + e, {ratio_pct: String(round(saju.ratios[e]*100,1))}); });
   saju.deficient_ordered.forEach(function (e) { hit('health', 'health_deficient_' + e); });
   var monthBranch = ctx.pillars.month[1];
-  if ('巳午未'.indexOf(monthBranch) >= 0 && saju.excess.indexOf('fire') >= 0) hit('health', 'health_johu_summer');
-  if ('亥子丑'.indexOf(monthBranch) >= 0 && saju.excess.indexOf('water') >= 0) hit('health', 'health_johu_winter');
+  var monthIdxForHealth = JI.indexOf(monthBranch);
+  if ((monthIdxForHealth === 5 || monthIdxForHealth === 6 || monthIdxForHealth === 7) && saju.excess.indexOf('fire') >= 0) hit('health', 'health_johu_summer');
+  if ((monthIdxForHealth === 10 || monthIdxForHealth === 11 || monthIdxForHealth === 0) && saju.excess.indexOf('water') >= 0) hit('health', 'health_johu_winter');
   if (relHas('충') || relHas('형')) hit('health', 'health_chung_hyeong');
   if (!hits.health.length) hit('health', 'health_balanced');
   // relationships
@@ -670,7 +744,7 @@ function pairScore(a, b) {
   if (GENERATES[a] === b) return {score:2, relation:'forward', relation_ko:'상생(순방향)'};
   if (GENERATES[b] === a) return {score:1, relation:'reverse', relation_ko:'상생(역방향)'};
   if (a === b) return (a === 'earth' || a === 'water')
-    ? {score:1, relation:'same', relation_ko:'같은 오행'} : {score:0, relation:'same', relation_ko:'같은 오행'};
+    ? {score:1, relation:'same', relation_ko:'상비'} : {score:0, relation:'same', relation_ko:'상비'};
   if (CONTROLS[a] === b) return {score:-2, relation:'control', relation_ko:'상극'};
   return {score:-2, relation:'controlled', relation_ko:'상극'};
 }
@@ -707,22 +781,23 @@ function validateName(name, hanja) {
       throw err('BAD_HANJA', '한자만 입력해 주세요.');
   }
 }
-function surnameBlock(name, hanja) {
+function surnameBlock(name, hanja, dialect) {
   var first = name[0];
   var row = null;
   RAW.surnames.forEach(function (s) { if (s.hangul === first) row = s; });
   var cho = decompose(first).cho;
-  var table = SOUND_MAIN;
+  var table = dialect === 'haerye' ? SOUND_HAERYE : SOUND_MAIN;
   if (!row) {
+    var uStrokes = hanja && RAW.hanja[hanja[0]] ? RAW.hanja[hanja[0]].strokes : null;
+    var uEl = hanja && RAW.hanja[hanja[0]] && RAW.hanja[hanja[0]].element ? RAW.hanja[hanja[0]].element : table[cho];
     return {hangul:first, hanja:hanja ? hanja[0] : '', hanja_status:hanja ? 'specified' : 'unknown',
-      hanja_candidates:hanja ? [hanja[0]] : [], in_table:false, cho:cho, strokes:null,
-      element: hanja && RAW.hanja[hanja[0]] ? RAW.hanja[hanja[0]].element : table[cho],
-      sound_element:table[cho], _row:null};
+      hanja_candidates:hanja ? [hanja[0]] : [], in_table:false, cho:cho, strokes:uStrokes,
+      element:uEl, sound_element:table[cho], _row:null};
   }
   var candidates = [row.hanja].concat(row.hanja_alt || []);
   var status, hanjaOut, strokes;
   if (hanja) { status = 'specified'; hanjaOut = hanja[0];
-    strokes = RAW.hanja[hanja[0]] ? RAW.hanja[hanja[0]].strokes : (hanja[0] === row.hanja ? row.strokes : null); }
+    strokes = (RAW.hanja[hanja[0]] && RAW.hanja[hanja[0]].strokes) ? RAW.hanja[hanja[0]].strokes : row.strokes; }
   else if (candidates.length > 1) { status = 'ambiguous'; hanjaOut = ''; strokes = null; }
   else { status = 'resolved_unique'; hanjaOut = row.hanja; strokes = row.strokes; }
   var el = hanjaOut && RAW.hanja[hanjaOut] && RAW.hanja[hanjaOut].element
@@ -753,14 +828,14 @@ function buildName(opts, sajuCtx, saju) {
   var table = dialect === 'haerye' ? SOUND_HAERYE : SOUND_MAIN;
   var warnings = [];
   function warn(w, prio) { if (!warnings.some(function (x) { return x.w === w; })) warnings.push({w:w, p:prio || 5}); }
-  var sb = surnameBlock(name, hanja);
+  var sb = surnameBlock(name, hanja, dialect);
   var surname = {hangul:sb.hangul, hanja:sb.hanja, hanja_status:sb.hanja_status,
     hanja_candidates:sb.hanja_candidates, in_table:sb.in_table, cho:sb.cho, strokes:sb.strokes,
     element:sb.element, sound_element:sb.sound_element};
-  if (!sb.in_table) warn('성씨가 표(26개 성씨)에 없어 성씨 한자·수리가 해당 없습니다.', 2);
+  if (sb.hanja_status === 'unknown' && !sb.in_table) warn('성씨가 표(26개 성씨)에 없어 성씨 한자·수리가 해당 없습니다.', 6);
   if (sb.hanja_status === 'ambiguous')
     warn('성씨 한자 미확정 — ' + sb.hangul + '의 한자 후보: ' + sb.hanja_candidates.join('·') +
-      '. 한자 입력칸에 성씨 한자를 직접 입력하기 전에는 수리(원형이정)를 계산하지 않습니다.', 3);
+      '. 한자 입력칸에 성씨 한자를 직접 입력하기 전에는 수리(원형이정)를 계산하지 않습니다.', 6);
   var chars = [];
   if (hanja) {
     chars = hanja.split('').map(function (ch, i) {
@@ -772,8 +847,8 @@ function buildName(opts, sajuCtx, saju) {
         meaning_en:info.meaning_en || '', strokes:info.strokes, element:info.element, in_pool:true};
     });
     var outPool = chars.filter(function (c) { return !c.in_pool; }).map(function (c) { return c.char; });
-    if (outPool.length) warn('인명용 한자 536자 풀 밖 글자: ' + outPool.join('·') + ' — 수리·자원오행 제외(한자 뜻은 있는 그대로 표시)', 1);
-  } else warn('한글만 입력 — 한자 뜻·수리(4격) 제외, 나머지 항목으로 100점 정규화', 4);
+    if (outPool.length) warn('인명용 한자 536자 풀 밖 글자: ' + outPool.join('') + ' — 수리·자원오행 제외(한자 뜻은 있는 그대로 표시)', 1);
+  } else warn('한글만 입력 — 한자 뜻·수리(4격) 제외, 나머지 항목으로 100점 정규화', 7);
   // sound
   var ec = effectiveChosung(name, pronunciation);
   var soundEls = ec.effective.map(function (c) { return table[c]; });
@@ -791,7 +866,7 @@ function buildName(opts, sajuCtx, saju) {
   function suriNA(note) { return {status:'not_applicable', note:note, fraction:null, basis:strokesBasis}; }
   if (!hanja) suri = suriNA('한글만 입력 — 한자 획수·수리 제외, 나머지 항목으로 100점 정규화');
   else if (name.length !== 3) { suri = suriNA('원형이정 4격은 성 1자 + 이름 2자만 계산 — 외자 이름·복성은 해당 없음(제외 후 100점 정규화)');
-    warn('원형이정 4격은 성 1자 + 이름 2자만 계산 — 해당 없음', 3); }
+    warn('원형이정 4격은 성 1자 + 이름 2자만 계산 — 해당 없음', 8); }
   else if (!sb.hanja) suri = suriNA('성씨 한자 미확정 — 수리 제외, 나머지 항목으로 100점 정규화');
   else if (chars.some(function (c) { return !c.strokes; })) suri = suriNA('획수 정보가 없는 한자 포함 — 수리 제외, 나머지 항목으로 100점 정규화');
   else {
@@ -802,7 +877,7 @@ function buildName(opts, sajuCtx, saju) {
     if (suri.other_basis && Math.abs(suri.other_basis.fraction - suri.fraction) > 1e-9)
       warn('획수 기준에 따라 수리가 달라집니다 — ' + strokesBasis + ' 기준 ' + suri.fraction.toFixed(2) +
         ' / ' + suri.other_basis.basis + ' 기준 ' + suri.other_basis.fraction.toFixed(2) +
-        ' (' + (strokesBasis === 'won' ? '원획' : '필획') + ' 기준으로 계산, 기준 차이 참고)', 1);
+        ' (' + (strokesBasis === 'won' ? '원획' : '필획') + ' 기준으로 계산, 기준 차이 참고)', 2);
   }
   // saju match
   var sajuMatch = null, sajuFrac = null;
@@ -828,28 +903,27 @@ function buildName(opts, sajuCtx, saju) {
     sajuMatch = {deficient_ordered:saju.deficient_ordered, excess:saju.excess,
       covered_by_sound:coveredSound, covered_by_element:coveredEl, missed:missed,
       raw:raw * 1.0, fraction:sajuFrac};
-  } else warn('생년월일 미입력 — 사주 보완 제외, 나머지 항목으로 100점 정규화', 2);
+  } else warn('생년월일 미입력 — 사주 보완 제외, 나머지 항목으로 100점 정규화', 4);
   // meaning
   var meaning = null, meaningFrac = null;
   if (hanja) {
     var filled = chars.filter(function (c) { return c.hun || c.meaning_en; }).length;
-    var unknown = chars.filter(function (c) { return !c.element; });
+    var unknownInPool = chars.filter(function (c) { return c.in_pool && !c.element; });
     meaningFrac = round(filled / chars.length, 4);
     meaning = {filled:filled, total:chars.length, fraction:meaningFrac,
       chars:chars.map(function (c) { return {char:c.char, hun:c.hun, meaning_en:c.meaning_en,
-        element:c.element, element_status:c.element ? 'known' : 'unknown'}; }),
-      elements_known:chars.length - unknown.length, elements_unknown:unknown.length};
-    var unknownInPool = unknown.filter(function (c) { return c.in_pool; });
-    if (unknownInPool.length) warn('자원오행 값이 없는 한자(미상): ' + unknownInPool.map(function (c) { return c.char; }).join('·') + ' — 감점하지 않음', 4);
+        element:c.element, element_status:c.element ? 'known' : (c.in_pool ? 'unknown' : 'not_applicable')}; }),
+      elements_known:chars.length - unknownInPool.length, elements_unknown:unknownInPool.length};
+    if (unknownInPool.length) warn('자원오행 값이 없는 한자(미상): ' + unknownInPool.map(function (c) { return c.char; }).join('') + ' — 감점하지 않음', 3);
   }
   // fluency
   var fluRaw = 10, penalties = [];
   for (var j = 0; j < name.length - 1; j++) {
     var a = ec.parts[j], b = ec.parts[j+1], pair = name[j] + name[j+1];
     if (a.jong && b.jong) { fluRaw -= 2; penalties.push({pair:pair, delta:-2, reason:'인접 음절 모두 받침'}); }
-    if (a.jong === 'ㄴ' && b.cho === 'ㄹ') { fluRaw -= 2; penalties.push({pair:pair, delta:-2, reason:'ㄴ 받침 + ㄹ 초성'}); }
-    if (a.jong === 'ㄹ' && b.cho === 'ㄴ') { fluRaw -= 2; penalties.push({pair:pair, delta:-2, reason:'ㄹ 받침 + ㄴ 초성'}); }
-    if (a.jung === b.jung) { fluRaw -= 1; penalties.push({pair:pair, delta:-1, reason:'같은 중성'}); }
+    if (a.jong === 'ㄴ' && b.cho === 'ㄹ') { fluRaw -= 2; penalties.push({pair:pair, delta:-2, reason:'ㄴ 받침 뒤 ㄹ 초성'}); }
+    if (a.jong === 'ㄹ' && b.cho === 'ㄴ') { fluRaw -= 2; penalties.push({pair:pair, delta:-2, reason:'ㄹ 받침 뒤 ㄴ 초성'}); }
+    if (a.jung === b.jung) { fluRaw -= 1; penalties.push({pair:pair, delta:-1, reason:'인접 음절 같은 모음'}); }
   }
   fluRaw = clamp(fluRaw, 0, 10);
   var fluency = {raw:fluRaw * 1.0, fraction:round(fluRaw / 10, 4), penalties:penalties};
@@ -973,7 +1047,7 @@ function buildMatch(opts, ctxA, sajuA, ctxB, sajuB) {
     var rels = branchPairRelations(a, b).map(function (r) {
       return {name:r.relation, detail:r.detail, kind:r.kind}; });
     halfCombinations(a, b).forEach(function (h) {
-      if (!rels.some(function (r) { return r.name === '반합'; })) rels.push({name:'반합', detail:h.name}); });
+      if (!rels.some(function (r) { return r.name === '반합'; })) rels.push({name:'반합', detail:h.detail}); });
     var selfPunish = a === b && '辰午酉亥'.indexOf(a) >= 0;
     if (a === b && !selfPunish) rels.push({name:'비화', detail:a + b});
     var score;
@@ -1031,9 +1105,12 @@ function buildMatch(opts, ctxA, sajuA, ctxB, sajuB) {
     validateName(opts.a.name, opts.a.hanja || ''); validateName(opts.b.name, opts.b.hanja || '');
     var na = nameElements(opts.a.name, opts.a.hanja, dialect, pronunciation);
     var nb = nameElements(opts.b.name, opts.b.hanja, dialect, pronunciation);
-    [opts.a, opts.b].forEach(function (p) {
-      if (p.hanja) p.hanja.split('').forEach(function (ch) {
-        if (!RAW.hanja[ch]) nameWarnings.push('인명용 한자 536자 풀 밖 글자: ' + ch + ' — 이름 조화에서 자원오행 제외'); });
+    [['A', opts.a], ['B', opts.b]].forEach(function (pair) {
+      var p = pair[1];
+      if (p.hanja) {
+        var oop = p.hanja.split('').filter(function (ch) { return !RAW.hanja[ch]; });
+        if (oop.length) nameWarnings.push(pair[0] + ' 이름 한자 중 인명용 536자 풀 밖 글자 ' + oop.join('') + ' — 자원오행 제외');
+      }
     });
     var counts = {forward:0, reverse:0, same:0, control:0}, sum = 0, cnt = 0;
     na.elements.forEach(function (ea) { nb.elements.forEach(function (eb) {
@@ -1071,7 +1148,7 @@ function buildMatch(opts, ctxA, sajuA, ctxB, sajuB) {
   var relCode = {'육합':'yukhap','반합':'banhap','충':'chung','형':'hyeong','원진':'wonjin','해':'hae','파':'pa'};
   pairs.forEach(function (p) {
     var real = p._raw.filter(function (r) { return r.name !== '비화'; });
-    if (!real.length) applyRule('match_branch_' + p.level + '_none', p.label + ' ' + p.a + '·' + p.b);
+    if (!p._raw.length) applyRule('match_branch_' + p.level + '_none', p.label + ' ' + p.a + '·' + p.b);
     real.forEach(function (r) {
       var code = r.name === '형' && r.kind === '자형' ? 'jahyeong' : relCode[r.name];
       if (code) applyRule('match_branch_' + p.level + '_' + code, p.label + ' ' + r.detail);
@@ -1149,7 +1226,16 @@ var SajuEngine = {
     if (!opts.a || !opts.b) throw err('MISSING_BIRTH', '두 사람의 생년월일을 입력해 주세요.');
     var ctxA = computeSaju(opts.a.birth, opts.a.time);
     var ctxB = computeSaju(opts.b.birth, opts.b.time);
-    var input = {relation:opts.relation || 'love'};
+    var aIn = {}, bIn = {};
+    if (opts.a.name) aIn.name = opts.a.name;
+    if (opts.a.hanja) aIn.hanja = opts.a.hanja;
+    if (opts.b.name) bIn.name = opts.b.name;
+    if (opts.b.hanja) bIn.hanja = opts.b.hanja;
+    if (opts.echoInput) {
+      if (opts.a.birth) aIn.birth = opts.a.birth; if (opts.a.time) aIn.time = opts.a.time; if (opts.a.gender) aIn.gender = opts.a.gender;
+      if (opts.b.birth) bIn.birth = opts.b.birth; if (opts.b.time) bIn.time = opts.b.time; if (opts.b.gender) bIn.gender = opts.b.gender;
+    }
+    var input = {relation:opts.relation || 'love', a:aIn, b:bIn};
     return envelope('match', input, {
       birth_info:{a:ctxA.birthInfo, b:ctxB.birthInfo},
       match:buildMatch(opts, ctxA, buildSaju(ctxA), ctxB, buildSaju(ctxB))});
