@@ -85,8 +85,8 @@ check("Saju Studio" in parser.title, "document title contains Saju Studio")
 for needle in ["Noto+Serif+KR", "Song+Myung", "Nanum+Brush+Script"]:
     check(needle in index_html, "Google Fonts includes " + needle)
 for asset in ["assets/style.css", "assets/data.js", "assets/engine.js", "assets/app.js"]:
-    check(asset + "?v=0.1.0" in index_html, asset + " linked with ?v=0.1.0")
-check(index_html.count("?v=0.1.0") >= 4, "?v=0.1.0 appears at least 4 times")
+    check(asset + "?v=0.1.1" in index_html, asset + " linked with ?v=0.1.1")
+check(index_html.count("?v=0.1.1") >= 4, "?v=0.1.1 appears at least 4 times")
 check('lang="ko"' in index_html, "html lang=ko")
 kname_links = [e for e in elements if e["tag"] == "a"
                and e["attrs"].get("href") == "https://knamestudio.pages.dev/"]
