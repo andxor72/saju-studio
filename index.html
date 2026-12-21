@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saju Studio — 사주풀이 · 내 이름 진단 · 2027 운세 · 궁합 무료 데모</title>
+<meta name="description" content="생년월일시로 사주풀이, 내 이름 진단, 2027 운세, 궁합을 브라우저 안에서 바로 계산하는 무료 데모입니다. 입력한 내용은 전송·저장되지 않습니다.">
+<link rel="icon" href="assets/favicon.svg?v=0.1.0" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&family=Song+Myung&family=Nanum+Brush+Script&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=0.1.0">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#" aria-label="Saju Studio">
+      <span class="seal-mark" aria-hidden="true">命</span>
+      <span class="brand-text">
+        <span class="brand-name">Saju Studio</span>
+        <span class="brand-sub" data-i18n="brandSub">사주 · 이름 · 운세 · 궁합 스튜디오</span>
+      </span>
+    </a>
+    <nav class="header-actions" aria-label="Studio links">
+      <a class="header-link" href="https://knamestudio.pages.dev/" target="_blank" rel="noopener noreferrer">K-Name Studio</a>
+      <button id="lang-toggle" class="lang-toggle" type="button" aria-label="Switch language / 언어 전환">EN</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="hero-eyebrow" data-i18n="heroEyebrow">전통 사주·성명학 참고 데모</p>
+    <h1 data-i18n="heroTitle">내 사주와 이름, 2027년의 흐름을 한자리에서</h1>
+    <p class="hero-lead" data-i18n="heroLead">생년월일시와 이름을 입력하면 사주 4주부터 이름 진단, 2027 운세, 두 사람의 궁합까지 브라우저 안에서 바로 계산합니다.</p>
+  </section>
+
+  <nav class="studio-tabs" role="tablist" aria-label="Saju Studio">
+    <button id="tab-read" class="studio-tab active" type="button" role="tab" data-tab="read" aria-selected="true" aria-controls="panel-read" data-i18n="tabRead">사주풀이</button>
+    <button id="tab-name" class="studio-tab" type="button" role="tab" data-tab="name" aria-selected="false" aria-controls="panel-name" data-i18n="tabName">내 이름 진단</button>
+    <button id="tab-fortune" class="studio-tab" type="button" role="tab" data-tab="fortune" aria-selected="false" aria-controls="panel-fortune" data-i18n="tabFortune">2027 운세</button>
+    <button id="tab-match" class="studio-tab" type="button" role="tab" data-tab="match" aria-selected="false" aria-controls="panel-match" data-i18n="tabMatch">궁합</button>
+  </nav>
+
+  <!-- 사주풀이 -->
+  <section id="panel-read" class="panel" role="tabpanel" aria-labelledby="tab-read">
+    <h2 data-i18n="readTitle">사주풀이</h2>
+    <p class="panel-lead" data-i18n="readLead">태어난 날짜와 시각으로 연·월·일·시 4주와 오행 분포, 십성, 강약, 공망·신살, 용신 후보를 살펴봅니다.</p>
+    <form id="read-form" novalidate autocomplete="off">
+      <div class="form-grid">
+        <div class="field">
+          <label for="read-birth" data-i18n="birthLabel">생년월일</label>
+          <input id="read-birth" type="date" required>
+        </div>
+        <div class="field">
+          <label for="read-time" data-i18n="timeOptionalLabel">태어난 시각 (선택)</label>
+          <input id="read-time" type="time">
+        </div>
+        <div class="field">
+          <label for="read-gender" data-i18n="genderOptionalLabel">성별 (선택)</label>
+          <select id="read-gender">
+            <option value="" data-i18n="genderNone">선택 안 함</option>
+            <option value="female" data-i18n="genderFemale">여성</option>
+            <option value="male" data-i18n="genderMale">남성</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button id="read-submit" class="btn btn-primary" type="submit" data-i18n="readSubmit">사주풀이 보기</button>
+        <button id="read-sample" class="btn btn-ghost" type="button" data-i18n="sampleButton">샘플로 바로 보기</button>
+      </div>
+      <p class="privacy-note" data-i18n="privacyNote">입력한 내용은 브라우저 밖으로 전송되지 않고 어디에도 저장되지 않습니다.</p>
+      <p id="read-error" class="form-error" role="alert" hidden></p>
+    </form>
+    <div id="read-results" class="results" aria-live="polite" hidden></div>
+  </section>
+
+  <!-- 내 이름 진단 -->
+  <section id="panel-name" class="panel" role="tabpanel" aria-labelledby="tab-name" hidden>
+    <h2 data-i18n="nameTitle">내 이름 진단</h2>
+    <p class="panel-lead" data-i18n="nameLead">지금 쓰고 있는 이름의 음령오행, 수리 4격, 한자 뜻, 발음과 사주 보완을 전통 성명학 기준으로 진단합니다.</p>
+    <form id="name-form" novalidate autocomplete="off">
+      <div class="form-grid">
+        <div class="field">
+          <label for="name-full" data-i18n="fullNameLabel">한글 이름 (성 포함)</label>
+          <input id="name-full" type="text" data-i18n-placeholder="fullNamePlaceholder" placeholder="예: 김서연">
+        </div>
+        <div class="field">
+          <label for="name-hanja" data-i18n="hanjaOptionalLabel">한자 이름 (선택)</label>
+          <input id="name-hanja" type="text" data-i18n-placeholder="hanjaPlaceholder" placeholder="예: 金瑞妍">
+        </div>
+        <div class="field">
+          <label for="name-birth" data-i18n="birthOptionalLabel">생년월일 (선택, 사주 보완용)</label>
+          <input id="name-birth" type="date">
+        </div>
+        <div class="field">
+          <label for="name-time" data-i18n="timeOptionalLabel">태어난 시각 (선택)</label>
+          <input id="name-time" type="time">
+        </div>
+        <div class="field">
+          <label for="name-strokes" data-i18n="strokesLabel">획수 기준</label>
+          <select id="name-strokes">
+            <option value="won" data-i18n="strokesWon">원획</option>
+            <option value="fil" data-i18n="strokesFil">필획</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="name-dialect" data-i18n="dialectLabel">음령오행 표</label>
+          <select id="name-dialect">
+            <option value="mainstream" data-i18n="dialectMainstream">통용</option>
+            <option value="haerye" data-i18n="dialectHaerye">훈민정음 해례</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="name-pronunciation" data-i18n="pronunciationLabel">발음 기준</label>
+          <select id="name-pronunciation">
+            <option value="link" data-i18n="pronunciationLink">연음 적용</option>
+            <option value="surface" data-i18n="pronunciationSurface">표기 그대로</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button id="name-submit" class="btn btn-primary" type="submit" data-i18n="nameSubmit">이름 진단하기</button>
+        <button id="name-sample" class="btn btn-ghost" type="button" data-i18n="sampleButton">샘플로 바로 보기</button>
+      </div>
+      <p class="privacy-note" data-i18n="privacyNote">입력한 내용은 브라우저 밖으로 전송되지 않고 어디에도 저장되지 않습니다.</p>
+      <p id="name-error" class="form-error" role="alert" hidden></p>
+    </form>
+    <div id="name-results" class="results" aria-live="polite" hidden></div>
+  </section>
+
+  <!-- 2027 운세 -->
+  <section id="panel-fortune" class="panel" role="tabpanel" aria-labelledby="tab-fortune" hidden>
+    <h2 data-i18n="fortuneTitle">2027 운세</h2>
+    <p class="panel-lead" data-i18n="fortuneLead">대상 연도의 세운과 월운, 대운 흐름, 재물·직장·건강·관계 네 분야를 전통 해석 규칙으로 살펴봅니다.</p>
+    <form id="fortune-form" novalidate autocomplete="off">
+      <div class="form-grid">
+        <div class="field">
+          <label for="fortune-birth" data-i18n="birthLabel">생년월일</label>
+          <input id="fortune-birth" type="date" required>
+        </div>
+        <div class="field">
+          <label for="fortune-time" data-i18n="timeOptionalLabel">태어난 시각 (선택)</label>
+          <input id="fortune-time" type="time">
+        </div>
+        <div class="field">
+          <label for="fortune-gender" data-i18n="genderDaewunLabel">성별 (대운 계산용)</label>
+          <select id="fortune-gender">
+            <option value="male" data-i18n="genderMale">남성</option>
+            <option value="female" data-i18n="genderFemale">여성</option>
+            <option value="" selected data-i18n="genderNone">선택 안 함</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fortune-year" data-i18n="targetYearLabel">대상 연도</label>
+          <input id="fortune-year" type="number" value="2027" min="1900" max="2100" step="1">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button id="fortune-submit" class="btn btn-primary" type="submit" data-i18n="fortuneSubmit">운세 보기</button>
+        <button id="fortune-sample" class="btn btn-ghost" type="button" data-i18n="sampleButton">샘플로 바로 보기</button>
+      </div>
+      <p class="privacy-note" data-i18n="privacyNote">입력한 내용은 브라우저 밖으로 전송되지 않고 어디에도 저장되지 않습니다.</p>
+      <p id="fortune-error" class="form-error" role="alert" hidden></p>
+    </form>
+    <div id="fortune-results" class="results" aria-live="polite" hidden></div>
+  </section>
+
+  <!-- 궁합 -->
+  <section id="panel-match" class="panel" role="tabpanel" aria-labelledby="tab-match" hidden>
+    <h2 data-i18n="matchTitle">궁합</h2>
+    <p class="panel-lead" data-i18n="matchLead">두 사람의 일간·지지·오행·이름 조화를 합산해 관계 모드별 문구로 풀어 드립니다.</p>
+    <form id="match-form" novalidate autocomplete="off">
+      <div class="match-grid">
+        <fieldset class="person-box">
+          <legend data-i18n="personALegend">첫 번째 사람 (A)</legend>
+          <div class="field">
+            <label for="match-a-birth" data-i18n="birthLabel">생년월일</label>
+            <input id="match-a-birth" type="date" required>
+          </div>
+          <div class="field">
+            <label for="match-a-time" data-i18n="timeOptionalLabel">태어난 시각 (선택)</label>
+            <input id="match-a-time" type="time">
+          </div>
+          <div class="field">
+            <label for="match-a-gender" data-i18n="genderOptionalLabel">성별 (선택)</label>
+            <select id="match-a-gender">
+              <option value="" data-i18n="genderNone">선택 안 함</option>
+              <option value="female" data-i18n="genderFemale">여성</option>
+              <option value="male" data-i18n="genderMale">남성</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="match-a-name" data-i18n="nameOptionalLabel">한글 이름 (선택)</label>
+            <input id="match-a-name" type="text" data-i18n-placeholder="fullNamePlaceholder" placeholder="예: 김서연">
+          </div>
+          <div class="field">
+            <label for="match-a-hanja" data-i18n="hanjaOptionalLabel">한자 이름 (선택)</label>
+            <input id="match-a-hanja" type="text" data-i18n-placeholder="hanjaPlaceholder" placeholder="예: 金瑞妍">
+          </div>
+        </fieldset>
+        <fieldset class="person-box">
+          <legend data-i18n="personBLegend">두 번째 사람 (B)</legend>
+          <div class="field">
+            <label for="match-b-birth" data-i18n="birthLabel">생년월일</label>
+            <input id="match-b-birth" type="date" required>
+          </div>
+          <div class="field">
+            <label for="match-b-time" data-i18n="timeOptionalLabel">태어난 시각 (선택)</label>
+            <input id="match-b-time" type="time">
+          </div>
+          <div class="field">
+            <label for="match-b-gender" data-i18n="genderOptionalLabel">성별 (선택)</label>
+            <select id="match-b-gender">
+              <option value="" data-i18n="genderNone">선택 안 함</option>
+              <option value="female" data-i18n="genderFemale">여성</option>
+              <option value="male" data-i18n="genderMale">남성</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="match-b-name" data-i18n="nameOptionalLabel">한글 이름 (선택)</label>
+            <input id="match-b-name" type="text" placeholder="예: 이지훈">
+          </div>
+          <div class="field">
+            <label for="match-b-hanja" data-i18n="hanjaOptionalLabel">한자 이름 (선택)</label>
+            <input id="match-b-hanja" type="text" placeholder="예: 李智勳">
+          </div>
+        </fieldset>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="match-relation" data-i18n="relationLabel">관계 모드</label>
+          <select id="match-relation">
+            <option value="love" data-i18n="relationLove">연애·부부 궁합</option>
+            <option value="business" data-i18n="relationBusiness">비즈니스·동업 궁합</option>
+            <option value="general" data-i18n="relationGeneral">일반 궁합</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="match-dialect" data-i18n="dialectLabel">음령오행 표</label>
+          <select id="match-dialect">
+            <option value="mainstream" data-i18n="dialectMainstream">통용</option>
+            <option value="haerye" data-i18n="dialectHaerye">훈민정음 해례</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="match-pronunciation" data-i18n="pronunciationLabel">발음 기준</label>
+          <select id="match-pronunciation">
+            <option value="link" data-i18n="pronunciationLink">연음 적용</option>
+            <option value="surface" data-i18n="pronunciationSurface">표기 그대로</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button id="match-submit" class="btn btn-primary" type="submit" data-i18n="matchSubmit">궁합 보기</button>
+        <button id="match-sample" class="btn btn-ghost" type="button" data-i18n="sampleButton">샘플로 바로 보기</button>
+      </div>
+      <p class="privacy-note" data-i18n="privacyNote">입력한 내용은 브라우저 밖으로 전송되지 않고 어디에도 저장되지 않습니다.</p>
+      <p id="match-error" class="form-error" role="alert" hidden></p>
+    </form>
+    <div id="match-results" class="results" aria-live="polite" hidden></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p data-i18n="privacyNote">입력한 내용은 브라우저 밖으로 전송되지 않고 어디에도 저장되지 않습니다.</p>
+    <p data-i18n="footerDisclaimer">이 도구는 전통 사주·성명학 요소를 문화적으로 안내하는 참고 도구입니다. 전문적인 작명·개명·의료·투자·법률 조언이 아닙니다. 해석은 유파에 따라 다릅니다.</p>
+    <p class="footer-links">
+      <span data-i18n="footerKNameLead">새 이름을 짓고 싶다면</span>
+      <a href="https://knamestudio.pages.dev/" target="_blank" rel="noopener noreferrer">K-Name Studio</a>
+    </p>
+  </div>
+</footer>
+
+<script src="assets/data.js?v=0.1.0"></script>
+<script src="assets/engine.js?v=0.1.0"></script>
+<script src="assets/app.js?v=0.1.0"></script>
+</body>
+</html>
