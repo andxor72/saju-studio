@@ -642,3 +642,28 @@ ul.tight li:last-child { margin-bottom: 0; }
   .result-head { padding: 16px; }
   .btn { padding: 11px 16px; }
 }
+
+/* Free-trial bar & API-key claim (Issue #5) */
+.trial-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 16px; margin: 22px 0 0; padding: 12px 16px;
+  background: var(--paper-3); border: 1px solid var(--line); border-radius: 14px;
+}
+.trial-notice { margin: 0; font-weight: 700; color: var(--ink-2); word-break: keep-all; }
+.quota-status {
+  margin: 0; flex: 0 0 auto; font-weight: 800; color: var(--seal-dark);
+  background: var(--paper-2); border: 1px solid var(--line);
+  border-radius: 999px; padding: 4px 12px; white-space: nowrap;
+}
+.claim-panel { margin-top: 18px; border-color: rgba(184, 52, 42, 0.35); }
+.claim-panel[hidden] { display: none; }
+.claim-result { margin-top: 18px; }
+.claim-result[hidden] { display: none; }
+.claim-key-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.claim-key-row code {
+  flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px 12px; font-size: 14px;
+}
+.loading-note { color: var(--muted); font-weight: 700; }
+.btn[disabled] { opacity: 0.65; cursor: wait; }
