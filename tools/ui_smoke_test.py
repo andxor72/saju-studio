@@ -645,6 +645,22 @@ check("No major clashes. Keep what works well and talk through differences in da
 check("The compatibility score adds up traditional interpretation factors" in en_html["match"] and
       "Birth date, time and name are used only for the calculation" in en_html["match"],
       "EN match notes are translated")
+# §7-9c English regression inputs (Korean-leak reproduction cases from the 2026-12-24 review)
+js("__click('tab-fortune'); __set('fortune-birth','1945-05-16'); __set('fortune-time','21:10');"
+   "__set('fortune-gender','female'); __set('fortune-year','2035'); __submit('fortune-form');")
+res_repro1 = js("__html('fortune-results')")
+leaks_repro1 = _re.findall(r'[\uac00-\ud7a3]+', res_repro1)
+check(not leaks_repro1,
+      "EN fortune 1945-05-16 21:10 female / 2035 has no Korean text left (leaks: %s)" % sorted(set(leaks_repro1))[:8])
+check("hour pillar 亥 half triple harmony (亥卯 · 亥卯未 → Wood triple)" in res_repro1,
+      "EN sewun summary translates a nested half-triple relation")
+js("__click('tab-read'); __set('read-birth','1988-02-05'); __set('read-time',''); __submit('read-form');")
+res_repro2 = js("__html('read-results')")
+leaks_repro2 = _re.findall(r'[\uac00-\ud7a3]+', res_repro2)
+check(not leaks_repro2,
+      "EN read 1988-02-05 without time has no Korean text left (leaks: %s)" % sorted(set(leaks_repro2))[:8])
+check("falls just before midnight (23:30–24:00)" in res_repro2,
+      "EN birth note explains the 23:30~24:00 boundary in English")
 js("__click('lang-toggle');")
 check(js("document.documentElement.lang") == "ko", "KO mode restored after EN interpretation checks")
 check("한눈에 보는 쉬운 요약" in js("__html('read-results')"), "KO read result restored after EN round trip")

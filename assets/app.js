@@ -287,7 +287,7 @@
       secStrength: 'How much strength your day master has in the chart. Strong means you push forward on your own; balanced means an even footing; weak means you shine with support and backing around you.',
       strengthBasis: 'How the strength score is built',
       secGongmang: 'Gongmang are “empty” branches — places where the energy there is read as not fully filled in.',
-      secSinsal: 'Sinsal are named “stars” that flag traits or tendencies. E.g. Yeokma (movement, activity), Dohwa (charm, popularity), Hwagae (art, learning), Cheoneul-gwigin (a helpful benefactor).',
+      secSinsal: 'Sinsal are named “stars” that flag traits or tendencies. E.g. Yeokma (movement, activity), Dohwa (charm, popularity), Hwagae (art, learning), Cheoneul-gwiin (a helpful benefactor).',
       secYongsin: 'Yongsin is the element your chart needs most, and heesin supports it. Gisin is the element it is better to reduce.',
       moreSee: 'show',
       hiddenStemsOpen: 'Show the hidden-stems table',
@@ -303,6 +303,7 @@
       secMatchBreakdown: 'Day masters, branch relations, element complement, and name harmony are each scored.',
       secDayMasterCard: 'Shows how the two day masters (innate temperaments) relate. Combination fits well; clash meets more friction.',
       secBranches: 'Checks whether the day branch (spouse palace), month branch, and year branch form harmony (six-harmony, triple) or clash (clash, punishment, harm). Harmony reads as a good match.',
+      relationLegend: 'Terms at a glance — six-harmony, triple harmony and directional harmony are harmonious pairings; clash, punishment, harm and break are friction signals; wonjin is a subtle mutual aversion.',
       secElementsMatch: 'Checks whether one person fills the elements the other lacks, or whether excess elements pile up.',
       secNamesMatch: 'Checks whether the initials and hanja elements of both names fit well together.',
       yang: 'Yang stem', yin: 'Yin stem',
@@ -372,7 +373,7 @@
       excessConflict: 'Excess-element conflict', noFilled: 'No deficient element filled', noConflict: 'No conflict',
       namesMatchTitle: 'Name harmony', namesNA: 'Both names are needed, so name harmony was excluded (renormalized). (not_applicable)',
       pairCount: 'Pairs compared', countsForward: 'Generating (forward)', countsReverse: 'Generating (reverse)',
-      countsSame: 'Same element', countsControl: 'Controlling', average: 'Average',
+      countsSame: 'Same element', countsControl: 'Overcoming', average: 'Average',
       personA: 'A', personB: 'B'
     }
   };
@@ -507,10 +508,10 @@
     '비화': { ko: '같은 글자가 겹쳐 힘이 세짐', en: 'same element reinforced by repetition' },
     '천간 합': { ko: '두 천간이 서로 합하는 관계', en: 'stem combination' },
     '천간 충': { ko: '두 천간이 서로 부딪히는 관계', en: 'stem clash' },
-    '상생': { ko: '서로 북돋아 주는 관계', en: 'mutual generation — one feeds the other' },
+    '상생': { ko: '서로 북돋아 주는 관계', en: 'generating — one feeds the other' },
     '상극': { ko: '서로 누르고 깎는 관계', en: 'overcoming — one controls the other' },
     '상비': { ko: '같은 오행끼리 나란히 있음', en: 'same element side by side' },
-    '원진': { ko: '서로 꺼리는 미묘한 관계', en: 'wongjin — a subtle mutual aversion' },
+    '원진': { ko: '서로 꺼리는 미묘한 관계', en: 'wonjin — a subtle mutual aversion' },
     '자형': { ko: '같은 글자끼리 부딪히는 형', en: 'self-punishment — a branch clashing with itself' },
     /* name study */
     '음령오행': { ko: '이름 첫소리(초성)로 정하는 오행', en: 'sound elements — the five elements of a name’s initial sounds' },
@@ -576,9 +577,9 @@
     fluency: { ko: '이름이 부드럽게 발음되는지 보는 점수예요.', en: 'how smoothly the name is pronounced.' }
   };
   var REL_EN = {
-    '육합': 'six-harmony', '삼합': 'triple harmony', '반합': 'half triple', '방합': 'directional harmony',
-    '천간 합': 'stem combination', '천간 충': 'stem clash', '상생': 'mutual generation', '상극': 'overcoming',
-    '같은 오행': 'same element', '충': 'clash', '형': 'punishment', '원진': 'wongjin', '해': 'harm',
+    '육합': 'six-harmony', '삼합': 'triple harmony', '반합': 'half triple harmony', '방합': 'directional harmony',
+    '천간 합': 'stem combination', '천간 충': 'stem clash', '상생': 'generating', '상극': 'overcoming',
+    '같은 오행': 'same element', '충': 'clash', '형': 'punishment', '원진': 'wonjin', '해': 'harm',
     '파': 'break', '비화': 'same element'
   };
   var BRANCH_LABEL_EN = {
@@ -938,7 +939,7 @@
     if (dm.relation === '천간 합') {
       good.push(lang === 'en' ? 'Stem combination of the day masters (' + esc(dm.detail || '') + ')' : '일간 천간 합(' + esc(dm.detail || '') + ')');
     } else if (dm.relation === '상생') {
-      good.push(lang === 'en' ? 'Day masters that generate each other' : '일간 상생(서로 북돋아 줌)');
+      good.push(lang === 'en' ? 'One day master feeds the other' : '일간 상생(서로 북돋아 줌)');
     } else if (dm.relation === '같은 오행') {
       good.push(lang === 'en' ? 'Day masters of the same element' : '일간 같은 오행(호흡이 비슷함)');
     } else if (dm.relation === '천간 충') {
@@ -1056,14 +1057,14 @@
     var a = pair.charAt(0), b = pair.charAt(1);
     return enGanRom(a) + '–' + enGanRom(b) + ' (' + pair + ')';
   }
-  function enRelationDetail(detail) {
+  function enRelationDetail(detail, noLabel) {
     var s = String(detail || '');
     if (!s) return '';
     var prefix = '';
     var labels = [['일지(배우자궁)', 'day branch (spouse palace)'], ['일지', 'day branch'], ['월지', 'month branch'], ['연지', 'year branch']];
     for (var i = 0; i < labels.length; i++) {
       if (s.indexOf(labels[i][0] + ' ') === 0) {
-        prefix = labels[i][1] + ' ';
+        if (!noLabel) prefix = labels[i][1] + ' ';
         s = s.slice(labels[i][0].length + 1);
         break;
       }
@@ -1072,7 +1073,7 @@
     if ((m = /^(.*) 반합\((.+)\)$/.exec(s))) {
       return prefix + m[1] + ' · ' + enGroupName(m[2]);
     }
-    if ((m = /^(.*) 반합$/.exec(s))) return prefix + m[1] + ' half triple';
+    if ((m = /^(.*) 반합$/.exec(s))) return prefix + m[1] + ' half triple harmony';
     if ((m = /^(.*) (화|수|목|금|토)(국|방)$/.exec(s))) return prefix + enGroupName(s);
     if ((m = /^(\S+) (상형|자형|삼형)$/.exec(s))) {
       var kind = m[2] === '상형' ? 'mutual punishment' : (m[2] === '자형' ? 'self-punishment' : 'triple punishment');
@@ -1115,10 +1116,10 @@
       return 'Close to a solar-term entry (' + enTerm(m[1]) + ', ' + m[2] + ' minutes apart) — the month pillar may differ.';
     }
     if ((m = /^이웃 날짜 절입 경계 — (.+) 절입\((.+) KST\)이 자정 직후\(00:00~00:30\)라 전날 출생도 절입 경계로 표시함\. 시각을 모르면 월주가 달라질 수 있음\.$/.exec(note))) {
-      return 'Neighbouring-day solar-term boundary — the ' + enTerm(m[1]) + ' entry (' + m[2] + ' KST) falls just after midnight (00:00–00:30), so a birth the day before is also marked as a boundary. Without a time the month pillar may differ.';
+      return 'Neighboring-day solar-term boundary — the ' + enTerm(m[1]) + ' entry (' + m[2] + ' KST) falls just after midnight (00:00–00:30), so a birth the day before is also marked as a boundary. Without a time the month pillar may differ.';
     }
-    if ((m = /^이웃 날짜 절입 경계 — (.+) 절입\((.+) KST\)이 자정 직전\(23:30~24:00\)라 다음 날 출생도 절입 경계로 표시함\. 시각을 모르면 월주가 달라질 수 있음\.$/.exec(note))) {
-      return 'Neighbouring-day solar-term boundary — the ' + enTerm(m[1]) + ' entry (' + m[2] + ' KST) falls just before midnight (23:30–24:00), so a birth the next day is also marked as a boundary. Without a time the month pillar may differ.';
+    if ((m = /^이웃 날짜 절입 경계 — (.+) 절입\((.+) KST\)이 자정 직전\(23:30~24:00\)이라 다음 날 출생도 절입 경계로 표시함\. 시각을 모르면 월주가 달라질 수 있음\.$/.exec(note))) {
+      return 'Neighboring-day solar-term boundary — the ' + enTerm(m[1]) + ' entry (' + m[2] + ' KST) falls just before midnight (23:30–24:00), so a birth the next day is also marked as a boundary. Without a time the month pillar may differ.';
     }
     return note;
   }
@@ -1140,7 +1141,7 @@
     }
     if ((m = /^(\S+) (\S+) 지장간 (\S+)\((.+), (.+)\)에 통근$/.exec(reason))) {
       var labels = { '일지': 'day branch', '시지': 'hour branch', '년지': 'year branch', '월지': 'month branch' };
-      var kinds = { '본기': 'main ki', '중기': 'middle ki', '여기': 'residual ki' };
+      var kinds = { '본기': 'main stem', '중기': 'middle stem', '여기': 'residual stem' };
       return (labels[m[1]] || m[1]) + ' ' + m[2] + ' — root (tonggeun) in hidden stem ' + m[3] + ' (' + enElKo(m[4]) + ', ' + (kinds[m[5]] || m[5]) + ')';
     }
     if (/개\([+-]?\d+\)/.test(reason)) {
@@ -1320,7 +1321,7 @@
     if ((m = /^부족 오행 (\S+)를 채우려면 초성 (.+) 계열이나 자원오행 \S+ 한자가 전통적으로 보완으로 봅니다 — 해석 참고 포인트입니다\.$/.exec(s))) {
       return 'To add the deficient ' + enElHanja(m[1]) + ', initials in the ' + m[2] + ' group or hanja with the ' + enElHanja(m[1]) + ' element are traditionally seen as balancing — a reference point for reading.';
     }
-    if (s === '발음이 걸리는 구간은 천천히 또박또박 부르는 연습이 도움이 됩니다.') return 'For spots where pronunciation catches, practising slowly and clearly helps.';
+    if (s === '발음이 걸리는 구간은 천천히 또박또박 부르는 연습이 도움이 됩니다.') return 'For spots where pronunciation catches, practicing slowly and clearly helps.';
     if (s === '이 진단은 이미 쓰고 있는 이름의 해석 참고이며 개명을 권하지 않습니다.') return 'This diagnosis is a reference reading of the name already in use and does not recommend changing it.';
     if (s === '성씨가 표(26개 성씨)에 없어 성씨 한자·수리가 해당 없습니다.') return 'The surname is not in the table of 26 surnames, so surname hanja and numerology do not apply.';
     if ((m = /^성씨 한자 미확정 — (.+)의 한자 후보: (.+)\. 한자 입력칸에 성씨 한자를 직접 입력하기 전에는 수리\(원형이정\)를 계산하지 않습니다\.$/.exec(s))) {
@@ -1445,7 +1446,7 @@
     var rel = / 원국과의 관계: (.*?)\.(?= 세운 신살:|$)/.exec(rest);
     if (rel) {
       var parts = rel[1].split(', ').map(function (item) {
-        var mm = /^(\S+) (\S+) (.+)\(([^)]*)\)$/.exec(item);
+        var mm = /^(\S+) (\S+) ([^(]+)\((.*)\)$/.exec(item);
         if (!mm) return item;
         return enPillarWord(mm[1]) + ' ' + mm[2] + ' ' + (REL_EN[mm[3]] || mm[3]) + ' (' + enRelationDetail(mm[4]) + ')';
       });
@@ -1578,7 +1579,7 @@
       if (lookup[i].rel !== relation) continue;
       var m = lookup[i].re.exec(text);
       if (m) {
-        var caps = m.slice(1).map(function (c) { return enRelationDetail(c); });
+        var caps = m.slice(1).map(function (c) { return enRelationDetail(c, true); });
         return fillEnTemplate(lookup[i].en, caps);
       }
     }
@@ -2235,6 +2236,7 @@
     });
     html += cardHtml(t('branchesTitle'),
       secHint('secBranches') +
+      (lang === 'en' ? '<p class="small muted">' + esc(t('relationLegend')) + '</p>' : '') +
       '<div class="grid-3 section-gap">' + pairCards + '</div>' +
       '<p>' + esc(t('groupRelations')) + ': <strong>' +
       (groups.length ? groups.join(', ') : esc(t('none'))) + '</strong></p>' +
