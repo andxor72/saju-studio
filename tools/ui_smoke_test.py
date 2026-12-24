@@ -84,9 +84,9 @@ by_id = {e["attrs"]["id"]: e for e in elements if "id" in e["attrs"]}
 check("Saju Studio" in parser.title, "document title contains Saju Studio")
 for needle in ["Noto+Serif+KR", "Song+Myung", "Nanum+Brush+Script"]:
     check(needle in index_html, "Google Fonts includes " + needle)
-for asset in ["assets/style.css", "assets/data.js", "assets/engine.js", "assets/app.js"]:
-    check(asset + "?v=0.1.4" in index_html, asset + " linked with ?v=0.1.4")
-check(index_html.count("?v=0.1.4") >= 4, "?v=0.1.4 appears at least 4 times")
+for asset in ["assets/style.css", "assets/data.js", "assets/engine.js", "assets/en.js", "assets/app.js"]:
+    check(asset + "?v=0.1.5" in index_html, asset + " linked with ?v=0.1.5")
+check(index_html.count("?v=0.1.5") >= 5, "?v=0.1.5 appears at least 5 times")
 check('lang="ko"' in index_html, "html lang=ko")
 kname_links = [e for e in elements if e["tag"] == "a"
                and e["attrs"].get("href") == "https://kname.chorokong.com/"]
@@ -114,7 +114,7 @@ for _fid, _key in [("match-b-name", "nameBPlaceholder"), ("match-b-hanja", "hanj
     check(by_id.get(_fid, {}).get("attrs", {}).get("data-i18n-placeholder") == _key,
           "%s placeholder is bound to i18n" % _fid)
 
-for asset in [("assets", "data.js"), ("assets", "engine.js"), ("assets", "app.js")]:
+for asset in [("assets", "data.js"), ("assets", "engine.js"), ("assets", "en.js"), ("assets", "app.js")]:
     if not os.path.exists(os.path.join(SITE, *asset)):
         check(False, "/".join(asset) + " exists")
         print("\nFAILED: %d" % len(fails))
@@ -249,7 +249,7 @@ function __err(id) { return document.getElementById(id).textContent; }
 ctx = quickjs.Context()
 ctx.eval(HARNESS.replace("__SPECS__", json.dumps(specs, ensure_ascii=False))
          .replace("__TITLE__", json.dumps(parser.title, ensure_ascii=False)))
-for asset in [("assets", "data.js"), ("assets", "engine.js"), ("assets", "app.js")]:
+for asset in [("assets", "data.js"), ("assets", "engine.js"), ("assets", "en.js"), ("assets", "app.js")]:
     try:
         ctx.eval(read_file(*asset))
         check(True, "/".join(asset) + " loads")
@@ -486,7 +486,7 @@ check("not professional" in js("__byI18n('footerDisclaimer').textContent"),
 check("Good" in js("__html('match-results')"), "EN grade in re-rendered match results")
 en_match = js("__html('match-results')")
 for needle in ["At-a-glance summary", "Compatibility score", "Why you fit", "To harmonize",
-               "stem combination of the day masters"]:
+               "Stem combination of the day masters"]:
     check(needle in en_match, "EN match easy summary contains " + needle)
 en_read = js("__html('read-results')")
 for needle in ["At-a-glance summary", "Innate temperament", "Element balance",
@@ -588,6 +588,83 @@ check("한자 길이가 이름과 같아야 합니다" in js("__err('name-error'
 js("__click('name-sample');")
 check("55.4" in js("__html('name-results')"), "app still works after errors")
 
+# §7-9b English interpretation (EN mode): English body text, no Korean leak, identical numbers
+import collections
+import re as _re
+
+def _dec_tokens(text):
+    return collections.Counter(_re.findall(r'-?\d+\.\d+', text))
+
+ko_html = {}
+for _k in ["read", "name", "fortune", "match"]:
+    js("__click('tab-%s'); __click('%s-sample');" % (_k, _k))
+    ko_html[_k] = js("__html('%s-results')" % _k)
+js("__click('lang-toggle');")
+check(js("document.documentElement.lang") == "en", "EN mode on for interpretation checks")
+en_html = {}
+for _k in ["read", "name", "fortune", "match"]:
+    en_html[_k] = js("__html('%s-results')" % _k)
+ALLOWED_EN = {"name": ["김서연"], "match": ["김서연", "이지훈"]}
+for _k in ["read", "name", "fortune", "match"]:
+    _txt = en_html[_k]
+    for _name in ALLOWED_EN.get(_k, []):
+        _txt = _txt.replace(_name, "")
+        for _ch in _name:
+            _txt = _txt.replace(_ch, "")
+    _leaks = _re.findall(r'[\uac00-\ud7a3]+', _txt)
+    check(not _leaks, "EN %s result has no Korean text left (leaks: %s)" % (_k, sorted(set(_leaks))[:8]))
+    check(_dec_tokens(en_html[_k]) == _dec_tokens(ko_html[_k]),
+          "EN %s keeps every decimal value of KO (%d values)" % (_k, sum(_dec_tokens(en_html[_k]).values())))
+check("Day master" in en_html["read"] and "root (tonggeun) in hidden stem" in en_html["read"],
+      "EN read explains strength reasons in English")
+check("The ten gods, strength (strength-v1), gongmang, sinsal and yongsin candidates are rule-based reference indicators" in en_html["read"],
+      "EN read notes are translated")
+check("Traditionally read as a caution signal for slips and gossip" in en_html["read"],
+      "EN read sinsal note is translated")
+check("Yongsin candidate" in en_html["read"] and "Seasonal (johu): summer" in en_html["read"],
+      "EN read yongsin reasons are translated")
+check("Original strokes basis: Won grid 23 (Hyeoksin-gyeok)" in en_html["name"],
+      "EN name strengths are translated")
+check("The name’s initials and hanja character elements do not supply the deficient Water energy" in en_html["name"],
+      "EN name issues are translated")
+check("The pronunciation flows smoothly without catches." in en_html["name"],
+      "EN name fluency sentence is translated")
+check("Converts the first sound (initial consonant)" in en_html["name"] and "gold; metals in general" in en_html["name"],
+      "EN name result keeps English hints and hanja meanings")
+check("a year in which, relative to day master" in en_html["fortune"] and
+      "The annual branch combines with your day branch" in en_html["fortune"],
+      "EN fortune sewun summary and domain points are translated")
+check("First month of the saju year — starts at Ipchun (Start of Spring)" in en_html["fortune"] and
+      "Daewunsu (the starting age of the daewun period)" in en_html["fortune"],
+      "EN fortune monthly note and daewun notes are translated")
+check("The two day masters form a stem combination" in en_html["match"] and
+      "The day branches (spouse palaces) form a six-harmony" in en_html["match"],
+      "EN match strengths are translated")
+check("No major clashes. Keep what works well and talk through differences in daily rhythm." in en_html["match"],
+      "EN match summary is translated")
+check("The compatibility score adds up traditional interpretation factors" in en_html["match"] and
+      "Birth date, time and name are used only for the calculation" in en_html["match"],
+      "EN match notes are translated")
+# §7-9c English regression inputs (Korean-leak reproduction cases from the 2026-12-24 review)
+js("__click('tab-fortune'); __set('fortune-birth','1945-05-16'); __set('fortune-time','21:10');"
+   "__set('fortune-gender','female'); __set('fortune-year','2035'); __submit('fortune-form');")
+res_repro1 = js("__html('fortune-results')")
+leaks_repro1 = _re.findall(r'[\uac00-\ud7a3]+', res_repro1)
+check(not leaks_repro1,
+      "EN fortune 1945-05-16 21:10 female / 2035 has no Korean text left (leaks: %s)" % sorted(set(leaks_repro1))[:8])
+check("hour pillar 亥 half triple harmony (亥卯 · 亥卯未 → Wood triple)" in res_repro1,
+      "EN sewun summary translates a nested half-triple relation")
+js("__click('tab-read'); __set('read-birth','1988-02-05'); __set('read-time',''); __submit('read-form');")
+res_repro2 = js("__html('read-results')")
+leaks_repro2 = _re.findall(r'[\uac00-\ud7a3]+', res_repro2)
+check(not leaks_repro2,
+      "EN read 1988-02-05 without time has no Korean text left (leaks: %s)" % sorted(set(leaks_repro2))[:8])
+check("falls just before midnight (23:30–24:00)" in res_repro2,
+      "EN birth note explains the 23:30~24:00 boundary in English")
+js("__click('lang-toggle');")
+check(js("document.documentElement.lang") == "ko", "KO mode restored after EN interpretation checks")
+check("한눈에 보는 쉬운 요약" in js("__html('read-results')"), "KO read result restored after EN round trip")
+
 # §7-10 privacy / static checks
 for panel in ["read", "name", "fortune", "match"]:
     check(privacy_ko in js("__html('%s-results')" % panel),
@@ -599,6 +676,7 @@ sources = {
     "assets/app.js": read_file("assets", "app.js"),
     "assets/engine.js": read_file("assets", "engine.js"),
     "assets/data.js": read_file("assets", "data.js"),
+    "assets/en.js": read_file("assets", "en.js"),
 }
 for path, text in sources.items():
     for needle in banned:
