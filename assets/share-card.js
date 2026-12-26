@@ -13,8 +13,8 @@
     ko: { save: '카드 이미지 저장', copy: '공유 문구 복사', share: '공유하기',
       copied: '복사했습니다.', copyFail: '복사에 실패했습니다. 주소창의 링크를 직접 복사해 주세요.',
       invite: '친구에게 궁합 초대 링크 보내기',
-      inviteNote: '생년월일 대신 사주 요약만 담깁니다.',
-      shareNote: '이 링크에는 결과 요약만 담겨 있고, 생년월일·시각·입력 원문은 담겨 있지 않습니다. 링크를 아무에게나 공유하면 이 요약은 보입니다.',
+      inviteNote: '생년월일 대신 사주 요약만 담깁니다. 다만 링크에는 4주 간지가 담겨 있어 받은 사람이 출생 시점을 좁힐 수 있습니다.',
+      shareNote: '이 링크에는 결과 요약만 담겨 있고, 생년월일·시각·입력 원문은 담겨 있지 않습니다. 다만 링크에는 4주 간지가 담겨 있어 받은 사람이 출생 시점을 좁힐 수 있습니다. 링크를 아무에게나 공유하면 이 요약은 보입니다.',
       mine: '나도 내 사주 보기', sharedTitle: '공유된 결과 요약',
       inviteTitle: '궁합 초대', friendBirth: '내 생년월일 (양력)', friendTime: '태어난 시각 (선택)',
       friendName: '상대 이름 (선택)', friendGo: '내 정보로 궁합 보기',
@@ -24,8 +24,8 @@
     en: { save: 'Save card image', copy: 'Copy share text', share: 'Share',
       copied: 'Copied.', copyFail: 'Copy failed. Please copy the link from the address bar.',
       invite: 'Send a compatibility invite link',
-      inviteNote: 'Only a saju summary is included, not your birth date.',
-      shareNote: 'This link contains only a result summary — no birth date, time, or raw input. Anyone with the link can see this summary.',
+      inviteNote: 'Only a saju summary is included, not your birth date. The link does include your four pillars, so whoever receives it can narrow down when you were born.',
+      shareNote: 'This link contains only a result summary — no birth date, time, or raw input. The link does include your four pillars, so whoever receives it can narrow down when you were born. Anyone with the link can see this summary.',
       mine: 'See my own saju', sharedTitle: 'Shared result summary',
       inviteTitle: 'Compatibility invite', friendBirth: 'My birth date (solar)', friendTime: 'Birth time (optional)',
       friendName: 'Partner name (optional)', friendGo: 'See compatibility with my details',
@@ -132,21 +132,30 @@
     else go(c.toDataURL('image/png'));
   }
 
+  /* Visible text only: drop hidden .gloss-tip term explanations. */
+  function visibleText(el) {
+    if (!el) return '';
+    var clone = el.cloneNode(true);
+    Array.prototype.forEach.call(clone.querySelectorAll('.gloss-tip'), function (tip) {
+      tip.parentNode.removeChild(tip);
+    });
+    return clone.textContent;
+  }
   function summaryFromDom(kind, container) {
     var lines = [];
     var items = container.querySelectorAll('.easy-summary .easy-list li');
     Array.prototype.forEach.call(items, function (li) {
       var label = li.querySelector('.easy-label'), text = li.querySelector('.easy-text');
-      lines.push(((label ? label.textContent : '') + ' ' + (text ? text.textContent : li.textContent)).trim());
+      lines.push((visibleText(label) + ' ' + (text ? visibleText(text) : visibleText(li))).trim());
     });
     var head = container.querySelector('.result-head h3');
     var pillars = [];
     Array.prototype.forEach.call(container.querySelectorAll('.pillar-ganji'), function (el) {
-      var v = el.textContent.trim(); if (v && v !== '—') pillars.push(v);
+      var v = visibleText(el).trim(); if (v && v !== '—') pillars.push(v);
     });
     /* Name tab head contains the raw name: never put it in a summary. */
     var title = kind === 'name' ? t('cardTitle').name
-      : sanitize(head ? head.textContent : t('cardTitle')[kind]);
+      : sanitize(head ? visibleText(head) : t('cardTitle')[kind]);
     return cleanSummary({ kind: kind, title: title, lines: lines, pillars: pillars });
   }
 
