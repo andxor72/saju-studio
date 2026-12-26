@@ -1,6 +1,8 @@
-# docs — 구현 참고 자료
+# docs — 목 전용 참고 자료
 
-이 폴더는 Saju Studio 웹 데모의 JS 엔진을 구현하고 검증할 때 쓰는 공개 참고 자료입니다.
+이 폴더의 파일(`data/` 6종, `reference-outputs/` 6건, `parity-vectors.json`)은
+`assets/app.js`의 `API_BASE`가 비어 있는 목 모드에서만 쓰입니다. 실제 API 주소를
+`API_BASE`에 넣는 커밋에서 목 경로 제거와 함께 이 폴더도 정리(삭제) 대상입니다.
 
 | 경로 | 내용 |
 |---|---|
@@ -11,7 +13,7 @@
 | `data/relations.json` | 천간 합·충, 지지 육합·충·형·파·해·원진·삼합·방합 규칙표 |
 | `data/interpretations_ko.json` | 운세 4분야 해석 문구 템플릿과 궁합 규칙·조언 템플릿(고정 문구, 난수 없음) |
 | `reference-outputs/` | 기준 구현의 출력 JSON 스냅샷 6개 — 출력 스키마와 필드명의 기준 |
-| `parity-vectors.json` | JS 엔진이 맞춰야 할 검증 벡터 42개 — `tools/parity_test.py`가 사용 |
+| `parity-vectors.json` | 검증 벡터 42개 — 목 모드 참고용으로만 유지(클라이언트 엔진 제거로 `tools/parity_test.py`는 삭제됨, 검증은 서버 쪽으로 이동) |
 
-`assets/data.js`는 위 `docs/data/*.json`을 브라우저용 전역 객체(`window.SAJU_RAW_DATA`) 하나로 묶은 파일입니다.
-`docs/data/*.json`의 값은 수정하지 말고 그대로 번들하세요.
+목 모드에서는 `assets/app.js`의 목이 `reference-outputs/*.json`을 응답으로 쓰고
+`data/interpretations_ko.json`을 메타 UI 응답으로 읽습니다.

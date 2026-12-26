@@ -2665,12 +2665,16 @@
     });
   }
   function refreshQuota() {
+    /* Errors propagate to the caller (applyApiKey must tell a rejected key
+       apart from a working one); renderQuota still runs so the displayed
+       count never goes stale on failure. Callers that only refresh in the
+       background attach their own .catch. */
     return apiFetch('/v1/quota?app=saju').then(function (body) {
       if (body && body.remaining !== undefined) quotaRemaining = Number(body.remaining);
       if (body && body.mode) quotaMode = body.mode;
       renderQuota();
       return body;
-    }).catch(function () { renderQuota(); });
+    }).catch(function (err) { renderQuota(); throw err; });
   }
   function loadMetaUi() {
     return apiFetch('/v1/saju/meta/ui').then(function (body) {
@@ -2707,6 +2711,9 @@
         if (keyEl) keyEl.textContent = body.key || '';
         if (result) result.hidden = false;
         setVal('api-key-input', body.key || '');
+        /* Apply the issued key right away: the next calculation must send
+           it as the Authorization header without a separate apply step. */
+        if (body.key) apiKey = body.key;
         if (body.remaining !== undefined) quotaRemaining = Number(body.remaining);
         quotaMode = 'key';
         renderQuota();
@@ -2721,13 +2728,30 @@
   function applyApiKey() {
     var key = val('api-key-input');
     if (!key) { claimError('errInvalidKey'); return; }
+    /* Tentatively switch to the entered key so the quota check sends it,
+       but only keep it (and show success / key mode) after a 200 quota
+       response. On 401/403 or any other failure, restore the previous
+       key, mode, and remaining count — the error response headers may
+       already have overwritten the last two. */
+    var previousKey = apiKey;
+    var previousMode = quotaMode;
+    var previousRemaining = quotaRemaining;
     apiKey = key;
     claimError(null);
+    var status = byId('claim-copy-status');
+    if (status) status.textContent = '';
     refreshQuota().then(function () {
-      var status = byId('claim-copy-status');
       if (status) status.textContent = t('keyApplied');
       var result = byId('claim-result');
       if (result && byId('claim-key') && byId('claim-key').textContent) result.hidden = false;
+    }).catch(function (err) {
+      apiKey = previousKey;
+      quotaMode = previousMode;
+      quotaRemaining = previousRemaining;
+      renderQuota();
+      if (status) status.textContent = '';
+      claimError(err && (err.status === 401 || err.status === 403)
+        ? 'errInvalidKey' : 'errNetwork');
     });
   }
   function copyClaimKey() {
@@ -3059,7 +3083,8 @@
     activateTab('read');
     applyLang();
     loadMetaUi();
-    refreshQuota();
+    /* Background refresh only: a failure leaves the unknown-count note. */
+    refreshQuota().catch(function () { /* renderQuota already ran */ });
   }
 
   if (document.readyState === 'loading') {
