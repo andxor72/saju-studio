@@ -11,7 +11,7 @@ def read(p):
     with open(os.path.join(ROOT, p), encoding='utf-8') as f: return f.read()
 idx = read('index.html')
 for token in ['rel="canonical"','hreflang="ko"','hreflang="en"','hreflang="x-default"',
-              'assets/deeplink.js']:
+              'assets/deeplink.js','assets/landing.css']:
     check('index has ' + token, token in idx)
 # JSON-LD on home parses; FAQ text matches visible FAQ
 lds = re.findall(r'<script type="application/ld\+json">(.*?)</script>', idx, re.S)
