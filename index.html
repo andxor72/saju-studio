@@ -127,6 +127,8 @@
     <div id="name-results" class="results" aria-live="polite" hidden></div>
   </section>
 
+  <!-- 광고 자리(P0-2): 승인 후 채움. 승인 전 광고 코드 없음 -->
+  <aside class="ad-slot" data-ad-slot="between-panels" hidden></aside>
   <!-- 2027 운세 -->
   <section id="panel-fortune" class="panel" role="tabpanel" aria-labelledby="tab-fortune" hidden>
     <h2 data-i18n="fortuneTitle">2027 운세</h2>
@@ -258,12 +260,17 @@
     </form>
     <div id="match-results" class="results" aria-live="polite" hidden></div>
   </section>
+  <!-- 광고 자리(P0-2): 결과 요약 아래 슬롯 자리. 승인 후 채움 -->
+  <aside class="ad-slot" data-ad-slot="result-summary-below" hidden></aside>
 </main>
 
 <footer class="site-footer">
   <div class="wrap">
     <p data-i18n="privacyNote">입력한 내용은 브라우저 밖으로 전송되지 않고 어디에도 저장되지 않습니다.</p>
     <p data-i18n="footerDisclaimer">이 도구는 전통 사주·성명학 요소를 문화적으로 안내하는 참고 도구입니다. 전문적인 작명·개명·의료·투자·법률 조언이 아닙니다. 해석은 유파에 따라 다릅니다.</p>
+    <p class="footer-links">
+      <a href="/terms/">이용약관</a> · <a href="/privacy/">개인정보처리방침</a> · <a href="/disclaimer/">면책</a>
+    </p>
     <p class="footer-links">
       <span data-i18n="footerKNameLead">새 이름을 짓고 싶다면</span>
       <a href="https://kname.chorokong.com/" target="_blank" rel="noopener noreferrer">K-Name Studio</a>
@@ -275,5 +282,7 @@
 <script src="assets/engine.js?v=0.1.5"></script>
 <script src="assets/en.js?v=0.1.5"></script>
 <script src="assets/app.js?v=0.1.5"></script>
+<script src="assets/analytics.js?v=0.1.5"></script>
+<script src="assets/ads-config.js?v=0.1.5"></script>
 </body>
 </html>
