@@ -1,0 +1,15 @@
+.share-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.share-btn{appearance:none;border:1px solid var(--line,#e3d9ca);background:var(--paper-2,#fffdf8);
+ color:var(--ink,#221c17);border-radius:999px;padding:9px 16px;font:inherit;font-size:.95rem;cursor:pointer}
+.share-btn:hover{border-color:var(--seal,#b8342a);color:var(--seal-dark,#97271f)}
+.share-btn-invite{background:var(--seal-soft,#f7e4e1)}
+.share-btn-link{display:inline-block;text-decoration:none}
+.share-status{flex-basis:100%;margin:0;color:var(--ink-2,#574d43);font-size:.9rem}
+.share-overlay{margin:16px 0}
+.share-note{color:var(--ink-2,#574d43);font-size:.92rem}
+.share-view-title{font-weight:700;font-size:1.1rem}
+.share-pillars{letter-spacing:.08em}
+.share-invite-form{display:grid;gap:10px;max-width:420px}
+.share-invite-form label{display:grid;gap:4px}
+.share-invite-form input{padding:9px 12px;border:1px solid var(--line,#e3d9ca);border-radius:8px;font:inherit}
+@media (max-width:480px){.share-btn{flex:1 1 auto;text-align:center}}
