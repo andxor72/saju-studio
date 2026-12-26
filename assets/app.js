@@ -1,17 +1,19 @@
 /* Saju Studio UI: tabs, forms, i18n, result rendering.
-   All calculation happens in the browser via window.SajuEngine.
-   User input is never sent anywhere and never stored. */
+   Calculation is done by the API (API_BASE); while API_BASE is empty a
+   local mock based on docs/reference-outputs/*.json is used instead.
+   Input is sent to the API for calculation and is not stored server-side;
+   only an anonymous client ID is kept in localStorage. */
 (function () {
   'use strict';
 
   var STR = {
     ko: {
       brandSub: '사주 · 이름 · 운세 · 궁합 스튜디오',
-      metaDescription: '생년월일시로 사주풀이, 내 이름 진단, 2027 운세, 궁합을 브라우저 안에서 바로 계산하는 무료 데모입니다. 입력한 내용은 전송·저장되지 않습니다.',
+      metaDescription: '생년월일시로 사주풀이, 내 이름 진단, 2027 운세, 궁합을 계산하는 무료 데모입니다. 100회까지 무료 · 로그인 없음 · 이 사이트에서 100회(K-Name Studio와 따로 셈). 입력한 내용은 계산을 위해 API로 전송되고 서버에 저장되지 않습니다.',
       langToggleAria: 'Switch to English',
       heroEyebrow: '전통 사주·성명학 참고 데모',
       heroTitle: '내 사주와 이름, 2027년의 흐름을 한자리에서',
-      heroLead: '생년월일시와 이름을 입력하면 사주 4주부터 이름 진단, 2027 운세, 두 사람의 궁합까지 브라우저 안에서 바로 계산합니다.',
+      heroLead: '생년월일시와 이름을 입력하면 사주 4주부터 이름 진단, 2027 운세, 두 사람의 궁합까지 바로 계산합니다.',
       tabRead: '사주풀이', tabName: '내 이름 진단', tabFortune: '2027 운세', tabMatch: '궁합',
       readTitle: '사주풀이',
       readLead: '태어난 날짜와 시각으로 연·월·일·시 4주와 오행 분포, 십성, 강약, 공망·신살, 용신 후보를 살펴봅니다.',
@@ -40,7 +42,26 @@
       readSubmit: '사주풀이 보기', nameSubmit: '이름 진단하기',
       fortuneSubmit: '운세 보기', matchSubmit: '궁합 보기',
       sampleButton: '샘플로 바로 보기',
-      privacyNote: '입력한 내용은 브라우저 밖으로 전송되지 않고 어디에도 저장되지 않습니다.',
+      privacyNote: '계산을 위해 생년월일·시각·이름이 API로 전송되고 서버에 저장되지 않습니다. 이 브라우저에는 익명 ID만 보관합니다.',
+      trialNotice: '안내 없이 바로 쓸 수 있습니다. 100회까지 무료 · 로그인 없음 · 이 사이트에서 100회(K-Name Studio와 따로 셈)',
+      quotaRemaining: '남은 무료 체험 {n}회', quotaKeyRemaining: 'API 키 남은 횟수 {n}회',
+      quotaUnknown: '남은 무료 체험 횟수를 확인하는 중입니다.',
+      loading: '계산 중입니다…',
+      claimTitle: '무료 체험 100회를 다 쓰셨습니다',
+      claimLead: '이메일을 넣으면 무료 API 키(100회)를 발급해 드립니다. 이 키를 넣으면 계속 쓸 수 있습니다.',
+      claimEmailLabel: '이메일', claimEmailPlaceholder: '예: user@example.com',
+      apiKeyLabel: 'API 키 (이미 받았다면)', apiKeyPlaceholder: 'ck_free_...',
+      claimSubmit: '무료 API 키 발급받기', apiKeyApply: '이 키로 계속 쓰기',
+      claimKeyOnce: '이 키는 다시 보이지 않습니다. 지금 복사해 안전하게 보관해 주세요.',
+      claimCopy: '키 복사', claimCopied: '키를 복사했습니다.',
+      claimCopyFailed: '자동 복사가 안 됐습니다. 키를 직접 선택해 복사해 주세요.',
+      keyApplied: 'API 키를 적용했습니다. 이제 계속 쓸 수 있습니다.',
+      errRateLimited: '요청이 너무 잦아요. 잠시 후 다시 시도해 주세요.',
+      errQuotaExceeded: '무료 체험 100회를 다 쓰셨습니다. 이메일을 넣으면 무료 API 키(100회)를 발급해 드립니다.',
+      errNetwork: '계산 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.',
+      errInvalidEmail: '이메일 주소를 확인해 주세요.',
+      errInvalidKey: 'API 키를 확인해 주세요.',
+      errTrialNotExhausted: '아직 무료 체험 횟수가 남아 있습니다.',
       footerDisclaimer: '이 도구는 전통 사주·성명학 요소를 문화적으로 안내하는 참고 도구입니다. 전문적인 작명·개명·의료·투자·법률 조언이 아닙니다. 해석은 유파에 따라 다릅니다.',
       footerKNameLead: '새 이름을 짓고 싶다면',
       /* errors */
@@ -58,7 +79,7 @@
       errHanjaInvalid: '한자 입력칸에는 한자만 입력해 주세요.',
       errHanjaWithoutName: '한자만으로는 진단할 수 없습니다. 한글 이름을 함께 입력해 주세요.',
       errYear: '대상 연도는 1900부터 2100 사이의 숫자로 입력해 주세요.',
-      errEngine: '계산 엔진을 불러오지 못했습니다. 페이지를 새로고침해 주세요.',
+      errEngine: '계산 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.',
       errGeneric: '입력값을 확인해 주세요.',
       err_BAD_DATE: '날짜는 YYYY-MM-DD 형식으로 입력해 주세요.',
       err_BAD_TIME: '시각은 HH:MM 형식으로 입력해 주세요.',
@@ -66,6 +87,11 @@
       err_BAD_HANJA: '한자 길이가 이름과 같아야 합니다.',
       err_BAD_RELATION: '관계 모드를 확인해 주세요.',
       err_MISSING_BIRTH: '생년월일을 입력해 주세요.',
+      err_INVALID_EMAIL: '이메일 주소를 확인해 주세요.',
+      err_INVALID_KEY: 'API 키를 확인해 주세요.',
+      err_KEY_INACTIVE: 'API 키를 확인해 주세요.',
+      err_KEY_EXPIRED: 'API 키를 확인해 주세요.',
+      err_TRIAL_NOT_EXHAUSTED: '아직 무료 체험 횟수가 남아 있습니다.',
       /* common result labels */
       none: '없음', excluded: '제외(재정규화)', notApplicable: '해당 없음',
       disclaimerHead: '안내', basis: '근거', note: '참고',
@@ -194,11 +220,11 @@
     },
     en: {
       brandSub: 'Saju · Name · Fortune · Compatibility Studio',
-      metaDescription: 'Calculate your saju reading, name diagnosis, 2027 fortune, and compatibility right in your browser — a free demo. Your input is never sent or stored.',
+      metaDescription: 'Calculate your saju reading, name diagnosis, 2027 fortune, and compatibility — free for 100 uses, no login, counted separately from K-Name Studio. Your input is sent to the API for calculation and is not stored on the server.',
       langToggleAria: 'Switch to Korean',
       heroEyebrow: 'Traditional saju & name-study reference demo',
       heroTitle: 'Your saju, your name, and the flow of 2027 in one place',
-      heroLead: 'Enter a birth date and name to calculate the four pillars, a name diagnosis, the 2027 fortune, and compatibility — entirely inside your browser.',
+      heroLead: 'Enter a birth date and name to calculate the four pillars, a name diagnosis, the 2027 fortune, and compatibility.',
       tabRead: 'Saju Reading', tabName: 'Name Diagnosis', tabFortune: '2027 Fortune', tabMatch: 'Compatibility',
       readTitle: 'Saju Reading',
       readLead: 'See the four pillars (year, month, day, hour), five-element balance, ten gods, day-master strength, gongmang, sinsal, and yongsin candidates.',
@@ -227,7 +253,26 @@
       readSubmit: 'Read my saju', nameSubmit: 'Diagnose name',
       fortuneSubmit: 'See fortune', matchSubmit: 'Check compatibility',
       sampleButton: 'Try the sample',
-      privacyNote: 'Your input is never sent outside your browser and is not stored anywhere.',
+      privacyNote: 'Your birth date, time, and name are sent to the API for calculation and are not stored on the server. Only an anonymous ID is kept in this browser.',
+      trialNotice: 'Start right away — free for 100 uses · no login · 100 uses on this site (counted separately from K-Name Studio)',
+      quotaRemaining: '{n} free uses left', quotaKeyRemaining: '{n} API-key uses left',
+      quotaUnknown: 'Checking your remaining free uses…',
+      loading: 'Calculating…',
+      claimTitle: 'You have used all 100 free uses',
+      claimLead: 'Enter your email to get a free API key (100 uses). Enter that key to keep going.',
+      claimEmailLabel: 'Email', claimEmailPlaceholder: 'e.g. user@example.com',
+      apiKeyLabel: 'API key (if you already have one)', apiKeyPlaceholder: 'ck_free_...',
+      claimSubmit: 'Get my free API key', apiKeyApply: 'Continue with this key',
+      claimKeyOnce: 'This key will not be shown again. Copy it now and keep it safe.',
+      claimCopy: 'Copy key', claimCopied: 'Key copied.',
+      claimCopyFailed: 'Copy failed. Please select the key and copy it manually.',
+      keyApplied: 'API key applied. You can keep going now.',
+      errRateLimited: 'Too many requests. Please try again in a moment.',
+      errQuotaExceeded: 'You have used all 100 free uses. Enter your email to get a free API key (100 uses).',
+      errNetwork: 'Could not reach the calculation server. Please try again in a moment.',
+      errInvalidEmail: 'Please check your email address.',
+      errInvalidKey: 'Please check your API key.',
+      errTrialNotExhausted: 'You still have free uses left.',
       footerDisclaimer: 'This tool is a cultural reference to traditional saju and name-study elements. It is not professional naming, medical, investment, or legal advice. Interpretations differ by school.',
       footerKNameLead: 'Looking for a new name?',
       errBirthRequired: 'Please enter your birth date.',
@@ -244,7 +289,7 @@
       errHanjaInvalid: 'Please enter hanja characters only in the hanja field.',
       errHanjaWithoutName: 'Hanja alone is not enough. Please also enter the Korean name.',
       errYear: 'Please enter a target year between 1900 and 2100.',
-      errEngine: 'The calculation engine could not be loaded. Please refresh the page.',
+      errEngine: 'Could not reach the calculation server. Please try again in a moment.',
       errGeneric: 'Please check your input.',
       err_BAD_DATE: 'Please enter a valid date (YYYY-MM-DD).',
       err_BAD_TIME: 'Please enter a valid time (HH:MM).',
@@ -252,6 +297,11 @@
       err_BAD_HANJA: 'The hanja must have the same length as the name.',
       err_BAD_RELATION: 'Please check the relationship mode.',
       err_MISSING_BIRTH: 'Please enter your birth date.',
+      err_INVALID_EMAIL: 'Please check your email address.',
+      err_INVALID_KEY: 'Please check your API key.',
+      err_KEY_INACTIVE: 'Please check your API key.',
+      err_KEY_EXPIRED: 'Please check your API key.',
+      err_TRIAL_NOT_EXHAUSTED: 'You still have free uses left.',
       none: 'None', excluded: 'Excluded (renormalized)', notApplicable: 'Not applicable',
       disclaimerHead: 'Please note', basis: 'Basis', note: 'Note',
       pillarYear: 'Year pillar (birth year)', pillarMonth: 'Month pillar (birth month)', pillarDay: 'Day pillar (birth day · you)', pillarHour: 'Hour pillar (birth hour)',
@@ -2435,10 +2485,337 @@
       el.hidden = false;
     }
   }
-  function engineFn(name) {
-    var engine = window.SajuEngine;
-    return engine && typeof engine[name] === 'function' ? engine[name] : null;
+  /* ---------- API client (Issue #5) ----------
+     API_BASE is the only place the API address lives. While it is empty the
+     local mock below answers from docs/reference-outputs/*.json, so the four
+     tabs work before deployment; set API_BASE to the deployed address and
+     nothing else changes. */
+  var API_BASE = '';
+  var CLIENT_ID_KEY = 'saju-studio-client-id';
+  var apiKey = '';
+  var quotaRemaining = null;
+  var quotaMode = 'trial';
+
+  function randomId() {
+    var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-';
+    var out = '';
+    var cryptoObj = window.crypto || window.msCrypto;
+    if (cryptoObj && cryptoObj.getRandomValues) {
+      var buf = new Uint8Array(32);
+      cryptoObj.getRandomValues(buf);
+      for (var i = 0; i < buf.length; i++) out += chars.charAt(buf[i] % chars.length);
+    } else {
+      for (var j = 0; j < 32; j++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return out;
   }
+  function clientId() {
+    var id = null;
+    try { id = window.localStorage && window.localStorage.getItem(CLIENT_ID_KEY); } catch (e) { id = null; }
+    if (!id || !/^[A-Za-z0-9_-]{16,64}$/.test(id)) {
+      id = randomId();
+      try { if (window.localStorage) window.localStorage.setItem(CLIENT_ID_KEY, id); } catch (e2) { /* private mode */ }
+    }
+    return id;
+  }
+  function apiHeaders(hasBody) {
+    var headers = { 'X-Client-Id': clientId() };
+    if (hasBody) headers['Content-Type'] = 'application/json';
+    if (apiKey) headers['Authorization'] = 'Bearer ' + apiKey;
+    return headers;
+  }
+  function renderQuota() {
+    var el = byId('quota-status');
+    if (!el) return;
+    if (quotaRemaining === null || quotaRemaining === undefined || isNaN(Number(quotaRemaining))) {
+      el.textContent = t('quotaUnknown');
+      return;
+    }
+    var key = quotaMode === 'key' ? 'quotaKeyRemaining' : 'quotaRemaining';
+    el.textContent = t(key).replace('{n}', String(quotaRemaining));
+  }
+  function updateQuotaFromHeaders(headers) {
+    if (!headers || !headers.get) return;
+    var remaining = headers.get('X-Quota-Remaining');
+    var mode = headers.get('X-Quota-Mode');
+    if (remaining !== null && remaining !== undefined && remaining !== '') {
+      quotaRemaining = Number(remaining);
+    }
+    if (mode) quotaMode = mode;
+    renderQuota();
+  }
+
+  /* --- local mock (API_BASE === '') --- */
+  var mockState = { used: 0, keyUsed: 0, key: '' };
+  function mockResponse(status, body, remaining, mode) {
+    return {
+      status: status,
+      ok: status >= 200 && status < 300,
+      headers: {
+        get: function (name) {
+          var n = String(name).toLowerCase();
+          if (n === 'x-quota-remaining') return String(remaining);
+          if (n === 'x-quota-mode') return mode || 'trial';
+          if (n === 'x-quota-app') return 'saju';
+          if (n === 'x-quota-limit') return '100';
+          if (n === 'x-quota-used') return String(100 - remaining);
+          return null;
+        }
+      },
+      json: function () { return Promise.resolve(body); }
+    };
+  }
+  function mockReferenceFile(path, input) {
+    if (path === '/v1/saju/read') return 'docs/reference-outputs/read_1990-05-17_0730.json';
+    if (path === '/v1/saju/name') return 'docs/reference-outputs/name_kimseoyeon_1990-05-17_0730.json';
+    if (path === '/v1/saju/fortune') {
+      return input && input.gender === 'male'
+        ? 'docs/reference-outputs/fortune_1990-05-17_0730_male_2027.json'
+        : 'docs/reference-outputs/fortune_1990-05-17_0730_female_2027.json';
+    }
+    if (path === '/v1/saju/match') {
+      return input && input.b && input.b.birth === '1992-01-01'
+        ? 'docs/reference-outputs/match_kimseoyeon_vs_1992-01-01_love.json'
+        : 'docs/reference-outputs/match_kimseoyeon_vs_ijihun_love.json';
+    }
+    return null;
+  }
+  function mockFetch(path, options) {
+    options = options || {};
+    var input = {};
+    try { input = options.body ? JSON.parse(options.body) : {}; } catch (e) { input = {}; }
+    var usingKey = !!(options.headers && options.headers.Authorization);
+    var remaining = usingKey ? 100 - mockState.keyUsed : 100 - mockState.used;
+    var mode = usingKey ? 'key' : 'trial';
+    if (path.indexOf('/v1/quota') === 0) {
+      return Promise.resolve(mockResponse(200, {
+        mode: mode, tier: usingKey ? 'free' : 'trial', app: 'saju',
+        limit: 100, limit_base: 100, bonus: 0, used: 100 - remaining,
+        remaining: remaining, trial_exhausted: !usingKey && remaining <= 0,
+        claim: { available: !usingKey && remaining <= 0, endpoint: '/v1/keys/claim', method: 'POST', fields: ['email', 'app'] }
+      }, remaining, mode));
+    }
+    if (path === '/v1/saju/meta/ui') {
+      return window.fetch('docs/data/interpretations_ko.json').then(function (res) {
+        return res.json();
+      }).then(function (data) {
+        return mockResponse(200, { interpretations: {
+          fortune: { rules: (data.fortune || {}).rules || {}, defaults: (data.fortune || {}).defaults || {} },
+          match: { rules: (data.match || {}).rules || {} }
+        } }, remaining, mode);
+      });
+    }
+    if (path === '/v1/keys/claim') {
+      if (!input.email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(input.email)) {
+        return Promise.resolve(mockResponse(400,
+          { error: { code: 'INVALID_EMAIL', message: '이메일 주소를 확인해 주세요.' } }, remaining, mode));
+      }
+      if (mockState.used < 100) {
+        return Promise.resolve(mockResponse(409,
+          { error: { code: 'TRIAL_NOT_EXHAUSTED', message: '아직 무료 체험 횟수가 남아 있습니다.', remaining: 100 - mockState.used } },
+          remaining, mode));
+      }
+      mockState.key = 'ck_free_mock_' + randomId().slice(0, 32);
+      mockState.keyUsed = 0;
+      return Promise.resolve(mockResponse(201, {
+        key: mockState.key, key_id: 'key_free_mock', tier: 'free', app: 'all',
+        limit: 100, bonus: 0, used: 0, remaining: 100, email: input.email,
+        delivery: { sent: false, provider: 'none', reason: 'mock' },
+        note: '키는 이 응답에 한 번만 표시됩니다. 안전하게 보관해 주세요.'
+      }, 100, 'key'));
+    }
+    var file = mockReferenceFile(path, input);
+    if (!file) {
+      return Promise.resolve(mockResponse(404,
+        { error: { code: 'NOT_FOUND', message: '없는 경로입니다.' } }, remaining, mode));
+    }
+    if (remaining <= 0) {
+      return Promise.resolve(mockResponse(429, { error: {
+        code: 'QUOTA_EXCEEDED', message: '무료 체험 100회를 다 쓰셨습니다.',
+        claim_endpoint: '/v1/keys/claim'
+      } }, 0, mode));
+    }
+    return window.fetch(file).then(function (res) { return res.json(); }).then(function (body) {
+      if (usingKey) mockState.keyUsed += 1; else mockState.used += 1;
+      return mockResponse(200, body, remaining - 1, mode);
+    });
+  }
+
+  function apiFetch(path, options) {
+    options = options || {};
+    var headers = apiHeaders(!!options.body);
+    var fetcher = window.__SAJU_MOCK_FETCH__ ||
+      (API_BASE ? window.fetch : mockFetch);
+    var url = API_BASE ? API_BASE + path : path;
+    return fetcher(url, {
+      method: options.method || (options.body ? 'POST' : 'GET'),
+      headers: headers,
+      body: options.body
+    }).then(function (res) {
+      updateQuotaFromHeaders(res && res.headers);
+      return res.json().then(function (body) {
+        if (res.status >= 200 && res.status < 300) return body;
+        var err = (body && body.error) || {};
+        var error = new Error(err.message || 'API error');
+        error.code = err.code || null;
+        error.status = res.status;
+        error.body = body;
+        throw error;
+      });
+    });
+  }
+  function refreshQuota() {
+    /* Errors propagate to the caller (applyApiKey must tell a rejected key
+       apart from a working one); renderQuota still runs so the displayed
+       count never goes stale on failure. Callers that only refresh in the
+       background attach their own .catch. */
+    return apiFetch('/v1/quota?app=saju').then(function (body) {
+      if (body && body.remaining !== undefined) quotaRemaining = Number(body.remaining);
+      if (body && body.mode) quotaMode = body.mode;
+      renderQuota();
+      return body;
+    }).catch(function (err) { renderQuota(); throw err; });
+  }
+  function loadMetaUi() {
+    return apiFetch('/v1/saju/meta/ui').then(function (body) {
+      if (body && body.interpretations) {
+        window.SAJU_RAW_DATA = window.SAJU_RAW_DATA || {};
+        window.SAJU_RAW_DATA.interpretations = body.interpretations;
+      }
+      return body;
+    }).catch(function () { return null; });
+  }
+  function showClaimPanel() {
+    var panel = byId('claim-panel');
+    if (panel) {
+      panel.hidden = false;
+      if (panel.scrollIntoView) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    var email = byId('claim-email');
+    if (email && email.focus) email.focus();
+  }
+  function claimError(messageKey) {
+    var el = byId('claim-error');
+    if (!el) return;
+    el.textContent = messageKey ? t(messageKey) : '';
+    el.hidden = !messageKey;
+  }
+  function submitClaim() {
+    var email = val('claim-email');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { claimError('errInvalidEmail'); return; }
+    claimError(null);
+    apiFetch('/v1/keys/claim', { body: JSON.stringify({ email: email, app: 'saju' }) })
+      .then(function (body) {
+        var result = byId('claim-result');
+        var keyEl = byId('claim-key');
+        if (keyEl) keyEl.textContent = body.key || '';
+        if (result) result.hidden = false;
+        setVal('api-key-input', body.key || '');
+        /* Apply the issued key right away: the next calculation must send
+           it as the Authorization header without a separate apply step. */
+        if (body.key) apiKey = body.key;
+        if (body.remaining !== undefined) quotaRemaining = Number(body.remaining);
+        quotaMode = 'key';
+        renderQuota();
+      })
+      .catch(function (err) {
+        if (err && err.code === 'RATE_LIMITED') claimError('errRateLimited');
+        else if (err && err.code === 'INVALID_EMAIL') claimError('errInvalidEmail');
+        else if (err && err.code === 'TRIAL_NOT_EXHAUSTED') claimError('errTrialNotExhausted');
+        else claimError('errNetwork');
+      });
+  }
+  function applyApiKey() {
+    var key = val('api-key-input');
+    if (!key) { claimError('errInvalidKey'); return; }
+    /* Tentatively switch to the entered key so the quota check sends it,
+       but only keep it (and show success / key mode) after a 200 quota
+       response. On 401/403 or any other failure, restore the previous
+       key, mode, and remaining count — the error response headers may
+       already have overwritten the last two. */
+    var previousKey = apiKey;
+    var previousMode = quotaMode;
+    var previousRemaining = quotaRemaining;
+    apiKey = key;
+    claimError(null);
+    var status = byId('claim-copy-status');
+    if (status) status.textContent = '';
+    refreshQuota().then(function () {
+      if (status) status.textContent = t('keyApplied');
+      var result = byId('claim-result');
+      if (result && byId('claim-key') && byId('claim-key').textContent) result.hidden = false;
+    }).catch(function (err) {
+      apiKey = previousKey;
+      quotaMode = previousMode;
+      quotaRemaining = previousRemaining;
+      renderQuota();
+      if (status) status.textContent = '';
+      claimError(err && (err.status === 401 || err.status === 403)
+        ? 'errInvalidKey' : 'errNetwork');
+    });
+  }
+  function copyClaimKey() {
+    var keyEl = byId('claim-key');
+    var key = keyEl ? keyEl.textContent : '';
+    var status = byId('claim-copy-status');
+    function done(ok) { if (status) status.textContent = t(ok ? 'claimCopied' : 'claimCopyFailed'); }
+    if (window.navigator && window.navigator.clipboard && window.navigator.clipboard.writeText) {
+      window.navigator.clipboard.writeText(key).then(function () { done(true); },
+        function () { done(false); });
+    } else {
+      done(false);
+    }
+  }
+  function setLoading(panel, loading) {
+    var btn = byId(panel + '-submit');
+    if (btn) {
+      btn.disabled = !!loading;
+      if (loading) {
+        if (!btn.dataset) btn.dataset = {};
+        if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+        btn.textContent = t('loading');
+      } else if (btn.dataset && btn.dataset.label) {
+        btn.textContent = btn.dataset.label;
+      }
+    }
+    var results = byId(panel + '-results');
+    if (loading && results) {
+      results.innerHTML = '<p class="loading-note" role="status">' + esc(t('loading')) + '</p>';
+      results.hidden = false;
+    }
+  }
+  function submitApi(panel, path, input) {
+    clearError(panel);
+    setLoading(panel, true);
+    return apiFetch(path, { body: JSON.stringify(input) })
+      .then(function (result) {
+        setLoading(panel, false);
+        showResult(panel, result);
+        return result;
+      })
+      .catch(function (err) {
+        setLoading(panel, false);
+        var results = byId(panel + '-results');
+        if (results) { results.innerHTML = ''; results.hidden = true; }
+        if (err && err.code === 'QUOTA_EXCEEDED') {
+          quotaRemaining = 0;
+          renderQuota();
+          showError(panel, { key: 'errQuotaExceeded' });
+          showClaimPanel();
+        } else if (err && err.code === 'RATE_LIMITED') {
+          showError(panel, { key: 'errRateLimited' });
+        } else if (err && err.code && (err.status === 401 || err.status === 403)) {
+          showError(panel, { key: 'errInvalidKey' });
+          showClaimPanel();
+        } else if (err && err.code) {
+          handleEngineError(panel, err);
+        } else {
+          showError(panel, { key: 'errNetwork' });
+        }
+        return null;
+      });
+  }
+
   function addIf(obj, key, value) {
     if (value !== '' && value !== null && value !== undefined) obj[key] = value;
     return obj;
@@ -2448,12 +2825,8 @@
     var birth = dateVal('read-birth'), time = timeVal('read-time'), gender = val('read-gender');
     var error = checkBirth(birth, 'errBirthRequired') || checkTime(time, birth);
     if (error) { showError('read', { key: error }); return; }
-    var fn = engineFn('read');
-    if (!fn) { showError('read', { key: 'errEngine' }); return; }
-    try {
-      var input = addIf(addIf({ birth: birth }, 'time', time), 'gender', gender);
-      showResult('read', fn(input));
-    } catch (err) { handleEngineError('read', err); }
+    var input = addIf(addIf({ birth: birth }, 'time', time), 'gender', gender);
+    return submitApi('read', '/v1/saju/read', input);
   }
 
   function submitName() {
@@ -2462,15 +2835,11 @@
     var error = checkName(name, true) || checkHanja(name, hanja) ||
       checkBirth(birth, null) || checkTime(time, birth);
     if (error) { showError('name', { key: error }); return; }
-    var fn = engineFn('name');
-    if (!fn) { showError('name', { key: 'errEngine' }); return; }
-    try {
-      var input = { name: name, strokes: val('name-strokes') || 'won',
-        dialect: val('name-dialect') || 'mainstream',
-        pronunciation: val('name-pronunciation') || 'link' };
-      addIf(addIf(addIf(input, 'hanja', hanja), 'birth', birth), 'time', time);
-      showResult('name', fn(input));
-    } catch (err) { handleEngineError('name', err); }
+    var input = { name: name, strokes: val('name-strokes') || 'won',
+      dialect: val('name-dialect') || 'mainstream',
+      pronunciation: val('name-pronunciation') || 'link' };
+    addIf(addIf(addIf(input, 'hanja', hanja), 'birth', birth), 'time', time);
+    return submitApi('name', '/v1/saju/name', input);
   }
 
   function submitFortune() {
@@ -2482,12 +2851,8 @@
       error = 'errYear';
     }
     if (error) { showError('fortune', { key: error }); return; }
-    var fn = engineFn('fortune');
-    if (!fn) { showError('fortune', { key: 'errEngine' }); return; }
-    try {
-      var input = addIf(addIf({ birth: birth, year: year }, 'time', time), 'gender', gender);
-      showResult('fortune', fn(input));
-    } catch (err) { handleEngineError('fortune', err); }
+    var input = addIf(addIf({ birth: birth, year: year }, 'time', time), 'gender', gender);
+    return submitApi('fortune', '/v1/saju/fortune', input);
   }
 
   function personInput(prefix) {
@@ -2508,16 +2873,12 @@
       checkName(val('match-b-name'), false) ||
       checkHanja(val('match-b-name'), val('match-b-hanja'));
     if (error) { showError('match', { key: error }); return; }
-    var fn = engineFn('match');
-    if (!fn) { showError('match', { key: 'errEngine' }); return; }
-    try {
-      showResult('match', fn({
-        a: personInput('match-a'), b: personInput('match-b'),
-        relation: val('match-relation') || 'love',
-        dialect: val('match-dialect') || 'mainstream',
-        pronunciation: val('match-pronunciation') || 'link'
-      }));
-    } catch (err) { handleEngineError('match', err); }
+    return submitApi('match', '/v1/saju/match', {
+      a: personInput('match-a'), b: personInput('match-b'),
+      relation: val('match-relation') || 'love',
+      dialect: val('match-dialect') || 'mainstream',
+      pronunciation: val('match-pronunciation') || 'link'
+    });
   }
 
   var SUBMITS = { read: submitRead, name: submitName, fortune: submitFortune, match: submitMatch };
@@ -2582,7 +2943,10 @@
         el.placeholder = text;
         if (el.setAttribute) el.setAttribute('placeholder', text);
       });
+    renderQuota();
     ['read', 'name', 'fortune', 'match'].forEach(function (panel) {
+      var submitBtn = byId(panel + '-submit');
+      if (submitBtn && submitBtn.dataset) delete submitBtn.dataset.label;
       renderError(panel);
       if (lastResults[panel]) {
         var el = byId(panel + '-results');
@@ -2710,8 +3074,17 @@
         if (el) placeGloss(el);
       });
     }
+    var claimBtn = byId('claim-submit');
+    if (claimBtn) claimBtn.addEventListener('click', submitClaim);
+    var applyBtn = byId('api-key-apply');
+    if (applyBtn) applyBtn.addEventListener('click', applyApiKey);
+    var copyBtn = byId('claim-copy');
+    if (copyBtn) copyBtn.addEventListener('click', copyClaimKey);
     activateTab('read');
     applyLang();
+    loadMetaUi();
+    /* Background refresh only: a failure leaves the unknown-count note. */
+    refreshQuota().catch(function () { /* renderQuota already ran */ });
   }
 
   if (document.readyState === 'loading') {

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Saju Studio — 사주풀이 · 내 이름 진단 · 2027 운세 · 궁합 무료 데모</title>
-<meta name="description" content="생년월일시로 사주풀이, 내 이름 진단, 2027 운세, 궁합을 브라우저 안에서 바로 계산하는 무료 데모입니다. 입력한 내용은 전송·저장되지 않습니다.">
-<link rel="icon" href="assets/favicon.svg?v=0.1.5" type="image/svg+xml">
+<meta name="description" content="생년월일시로 사주풀이, 내 이름 진단, 2027 운세, 궁합을 계산하는 무료 데모입니다. 100회까지 무료 · 로그인 없음 · 이 사이트에서 100회(K-Name Studio와 따로 셈). 입력한 내용은 계산을 위해 API로 전송되고 서버에 저장되지 않습니다.">
+<link rel="icon" href="assets/favicon.svg?v=0.1.6" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&family=Song+Myung&family=Nanum+Brush+Script&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=0.1.5">
+<link rel="stylesheet" href="assets/style.css?v=0.1.6">
 </head>
 <body>
 <header class="site-header">
@@ -30,7 +30,40 @@
   <section class="hero">
     <p class="hero-eyebrow" data-i18n="heroEyebrow">전통 사주·성명학 참고 데모</p>
     <h1 data-i18n="heroTitle">내 사주와 이름, 2027년의 흐름을 한자리에서</h1>
-    <p class="hero-lead" data-i18n="heroLead">생년월일시와 이름을 입력하면 사주 4주부터 이름 진단, 2027 운세, 두 사람의 궁합까지 브라우저 안에서 바로 계산합니다.</p>
+    <p class="hero-lead" data-i18n="heroLead">생년월일시와 이름을 입력하면 사주 4주부터 이름 진단, 2027 운세, 두 사람의 궁합까지 바로 계산합니다.</p>
+  </section>
+
+  <section class="trial-bar" aria-label="Free trial">
+    <p class="trial-notice" data-i18n="trialNotice">안내 없이 바로 쓸 수 있습니다. 100회까지 무료 · 로그인 없음 · 이 사이트에서 100회(K-Name Studio와 따로 셈)</p>
+    <p id="quota-status" class="quota-status" aria-live="polite" data-i18n="quotaUnknown">남은 무료 체험 횟수를 확인하는 중입니다.</p>
+  </section>
+
+  <section id="claim-panel" class="panel claim-panel" hidden aria-labelledby="claim-title">
+    <h2 id="claim-title" data-i18n="claimTitle">무료 체험 100회를 다 쓰셨습니다</h2>
+    <p class="panel-lead" data-i18n="claimLead">이메일을 넣으면 무료 API 키(100회)를 발급해 드립니다. 이 키를 넣으면 계속 쓸 수 있습니다.</p>
+    <div class="form-grid">
+      <div class="field">
+        <label for="claim-email" data-i18n="claimEmailLabel">이메일</label>
+        <input id="claim-email" type="email" data-i18n-placeholder="claimEmailPlaceholder" placeholder="예: user@example.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="api-key-input" data-i18n="apiKeyLabel">API 키 (이미 받았다면)</label>
+        <input id="api-key-input" type="text" data-i18n-placeholder="apiKeyPlaceholder" placeholder="ck_free_..." autocomplete="off">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button id="claim-submit" class="btn btn-primary" type="button" data-i18n="claimSubmit">무료 API 키 발급받기</button>
+      <button id="api-key-apply" class="btn btn-ghost" type="button" data-i18n="apiKeyApply">이 키로 계속 쓰기</button>
+    </div>
+    <p id="claim-error" class="form-error" role="alert" hidden></p>
+    <div id="claim-result" class="claim-result" hidden>
+      <p data-i18n="claimKeyOnce">이 키는 다시 보이지 않습니다. 지금 복사해 안전하게 보관해 주세요.</p>
+      <div class="claim-key-row">
+        <code id="claim-key"></code>
+        <button id="claim-copy" class="btn btn-ghost" type="button" data-i18n="claimCopy">키 복사</button>
+      </div>
+      <p id="claim-copy-status" class="privacy-note" aria-live="polite"></p>
+    </div>
   </section>
 
   <nav class="studio-tabs" role="tablist" aria-label="Saju Studio">
@@ -67,7 +100,7 @@
         <button id="read-submit" class="btn btn-primary" type="submit" data-i18n="readSubmit">사주풀이 보기</button>
         <button id="read-sample" class="btn btn-ghost" type="button" data-i18n="sampleButton">샘플로 바로 보기</button>
       </div>
-      <p class="privacy-note" data-i18n="privacyNote">입력한 내용은 브라우저 밖으로 전송되지 않고 어디에도 저장되지 않습니다.</p>
+      <p class="privacy-note" data-i18n="privacyNote">계산을 위해 생년월일·시각·이름이 API로 전송되고 서버에 저장되지 않습니다. 이 브라우저에는 익명 ID만 보관합니다.</p>
       <p id="read-error" class="form-error" role="alert" hidden></p>
     </form>
     <div id="read-results" class="results" aria-live="polite" hidden></div>
@@ -121,7 +154,7 @@
         <button id="name-submit" class="btn btn-primary" type="submit" data-i18n="nameSubmit">이름 진단하기</button>
         <button id="name-sample" class="btn btn-ghost" type="button" data-i18n="sampleButton">샘플로 바로 보기</button>
       </div>
-      <p class="privacy-note" data-i18n="privacyNote">입력한 내용은 브라우저 밖으로 전송되지 않고 어디에도 저장되지 않습니다.</p>
+      <p class="privacy-note" data-i18n="privacyNote">계산을 위해 생년월일·시각·이름이 API로 전송되고 서버에 저장되지 않습니다. 이 브라우저에는 익명 ID만 보관합니다.</p>
       <p id="name-error" class="form-error" role="alert" hidden></p>
     </form>
     <div id="name-results" class="results" aria-live="polite" hidden></div>
@@ -158,7 +191,7 @@
         <button id="fortune-submit" class="btn btn-primary" type="submit" data-i18n="fortuneSubmit">운세 보기</button>
         <button id="fortune-sample" class="btn btn-ghost" type="button" data-i18n="sampleButton">샘플로 바로 보기</button>
       </div>
-      <p class="privacy-note" data-i18n="privacyNote">입력한 내용은 브라우저 밖으로 전송되지 않고 어디에도 저장되지 않습니다.</p>
+      <p class="privacy-note" data-i18n="privacyNote">계산을 위해 생년월일·시각·이름이 API로 전송되고 서버에 저장되지 않습니다. 이 브라우저에는 익명 ID만 보관합니다.</p>
       <p id="fortune-error" class="form-error" role="alert" hidden></p>
     </form>
     <div id="fortune-results" class="results" aria-live="polite" hidden></div>
@@ -253,7 +286,7 @@
         <button id="match-submit" class="btn btn-primary" type="submit" data-i18n="matchSubmit">궁합 보기</button>
         <button id="match-sample" class="btn btn-ghost" type="button" data-i18n="sampleButton">샘플로 바로 보기</button>
       </div>
-      <p class="privacy-note" data-i18n="privacyNote">입력한 내용은 브라우저 밖으로 전송되지 않고 어디에도 저장되지 않습니다.</p>
+      <p class="privacy-note" data-i18n="privacyNote">계산을 위해 생년월일·시각·이름이 API로 전송되고 서버에 저장되지 않습니다. 이 브라우저에는 익명 ID만 보관합니다.</p>
       <p id="match-error" class="form-error" role="alert" hidden></p>
     </form>
     <div id="match-results" class="results" aria-live="polite" hidden></div>
@@ -262,7 +295,7 @@
 
 <footer class="site-footer">
   <div class="wrap">
-    <p data-i18n="privacyNote">입력한 내용은 브라우저 밖으로 전송되지 않고 어디에도 저장되지 않습니다.</p>
+    <p data-i18n="privacyNote">계산을 위해 생년월일·시각·이름이 API로 전송되고 서버에 저장되지 않습니다. 이 브라우저에는 익명 ID만 보관합니다.</p>
     <p data-i18n="footerDisclaimer">이 도구는 전통 사주·성명학 요소를 문화적으로 안내하는 참고 도구입니다. 전문적인 작명·개명·의료·투자·법률 조언이 아닙니다. 해석은 유파에 따라 다릅니다.</p>
     <p class="footer-links">
       <span data-i18n="footerKNameLead">새 이름을 짓고 싶다면</span>
@@ -271,9 +304,7 @@
   </div>
 </footer>
 
-<script src="assets/data.js?v=0.1.5"></script>
-<script src="assets/engine.js?v=0.1.5"></script>
-<script src="assets/en.js?v=0.1.5"></script>
-<script src="assets/app.js?v=0.1.5"></script>
+<script src="assets/en.js?v=0.1.6"></script>
+<script src="assets/app.js?v=0.1.6"></script>
 </body>
 </html>

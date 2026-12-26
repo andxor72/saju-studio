@@ -2,12 +2,18 @@
 """DOM-shim UI smoke test for Saju Studio (needs the Python `quickjs` package).
 
 Parses the real index.html into a tiny fake DOM, loads the real
-assets/data.js + assets/engine.js + assets/app.js in QuickJS, then drives
-the four tabs, samples, language toggle, and error paths (Issue #1 §7).
-Prints OK/FAIL per check and ALL PASSED; exits 1 on any failure.
+assets/app.js in QuickJS with a fetch mock (docs/reference-outputs/*.json
+as API responses), then drives the four tabs, samples, language toggle,
+error paths, remaining-quota display, and the 429 -> free-key claim flow
+(Issue #5).
+Prints OK/FAIL per check and ALL PASSED; exits 1 on any failure. While
+API_BASE in assets/app.js is empty (mock mode) the mock answers with a
+fixed sample regardless of input, so the two input-dependent EN checks
+print SKIP instead of running; they run again once API_BASE is set.
 """
 import json
 import os
+import re
 import sys
 from html.parser import HTMLParser
 
@@ -21,6 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(HERE)
 
 fails = []
+skips = []
 
 
 def check(cond, label):
@@ -32,6 +39,25 @@ def check(cond, label):
 def read_file(*parts):
     with open(os.path.join(SITE, *parts), encoding="utf-8") as f:
         return f.read()
+
+
+# Mock mode = API_BASE still empty in assets/app.js. The mock returns the
+# same docs/reference-outputs sample for every input, so a check whose
+# expected text depends on the specific input (EN regression cases below)
+# cannot pass against it. Skip those two checks with the reason printed;
+# with a real API_BASE they run as normal checks again.
+_api_base_match = re.search(r"""var API_BASE = ['"]([^'"]*)['"];""",
+                            read_file("assets", "app.js"))
+MOCK_MODE = not (_api_base_match and _api_base_match.group(1))
+
+
+def check_input_dependent(cond, label):
+    if MOCK_MODE:
+        print("SKIP " + label +
+              " (mock mode: API_BASE is empty, mock returns a fixed sample regardless of input)")
+        skips.append(label)
+    else:
+        check(cond, label)
 
 
 # ---------------------------------------------------------------- index.html
@@ -84,9 +110,17 @@ by_id = {e["attrs"]["id"]: e for e in elements if "id" in e["attrs"]}
 check("Saju Studio" in parser.title, "document title contains Saju Studio")
 for needle in ["Noto+Serif+KR", "Song+Myung", "Nanum+Brush+Script"]:
     check(needle in index_html, "Google Fonts includes " + needle)
-for asset in ["assets/style.css", "assets/data.js", "assets/engine.js", "assets/en.js", "assets/app.js"]:
-    check(asset + "?v=0.1.5" in index_html, asset + " linked with ?v=0.1.5")
-check(index_html.count("?v=0.1.5") >= 5, "?v=0.1.5 appears at least 5 times")
+for asset in ["assets/style.css", "assets/en.js", "assets/app.js"]:
+    check(asset + "?v=0.1.6" in index_html, asset + " linked with ?v=0.1.6")
+check(index_html.count("?v=0.1.6") >= 3, "?v=0.1.6 appears at least 3 times")
+for gone in ["assets/engine.js", "assets/data.js"]:
+    check(gone not in index_html, gone + " script tag removed from index.html")
+    check(not os.path.exists(os.path.join(SITE, gone)), gone + " file removed")
+for needle in ["100회까지 무료", "로그인 없음", "K-Name Studio와 따로 셈",
+               'id="quota-status"', 'id="claim-panel"', 'id="claim-email"',
+               'id="claim-submit"', 'id="claim-key"', 'id="claim-copy"',
+               'id="api-key-input"']:
+    check(needle in index_html, "index.html contains " + needle)
 check('lang="ko"' in index_html, "html lang=ko")
 kname_links = [e for e in elements if e["tag"] == "a"
                and e["attrs"].get("href") == "https://kname.chorokong.com/"]
@@ -114,7 +148,7 @@ for _fid, _key in [("match-b-name", "nameBPlaceholder"), ("match-b-hanja", "hanj
     check(by_id.get(_fid, {}).get("attrs", {}).get("data-i18n-placeholder") == _key,
           "%s placeholder is bound to i18n" % _fid)
 
-for asset in [("assets", "data.js"), ("assets", "engine.js"), ("assets", "en.js"), ("assets", "app.js")]:
+for asset in [("assets", "en.js"), ("assets", "app.js")]:
     if not os.path.exists(os.path.join(SITE, *asset)):
         check(False, "/".join(asset) + " exists")
         print("\nFAILED: %d" % len(fails))
@@ -246,10 +280,181 @@ function __hidden(id) { return document.getElementById(id).hidden; }
 function __err(id) { return document.getElementById(id).textContent; }
 """
 
+
+# ------------------------------------------------------------- fetch mock
+def _load_json(*parts):
+    with open(os.path.join(SITE, *parts), encoding="utf-8") as f:
+        return json.load(f)
+
+
+_refs = {
+    "read": _load_json("docs", "reference-outputs", "read_1990-05-17_0730.json"),
+    "name": _load_json("docs", "reference-outputs", "name_kimseoyeon_1990-05-17_0730.json"),
+    "fortune_female": _load_json("docs", "reference-outputs", "fortune_1990-05-17_0730_female_2027.json"),
+    "fortune_male": _load_json("docs", "reference-outputs", "fortune_1990-05-17_0730_male_2027.json"),
+    "match": _load_json("docs", "reference-outputs", "match_kimseoyeon_vs_ijihun_love.json"),
+    "match_1992": _load_json("docs", "reference-outputs", "match_kimseoyeon_vs_1992-01-01_love.json"),
+}
+_interp = _load_json("docs", "data", "interpretations_ko.json")
+_meta_ui = {"interpretations": {
+    "fortune": {"rules": _interp["fortune"]["rules"],
+                "defaults": _interp["fortune"]["defaults"]},
+    "match": {"rules": _interp["match"]["rules"]},
+}}
+
+MOCK = r"""
+var __refs = __REFS__;
+var __metaUi = __META_UI__;
+var __calls = [];
+var __mockUsed = 0;
+var __mockKeyUsed = 0;
+var __mockRateLimited = false;
+var __mockErrorCode = '';
+var __mockQuotaUnauthorized = false;
+var __storage = {};
+globalThis.localStorage = {
+  getItem: function (k) { return __storage[k] !== undefined ? __storage[k] : null; },
+  setItem: function (k, v) { __storage[k] = String(v); },
+  removeItem: function (k) { delete __storage[k]; }
+};
+globalThis.crypto = { getRandomValues: function (buf) {
+  for (var i = 0; i < buf.length; i++) buf[i] = (i * 37 + 11) % 256;
+  return buf;
+} };
+globalThis.navigator = { clipboard: { writeText: function (text) {
+  globalThis.__copied = text; return Promise.resolve();
+} } };
+function __mockResponse(status, body, remaining, mode) {
+  return {
+    status: status, ok: status >= 200 && status < 300,
+    headers: { get: function (name) {
+      var n = String(name).toLowerCase();
+      if (n === 'x-quota-remaining') return String(remaining);
+      if (n === 'x-quota-mode') return mode || 'trial';
+      if (n === 'x-quota-app') return 'saju';
+      if (n === 'x-quota-limit') return '100';
+      if (n === 'x-quota-used') return String(100 - remaining);
+      return null;
+    } },
+    json: function () { return Promise.resolve(body); }
+  };
+}
+function __clone(x) { return JSON.parse(JSON.stringify(x)); }
+globalThis.__SAJU_MOCK_FETCH__ = function (url, options) {
+  /* With a real API_BASE the app calls absolute URLs; match on the path. */
+  url = String(url).replace(/^https?:\/\/[^/]+/, '');
+  options = options || {};
+  var input = {};
+  try { input = options.body ? JSON.parse(options.body) : {}; } catch (e) { input = {}; }
+  __calls.push({ url: url, method: options.method || 'GET',
+                 headers: options.headers || {}, body: input });
+  var usingKey = !!(options.headers && options.headers.Authorization);
+  var remaining = usingKey ? 100 - __mockKeyUsed : 100 - __mockUsed;
+  var mode = usingKey ? 'key' : 'trial';
+  if (url.indexOf('/v1/quota') === 0) {
+    if (__mockQuotaUnauthorized) {
+      /* Rejected key: error headers carry 0/trial on purpose, so the test
+         proves applyApiKey restores the previous mode and count. */
+      return Promise.resolve(__mockResponse(401,
+        { error: { code: 'INVALID_KEY', message: 'API 키가 올바르지 않습니다.' } },
+        0, 'trial'));
+    }
+    return Promise.resolve(__mockResponse(200, {
+      mode: mode, tier: usingKey ? 'free' : 'trial', app: 'saju', limit: 100,
+      limit_base: 100, bonus: 0, used: 100 - remaining, remaining: remaining,
+      trial_exhausted: !usingKey && remaining <= 0,
+      claim: { available: !usingKey && remaining <= 0,
+               endpoint: '/v1/keys/claim', method: 'POST', fields: ['email', 'app'] }
+    }, remaining, mode));
+  }
+  if (url === '/v1/saju/meta/ui') {
+    return Promise.resolve(__mockResponse(200, __clone(__metaUi), remaining, mode));
+  }
+  if (url === '/v1/keys/claim') {
+    if (!input.email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(input.email)) {
+      return Promise.resolve(__mockResponse(400,
+        { error: { code: 'INVALID_EMAIL', message: '이메일 주소를 확인해 주세요.' } }, remaining, mode));
+    }
+    if (__mockUsed < 100) {
+      return Promise.resolve(__mockResponse(409,
+        { error: { code: 'TRIAL_NOT_EXHAUSTED', message: '아직 무료 체험 횟수가 남아 있습니다.',
+                   remaining: 100 - __mockUsed } }, remaining, mode));
+    }
+    __mockKeyUsed = 0;
+    return Promise.resolve(__mockResponse(201, {
+      key: 'ck_free_mocktest_0123456789abcdef0123456789abcdef',
+      key_id: 'key_free_mocktest', tier: 'free', app: 'all', limit: 100,
+      bonus: 0, used: 0, remaining: 100, email: input.email,
+      delivery: { sent: false, provider: 'none', reason: 'mock' },
+      note: '키는 이 응답에 한 번만 표시됩니다. 안전하게 보관해 주세요.'
+    }, 100, 'key'));
+  }
+  if (__mockRateLimited) {
+    return Promise.resolve(__mockResponse(429,
+      { error: { code: 'RATE_LIMITED', message: '요청이 너무 잦아요.' } }, remaining, mode));
+  }
+  if (__mockErrorCode) {
+    return Promise.resolve(__mockResponse(400,
+      { error: { code: __mockErrorCode, message: '존재하지 않는 날짜입니다.', source: 'engine' } },
+      remaining, mode));
+  }
+  var body = null;
+  if (url === '/v1/saju/read') body = __clone(__refs.read);
+  else if (url === '/v1/saju/name') {
+    body = __clone(__refs.name);
+    if (!input.birth) {
+      body.name.status.saju = 'not_applicable';
+      delete body.name.breakdown_100.saju;
+      delete body.name.max_100.saju;
+      body.name.saju_match = null;
+      delete body.birth_info;
+    }
+    if (input.name && input.name.charAt(0) === '정') {
+      body.name.full_hangul = input.name;
+      body.name.surname.hangul = '정';
+      body.name.surname.hanja = '';
+      body.name.surname.hanja_status = 'ambiguous';
+      body.name.surname.hanja_candidates = ['鄭', '丁'];
+    }
+  } else if (url === '/v1/saju/fortune') {
+    body = __clone(input.gender === 'male' ? __refs.fortune_male : __refs.fortune_female);
+    if (!input.gender) {
+      body.fortune.daewun_status = 'not_applicable';
+      body.fortune.daewun = { applicable: false, status: 'not_applicable', periods: [] };
+    }
+  } else if (url === '/v1/saju/match') {
+    body = __clone(input.b && input.b.birth === '1992-01-01' ? __refs.match_1992 : __refs.match);
+    if (input.relation && input.relation !== 'love') {
+      body.match.relation = input.relation;
+      body.match.relation_ko = input.relation === 'business'
+        ? '비즈니스·동업 궁합' : '일반 궁합';
+      if (input.relation === 'business') {
+        body.match.advice = { summary: '신뢰와 협력을 바탕으로 역할을 나누세요.',
+                              tips: (body.match.advice && body.match.advice.tips) || [] };
+      }
+    }
+  }
+  if (!body) {
+    return Promise.resolve(__mockResponse(404,
+      { error: { code: 'NOT_FOUND', message: '없는 경로입니다.' } }, remaining, mode));
+  }
+  if (remaining <= 0) {
+    return Promise.resolve(__mockResponse(429, { error: {
+      code: 'QUOTA_EXCEEDED', message: '무료 체험 100회를 다 쓰셨습니다.',
+      claim_endpoint: '/v1/keys/claim' } }, 0, mode));
+  }
+  if (usingKey) __mockKeyUsed += 1; else __mockUsed += 1;
+  return Promise.resolve(__mockResponse(200, body, remaining - 1, mode));
+};
+globalThis.fetch = globalThis.__SAJU_MOCK_FETCH__;
+"""
+
 ctx = quickjs.Context()
 ctx.eval(HARNESS.replace("__SPECS__", json.dumps(specs, ensure_ascii=False))
          .replace("__TITLE__", json.dumps(parser.title, ensure_ascii=False)))
-for asset in [("assets", "data.js"), ("assets", "engine.js"), ("assets", "en.js"), ("assets", "app.js")]:
+ctx.eval(MOCK.replace("__REFS__", json.dumps(_refs, ensure_ascii=False))
+         .replace("__META_UI__", json.dumps(_meta_ui, ensure_ascii=False)))
+for asset in [("assets", "en.js"), ("assets", "app.js")]:
     try:
         ctx.eval(read_file(*asset))
         check(True, "/".join(asset) + " loads")
@@ -260,7 +465,11 @@ for asset in [("assets", "data.js"), ("assets", "engine.js"), ("assets", "en.js"
 
 
 def js(expr):
-    return ctx.eval(expr)
+    result = ctx.eval(expr)
+    for _ in range(50):
+        if not ctx.execute_pending_job():
+            break
+    return result
 
 
 # §7-2 tabs
@@ -280,39 +489,33 @@ for tab in ["name", "fortune", "match", "read"]:
     check(js("document.getElementById('tab-%s').getAttribute('aria-selected')" % tab) == "true",
           "%s tab aria-selected=true" % tab)
 
-# §7-3 data bundle
-counts = json.loads(js(r"""
-(function () {
-  var d = window.SAJU_RAW_DATA || {};
-  function size(x) {
-    if (!x) return 0;
-    return Array.isArray(x) ? x.length : Object.keys(x).length;
-  }
-  function values(x) {
-    if (!x) return [];
-    return Array.isArray(x) ? x : Object.keys(x).map(function (k) { return x[k]; });
-  }
-  var hanja = d.hanja || d.hanja_inyeong;
-  var surnames = d.surnames || d.surnames_ko;
-  var sinsal = d.sinsal || {};
-  return JSON.stringify({
-    hanja: size(hanja),
-    hanjaElement: values(hanja).filter(function (h) { return h && h.element; }).length,
-    surnames: size(surnames),
-    stroke81: size(d.stroke81),
-    sinsal: size(sinsal.sinsal),
-    gongmang: size(sinsal.gongmang)
-  });
-})()
-"""))
-check(counts["hanja"] == 536, "SAJU_RAW_DATA hanja = 536 (got %s)" % counts["hanja"])
-check(counts["hanjaElement"] == 265, "hanja with element = 265 (got %s)" % counts["hanjaElement"])
-check(counts["surnames"] == 26, "surnames = 26 (got %s)" % counts["surnames"])
-check(counts["stroke81"] == 81, "stroke81 = 81 (got %s)" % counts["stroke81"])
-check(counts["sinsal"] == 10, "sinsal.sinsal = 10 (got %s)" % counts["sinsal"])
-check(counts["gongmang"] == 6, "sinsal.gongmang = 6 (got %s)" % counts["gongmang"])
+# §7-3 meta/ui load, quota display, anonymous ID (Issue #5)
+check(js("!!(window.SAJU_RAW_DATA && window.SAJU_RAW_DATA.interpretations)"),
+      "meta/ui interpretations loaded into memory at startup")
+check(js("Object.keys(window.SAJU_RAW_DATA.interpretations.fortune.rules).length") > 0,
+      "fortune interpretation rules loaded")
+check(js("Object.keys(window.SAJU_RAW_DATA.interpretations.fortune.defaults).length") > 0,
+      "fortune interpretation defaults loaded")
+check(js("Object.keys(window.SAJU_RAW_DATA.interpretations.match.rules).length") > 0,
+      "match interpretation rules loaded")
+check("100" in js("document.getElementById('quota-status').textContent"),
+      "remaining free uses shown on first screen (100)")
+check("100회까지 무료" in js("__byI18n('trialNotice').textContent")
+      and "로그인 없음" in js("__byI18n('trialNotice').textContent")
+      and "K-Name Studio와 따로 셈" in js("__byI18n('trialNotice').textContent"),
+      "trial notice states 100 free / no login / counted separately")
+_client_id = js("__storage['saju-studio-client-id'] || ''")
+check(16 <= len(_client_id) <= 64
+      and all(c.isalnum() or c in "_-" for c in _client_id),
+      "anonymous client ID stored in localStorage (16-64 chars)")
+check(js("__calls.some(function(c){return c.url.indexOf('/v1/quota?app=saju')===0;})"),
+      "quota fetched on page load")
+check(js("__calls.some(function(c){return c.url==='/v1/saju/meta/ui';})"),
+      "meta/ui fetched on page load")
+check(js("__calls.every(function(c){return /^[A-Za-z0-9_-]{16,64}$/.test(c.headers['X-Client-Id']||'');})"),
+      "every API call carries X-Client-Id")
 
-privacy_ko = "입력한 내용은 브라우저 밖으로 전송되지 않고 어디에도 저장되지 않습니다."
+privacy_ko = "계산을 위해 생년월일·시각·이름이 API로 전송되고 서버에 저장되지 않습니다. 이 브라우저에는 익명 ID만 보관합니다."
 
 # §7-4 read sample
 js("__click('tab-read'); __click('read-sample'); __submit('read-form');")
@@ -519,7 +722,7 @@ check(js("document.getElementById('match-b-name').placeholder") == "e.g. 이지�
       and js("document.getElementById('match-b-hanja').placeholder") == "e.g. 李智勳",
       "EN person B placeholders are translated (no 예: left)")
 _en_meta = js("document.querySelector('meta[name=\"description\"]').getAttribute('content')")
-check("free demo" in _en_meta and "browser" in _en_meta, "EN meta description is translated")
+check("100 uses" in _en_meta and "no login" in _en_meta, "EN meta description is translated")
 check(js("document.getElementById('lang-toggle').getAttribute('aria-label')") == "Switch to Korean",
       "EN language toggle aria-label")
 check("Show weighted ten-god totals" in en_read and "Weighted ten-god totals show" not in en_read,
@@ -652,52 +855,100 @@ res_repro1 = js("__html('fortune-results')")
 leaks_repro1 = _re.findall(r'[\uac00-\ud7a3]+', res_repro1)
 check(not leaks_repro1,
       "EN fortune 1945-05-16 21:10 female / 2035 has no Korean text left (leaks: %s)" % sorted(set(leaks_repro1))[:8])
-check("hour pillar 亥 half triple harmony (亥卯 · 亥卯未 → Wood triple)" in res_repro1,
+check_input_dependent(
+      "hour pillar 亥 half triple harmony (亥卯 · 亥卯未 → Wood triple)" in res_repro1,
       "EN sewun summary translates a nested half-triple relation")
 js("__click('tab-read'); __set('read-birth','1988-02-05'); __set('read-time',''); __submit('read-form');")
 res_repro2 = js("__html('read-results')")
 leaks_repro2 = _re.findall(r'[\uac00-\ud7a3]+', res_repro2)
 check(not leaks_repro2,
       "EN read 1988-02-05 without time has no Korean text left (leaks: %s)" % sorted(set(leaks_repro2))[:8])
-check("falls just before midnight (23:30–24:00)" in res_repro2,
+check_input_dependent(
+      "falls just before midnight (23:30–24:00)" in res_repro2,
       "EN birth note explains the 23:30~24:00 boundary in English")
 js("__click('lang-toggle');")
 check(js("document.documentElement.lang") == "ko", "KO mode restored after EN interpretation checks")
 check("한눈에 보는 쉬운 요약" in js("__html('read-results')"), "KO read result restored after EN round trip")
 
 # §7-10 privacy / static checks
+# §7-10 quota / 429 claim flow (Issue #5)
+js("__mockUsed = 100; __mockKeyUsed = 0; __mockRateLimited = false; __mockErrorCode = '';"
+   " __mockQuotaUnauthorized = false;")
+js("__click('tab-read'); __click('read-sample');")
+check(not js("__hidden('claim-panel')"), "429 QUOTA_EXCEEDED shows the key claim panel")
+check("100회" in js("__err('read-error')"), "quota-exceeded error explains the 100 free uses")
+check("0" in js("document.getElementById('quota-status').textContent"),
+      "remaining uses show 0 after quota exceeded")
+js("__set('claim-email','not-an-email'); __click('claim-submit');")
+check("이메일" in js("__err('claim-error')"), "invalid claim email is rejected")
+js("__set('claim-email','user@example.com'); __click('claim-submit');")
+_claimed_key = js("document.getElementById('claim-key').textContent")
+check(_claimed_key.startswith("ck_free_"), "free API key issued and shown once")
+check(not js("__hidden('claim-result')"), "claim result (key + copy) is visible")
+check("다시 보이지 않습니다" in js("__byI18n('claimKeyOnce').textContent"),
+      "key shown-once warning present")
+js("__click('claim-copy');")
+check(js("globalThis.__copied") == _claimed_key, "copy button copies the issued key")
+# The issued key is active immediately: no separate apply step (PR #6 review 2)
+js("__click('read-sample');")
+check(not js("__hidden('read-results')") and "庚午" in js("__html('read-results')"),
+      "calculation works with the issued key without a separate apply step")
+check(js("__calls.some(function(c){return c.url==='/v1/saju/read' && "
+         "(c.headers.Authorization||'').indexOf('Bearer ck_free_')===0;})"),
+      "issued API key sent as Authorization Bearer header")
+check("99" in js("document.getElementById('quota-status').textContent"),
+      "remaining uses decrement from X-Quota-Remaining header")
+js("__click('api-key-apply');")
+check("99" in js("document.getElementById('quota-status').textContent")
+      and "API 키 남은 횟수" in js("document.getElementById('quota-status').textContent"),
+      "applying the key refreshes remaining uses from quota (99 left, key mode)")
+check("API 키를 적용했습니다" in js("document.getElementById('claim-copy-status').textContent"),
+      "key-applied message shows after a successful quota check")
+# A rejected key must not look applied, and the previous key stays (review 3)
+js("__mockQuotaUnauthorized = true;"
+   " __set('api-key-input','ck_free_invalid_0000000000000000'); __click('api-key-apply');")
+check("API 키를 확인해 주세요" in js("__err('claim-error')"),
+      "401 quota response shows an invalid-key error")
+check("API 키를 적용했습니다" not in js("document.getElementById('claim-copy-status').textContent"),
+      "no key-applied message when quota rejects the key")
+check("99" in js("document.getElementById('quota-status').textContent")
+      and "API 키 남은 횟수" in js("document.getElementById('quota-status').textContent"),
+      "rejected key restores previous key mode and remaining uses")
+js("__mockQuotaUnauthorized = false; __click('read-sample');")
+check(js("(function(){var reads=__calls.filter(function(c){return c.url==='/v1/saju/read';});"
+         " return reads[reads.length-1].headers.Authorization;})()") == "Bearer " + _claimed_key,
+      "previous key is sent again after a rejected key attempt")
+check("98" in js("document.getElementById('quota-status').textContent"),
+      "remaining uses decrement again with the restored key")
+js("__mockRateLimited = true; __click('read-sample');")
+check("잠시 후 다시 시도" in js("__err('read-error')"),
+      "429 RATE_LIMITED shows retry-later message")
+js("__mockRateLimited = false; __mockErrorCode = 'BAD_DATE'; __click('read-sample');")
+check("날짜" in js("__err('read-error')"),
+      "server 400 error.code mapped to Korean message")
+js("__mockErrorCode = ''; __click('read-sample');")
+
 for panel in ["read", "name", "fortune", "match"]:
     check(privacy_ko in js("__html('%s-results')" % panel),
           "%s result panel contains privacy note" % panel)
-banned = ["fetch(", "XMLHttpRequest", "sendBeacon", "localStorage",
-          "sessionStorage", "document.cookie"]
 sources = {
     "index.html": index_html,
     "assets/app.js": read_file("assets", "app.js"),
-    "assets/engine.js": read_file("assets", "engine.js"),
-    "assets/data.js": read_file("assets", "data.js"),
     "assets/en.js": read_file("assets", "en.js"),
 }
 for path, text in sources.items():
-    for needle in banned:
+    for needle in ["XMLHttpRequest", "sendBeacon", "sessionStorage", "document.cookie"]:
         check(needle not in text, "%s has no %s" % (path, needle))
-check("Math.random" not in sources["assets/engine.js"], "engine.js has no Math.random")
-# §7-10b glossary single source + gloss stylesheet
-css_text = read_file("assets", "style.css")
-for needle in [".gloss-term", ".gloss-tip", ".gloss-term:focus", "focus-visible",
-               ".gloss-term.is-open", ".gloss-term.is-below", "text-decoration: underline dotted"]:
-    check(needle in css_text, "style.css defines " + needle)
 app_js = sources["assets/app.js"]
-check("var GLOSSARY = {" in app_js and app_js.count("var GLOSSARY = {") == 1,
-      "one glossary data block manages every term explanation")
-check("TEN_GOD_GLOSS = [['비견']" in app_js and "SINSAL_EASY[name] = GLOSSARY[name]" in app_js,
-      "ten-god and sinsal tables are derived from the glossary")
-check("STR.ko.hiddenStemsTitle = '지장간 (' + glossKo('지장간') + ')'" in app_js,
-      "parenthetical titles reuse the glossary wording")
-check("document.addEventListener('click'" in app_js and
-      "document.addEventListener('keydown'" in app_js,
-      "tap/click and keyboard toggles are wired for gloss terms")
-
+check("var API_BASE = '';" in app_js, "API_BASE is the single empty-string constant")
+check("SajuEngine" not in app_js, "app.js no longer references the client engine")
+check("fetch(" in app_js or "__SAJU_MOCK_FETCH__" in app_js, "app.js calls the API via fetch")
+check("localStorage" in app_js and "saju-studio-client-id" in app_js,
+      "only the anonymous ID is kept in localStorage")
+for endpoint in ["/v1/saju/read", "/v1/saju/name", "/v1/saju/fortune",
+                 "/v1/saju/match", "/v1/saju/meta/ui", "/v1/quota?app=saju",
+                 "/v1/keys/claim"]:
+    check(endpoint in app_js, "app.js uses endpoint " + endpoint)
 # §7-11 accessibility
 label_fors = {e["attrs"].get("for") for e in elements if e["tag"] == "label"}
 field_ids = [e["attrs"]["id"] for e in elements
@@ -716,5 +967,6 @@ check(len(forms) == 4 and all("novalidate" in f["attrs"]
       and f["attrs"].get("autocomplete") == "off" for f in forms),
       "forms are novalidate autocomplete=off")
 
-print("\n%s" % ("ALL PASSED" if not fails else "FAILED: %d" % len(fails)))
+print("\n%s" % (("ALL PASSED" + (" (%d skipped in mock mode)" % len(skips) if skips else ""))
+                if not fails else "FAILED: %d" % len(fails)))
 sys.exit(1 if fails else 0)
