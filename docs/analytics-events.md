@@ -13,7 +13,7 @@
 | `share_click` | 공유 문구 복사·공유하기·초대 링크 | `tab` |
 | `cross_link_click` | K-Name Studio 등 자매 도구 이동 | `target` |
 
-`card_save`·`share_click`은 `assets/share-card.js`가 `SajuAnalytics.track()`으로 이미 호출한다(ID가 비어 있으면 무동작). 나머지는 PR #6 머지 뒤 app.js 훅에서 붙인다.
+`card_save`·`share_click`은 PR #10 머지 후 `assets/share-card.js`가 `SajuAnalytics.track()`으로 호출한다(ID가 비어 있으면 무동작). 나머지는 PR #6 머지 뒤 app.js 훅에서 붙인다.
 
 ## 광고 슬롯 원칙
 - 자리 2곳만: 결과 요약 아래 1개(`result-summary-below`), 탭 패널 사이 1개(`between-panels`).
