@@ -505,12 +505,12 @@ for needle in ["At-a-glance summary", "Overall flow", "Favorable &amp; watch are
 check(js("__val('match-a-name')") == saved_name and saved_name == "김서연",
       "input preserved across language toggle")
 # EN form controls: format placeholders, meta description, toggle aria-label
-check(js("document.getElementById('read-birth').placeholder") == "YYYY-MM-DD",
-      "EN birth date placeholder is YYYY-MM-DD")
-check(js("document.getElementById('read-time').placeholder") == "HH:MM",
-      "EN birth time placeholder is HH:MM")
-check(js("document.getElementById('name-birth').placeholder") == "YYYY-MM-DD"
-      and js("document.getElementById('fortune-time').placeholder") == "HH:MM",
+check(js("document.getElementById('read-birth').placeholder") == "e.g. 19900517 (digits only)",
+      "EN birth date placeholder says digits only")
+check(js("document.getElementById('read-time').placeholder") == "e.g. 0730 (digits only)",
+      "EN birth time placeholder says digits only")
+check(js("document.getElementById('name-birth').placeholder") == "e.g. 19900517 (digits only)"
+      and js("document.getElementById('fortune-time').placeholder") == "e.g. 0730 (digits only)",
       "EN placeholders applied to all date/time fields")
 check(js("document.getElementById('name-full').placeholder") == "e.g. 김서연"
       and js("document.getElementById('name-hanja').placeholder") == "e.g. 金瑞妍",
@@ -561,8 +561,8 @@ check(js("document.documentElement.lang") == "ko", "html lang back to ko")
 check(js("document.getElementById('tab-read').textContent") == "사주풀이", "KO tab label restored")
 check("생년월일을 입력해 주세요" in js("__err('read-error')"),
       "error re-rendered in Korean after toggle back")
-check(js("document.getElementById('read-birth').placeholder") == "예: 1990-05-17"
-      and js("document.getElementById('read-time').placeholder") == "예: 07:30",
+check(js("document.getElementById('read-birth').placeholder") == "예: 19900517 (숫자만 입력)"
+      and js("document.getElementById('read-time').placeholder") == "예: 0730 (숫자만 입력)",
       "KO date/time placeholders restored")
 check(js("document.getElementById('match-b-name').placeholder") == "예: 이지훈",
       "KO person B name placeholder restored")
@@ -715,6 +715,200 @@ forms = [e for e in elements if e["tag"] == "form"]
 check(len(forms) == 4 and all("novalidate" in f["attrs"]
       and f["attrs"].get("autocomplete") == "off" for f in forms),
       "forms are novalidate autocomplete=off")
+
+# §7-12 mobile input UX (Issue #13): digit auto-format + hanja picker
+for _hid in ["name-hanja", "match-a-hanja", "match-b-hanja"]:
+    _btn = by_id.get(_hid + "-pick", {})
+    check(_btn.get("tag") == "button" and _btn.get("attrs", {}).get("type") == "button"
+          and _btn.get("attrs", {}).get("data-i18n") == "hanjaPickButton"
+          and "hidden" in _btn.get("attrs", {}),
+          _hid + " has a hidden-by-default hanja picker button")
+    check(by_id.get(_hid + "-picker", {}).get("tag") == "div",
+          _hid + " has a hanja picker panel")
+check(".hanja-candidate" in css_text and "min-height: 44px" in css_text,
+      "style.css sizes hanja picker touch targets")
+
+js(r"""
+function __type(id, text) {
+  var el = document.getElementById(id);
+  el.value = '';
+  for (var i = 0; i < text.length; i++) {
+    el.value += text.charAt(i);
+    el.selectionStart = el.value.length;
+    el.listeners.input({ target: el, inputType: 'insertText', data: text.charAt(i) });
+  }
+  return el.value;
+}
+function __backspace(id) {
+  var el = document.getElementById(id);
+  var caret = typeof el.selectionStart === 'number' ? el.selectionStart : el.value.length;
+  el.value = el.value.slice(0, caret - 1) + el.value.slice(caret);
+  el.selectionStart = caret - 1;
+  el.listeners.input({ target: el, inputType: 'deleteContentBackward' });
+  return el.value;
+}
+function __paste(id, text) {
+  var el = document.getElementById(id);
+  el.value = text;
+  el.selectionStart = text.length;
+  el.listeners.input({ target: el, inputType: 'insertFromPaste' });
+  return el.value;
+}
+function __fireInput(id) {
+  var el = document.getElementById(id);
+  el.listeners.input({ target: el });
+}
+function __pickClick(panelId, attr, value) {
+  var btn = { getAttribute: function (k) { return k === attr ? value : null; } };
+  document.getElementById(panelId).listeners.click({
+    target: { closest: function (sel) { return sel === '[' + attr + ']' ? btn : null; } }
+  });
+}
+""")
+
+# typing digits only formats date/time in all 10 fields
+check(js("__type('read-time','930')") == "09:30", "typing 930 formats to 09:30")
+check(js("__type('read-time','0730')") == "07:30", "typing 0730 formats to 07:30")
+check(js("__type('read-birth','19900517')") == "1990-05-17",
+      "typing 19900517 formats to 1990-05-17")
+_all_fields = js(r"""
+(function () {
+  var dates = ['read-birth','name-birth','fortune-birth','match-a-birth','match-b-birth'];
+  var times = ['read-time','name-time','fortune-time','match-a-time','match-b-time'];
+  var out = dates.map(function (id) { return __type(id, '19900517'); })
+    .concat(times.map(function (id) { return __type(id, '0730'); }));
+  return out.join('|');
+})()
+""")
+check(_all_fields == "|".join(["1990-05-17"] * 5 + ["07:30"] * 5),
+      "all 10 date/time fields auto-format digit entry")
+# backspace removes one digit at a time, caret stays by digit index
+js("__type('read-time','0730'); document.getElementById('read-time').selectionStart = 5;")
+check(js("__backspace('read-time')") == "07:3", "backspace at end removes one digit (07:3)")
+check(js("__backspace('read-time')") == "07", "next backspace removes one more digit (07)")
+js("__type('read-birth','19900517'); document.getElementById('read-birth').selectionStart = 10;")
+check(js("__backspace('read-birth')") == "1990-05-1",
+      "date backspace at end removes one digit")
+js(r"""
+__type('read-time','0730');
+var _el = document.getElementById('read-time');
+_el.selectionStart = 2;
+""")
+check(js("__backspace('read-time')") == "03:0"
+      and js("document.getElementById('read-time').selectionStart") == 1,
+      "middle backspace removes one digit and keeps caret by digit index")
+# paste / legacy formats still pass through, non-digits are dropped
+check(js("__paste('read-birth','1990.5.7')") == "1990-05-07",
+      "pasted 1990.5.7 keeps its grouping as 1990-05-07")
+check(js("__paste('read-time','7:30')") == "07:30", "pasted 7:30 formats to 07:30")
+check(js("__paste('read-time','7.30')") == "07:30", "pasted 7.30 formats to 07:30")
+check(js("__paste('read-time','07a30')") == "07:30", "non-digit input is dropped")
+check(js("__paste('read-birth','1990-05-17')") == "1990-05-17",
+      "pasted full date stays intact")
+# legacy separator shorthand typed by hand on a keyboard (single-digit month/day):
+# the typed separators stay while focused and blur finishes the value
+js("""
+function __blur(id) { document.getElementById(id).listeners.blur(); }
+""")
+check(js("__type('read-birth','1990-5-7')") == "1990-5-7"
+      and js("__blur('read-birth') || document.getElementById('read-birth').value") == "1990-05-07",
+      "typed 1990-5-7 keeps its separators and normalizes to 1990-05-07 on blur")
+check(js("__type('read-birth','1990.5.7')") == "1990.5.7"
+      and js("__blur('read-birth') || document.getElementById('read-birth').value") == "1990-05-07",
+      "typed 1990.5.7 normalizes to 1990-05-07 on blur")
+check(js("__type('read-birth','1990-05-17')") == "1990-05-17",
+      "typed 1990-05-17 stays intact")
+check(js("__type('read-time','7:30')") == "07:30",
+      "typed 7:30 formats to 07:30")
+check(js("__type('name-birth','1990-5-7')") == "1990-5-7"
+      and js("__blur('name-birth') || document.getElementById('name-birth').value") == "1990-05-07"
+      and js("__type('match-a-birth','1990.5.7')") == "1990.5.7"
+      and js("__blur('match-a-birth') || document.getElementById('match-a-birth').value") == "1990-05-07",
+      "typed separator dates work in the optional and match date fields")
+check(js("__type('read-time','0730')") == "07:30"
+      and js("__type('read-time','9')") == "9",
+      "digits-only time typing still auto-formats after separator checks")
+
+# hanja picker: 김서연 candidates, selection fills the field position by position
+js("__click('tab-name'); __set('name-full','김서연'); __set('name-hanja',''); __fireInput('name-full');")
+check(not js("__hidden('name-hanja-pick')"), "picker button shows for a Hangul name")
+check(js("document.getElementById('name-hanja-pick').textContent") == "한자 고르기",
+      "KO picker button label")
+js("__click('name-hanja-pick');")
+_panel = js("__html('name-hanja-picker')")
+check(not js("__hidden('name-hanja-picker')") and "金" in _panel,
+      "picker opens with surname candidate 金 for 김")
+check("아직 고르지 않은 음절: 김, 서, 연" in _panel,
+      "picker lists unpicked syllables")
+js("__pickClick('name-hanja-picker','data-pick-char','金');")
+check(js("__val('name-hanja')") == "金", "picking 金 fills first position")
+_panel = js("__html('name-hanja-picker')")
+check("瑞" in _panel and "상서" in _panel, "서 candidates include 瑞 with its hun")
+js("__pickClick('name-hanja-picker','data-pick-char','瑞');")
+_panel = js("__html('name-hanja-picker')")
+check("妍" in _panel and "beautiful" in _panel,
+      "연 candidates include 妍 with meaning fallback (empty hun)")
+js("__pickClick('name-hanja-picker','data-pick-char','妍');")
+check(js("__val('name-hanja')") == "金瑞妍"
+      and js("__val('name-hanja').length") == js("__val('name-full').length"),
+      "all picks fill name-hanja to the name length")
+check("모든 음절을 골랐습니다" in js("__html('name-hanja-picker')"),
+      "picker reports all syllables picked")
+js("__pickClick('name-hanja-picker','data-pick-clear','1');")
+check(js("__val('name-hanja')") == "", "clear button empties the hanja field")
+# reopening pre-selects existing field value
+js("__set('name-hanja','金瑞妍'); __pickClick('name-hanja-picker','data-pick-close','1'); __click('name-hanja-pick');")
+check("is-picked" in js("__html('name-hanja-picker')"),
+      "reopening pre-selects the existing hanja value")
+# picks made out of order keep their syllable positions across close/reopen
+js(r"""
+__pickClick('name-hanja-picker','data-pick-close','1');
+__set('name-full','김서연'); __set('name-hanja',''); __fireInput('name-full');
+__click('name-hanja-pick');
+__pickClick('name-hanja-picker','data-pick-syllable','2');
+__pickClick('name-hanja-picker','data-pick-char','妍');
+__pickClick('name-hanja-picker','data-pick-close','1');
+__click('name-hanja-pick');
+""")
+check("아직 고르지 않은 음절: 김, 서" in js("__html('name-hanja-picker')"),
+      "reopening keeps an out-of-order pick on its own syllable")
+js("__pickClick('name-hanja-picker','data-pick-close','1');")
+# no-candidate syllable falls back to direct typing guidance
+js("__set('name-full','김영수'); __fireInput('name-full'); __pickClick('name-hanja-picker','data-pick-syllable','1');")
+check("이 음의 후보 한자가 표에 없습니다" in js("__html('name-hanja-picker')"),
+      "영 has no table candidates and shows direct-input guidance")
+# button hides when the name is not Hangul
+js("__set('name-full','Kim'); __fireInput('name-full');")
+check(js("__hidden('name-hanja-pick')") and js("__hidden('name-hanja-picker')"),
+      "picker button/panel hide for a non-Hangul name")
+# match A/B pickers work too
+js("__click('tab-match'); __set('match-a-name','이지훈'); __set('match-a-hanja',''); __fireInput('match-a-name');")
+check(not js("__hidden('match-a-hanja-pick')"), "match-a picker button shows")
+js("__click('match-a-hanja-pick');")
+check("李" in js("__html('match-a-hanja-picker')"),
+      "match-a surname candidate 李 for 이")
+js("__pickClick('match-a-hanja-picker','data-pick-char','李');")
+check(js("__val('match-a-hanja')") == "李", "match-a pick fills match-a-hanja")
+js("__set('match-b-name','김서연'); __set('match-b-hanja',''); __fireInput('match-b-name'); __click('match-b-hanja-pick');")
+js("__pickClick('match-b-hanja-picker','data-pick-char','金');")
+check(js("__val('match-b-hanja')") == "金", "match-b pick fills match-b-hanja")
+# EN mode: picker labels/guidance are English, no Korean guidance left
+js("__click('tab-name'); __set('name-full','김영수'); __set('name-hanja',''); __fireInput('name-full'); __click('lang-toggle');")
+check(js("document.getElementById('name-hanja-pick').textContent") == "Pick Hanja",
+      "EN picker button label")
+js("__click('name-hanja-pick'); __pickClick('name-hanja-picker','data-pick-syllable','1');")
+_panel_en = js("__html('name-hanja-picker')")
+check("No candidate hanja for this syllable" in _panel_en
+      and "Syllables not picked yet" in _panel_en,
+      "EN picker guidance is English")
+check("한자 고르기" not in _panel_en and "직접 입력" not in _panel_en
+      and "아직 고르지 않은" not in _panel_en,
+      "EN picker has no Korean guidance left")
+js("__pickClick('name-hanja-picker','data-pick-syllable','0');")
+check("gold" in js("__html('name-hanja-picker')"),
+      "EN surname candidate shows English meaning")
+js("__click('lang-toggle');")
+check(js("document.documentElement.lang") == "ko", "lang restored to ko after picker checks")
 
 print("\n%s" % ("ALL PASSED" if not fails else "FAILED: %d" % len(fails)))
 sys.exit(1 if fails else 0)
