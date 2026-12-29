@@ -735,7 +735,7 @@ function __type(id, text) {
   for (var i = 0; i < text.length; i++) {
     el.value += text.charAt(i);
     el.selectionStart = el.value.length;
-    el.listeners.input({ target: el, inputType: 'insertText' });
+    el.listeners.input({ target: el, inputType: 'insertText', data: text.charAt(i) });
   }
   return el.value;
 }
@@ -805,6 +805,29 @@ check(js("__paste('read-time','7.30')") == "07:30", "pasted 7.30 formats to 07:3
 check(js("__paste('read-time','07a30')") == "07:30", "non-digit input is dropped")
 check(js("__paste('read-birth','1990-05-17')") == "1990-05-17",
       "pasted full date stays intact")
+# legacy separator shorthand typed by hand on a keyboard (single-digit month/day):
+# the typed separators stay while focused and blur finishes the value
+js("""
+function __blur(id) { document.getElementById(id).listeners.blur(); }
+""")
+check(js("__type('read-birth','1990-5-7')") == "1990-5-7"
+      and js("__blur('read-birth') || document.getElementById('read-birth').value") == "1990-05-07",
+      "typed 1990-5-7 keeps its separators and normalizes to 1990-05-07 on blur")
+check(js("__type('read-birth','1990.5.7')") == "1990.5.7"
+      and js("__blur('read-birth') || document.getElementById('read-birth').value") == "1990-05-07",
+      "typed 1990.5.7 normalizes to 1990-05-07 on blur")
+check(js("__type('read-birth','1990-05-17')") == "1990-05-17",
+      "typed 1990-05-17 stays intact")
+check(js("__type('read-time','7:30')") == "07:30",
+      "typed 7:30 formats to 07:30")
+check(js("__type('name-birth','1990-5-7')") == "1990-5-7"
+      and js("__blur('name-birth') || document.getElementById('name-birth').value") == "1990-05-07"
+      and js("__type('match-a-birth','1990.5.7')") == "1990.5.7"
+      and js("__blur('match-a-birth') || document.getElementById('match-a-birth').value") == "1990-05-07",
+      "typed separator dates work in the optional and match date fields")
+check(js("__type('read-time','0730')") == "07:30"
+      and js("__type('read-time','9')") == "9",
+      "digits-only time typing still auto-formats after separator checks")
 
 # hanja picker: 김서연 candidates, selection fills the field position by position
 js("__click('tab-name'); __set('name-full','김서연'); __set('name-hanja',''); __fireInput('name-full');")
@@ -837,6 +860,19 @@ check(js("__val('name-hanja')") == "", "clear button empties the hanja field")
 js("__set('name-hanja','金瑞妍'); __pickClick('name-hanja-picker','data-pick-close','1'); __click('name-hanja-pick');")
 check("is-picked" in js("__html('name-hanja-picker')"),
       "reopening pre-selects the existing hanja value")
+# picks made out of order keep their syllable positions across close/reopen
+js(r"""
+__pickClick('name-hanja-picker','data-pick-close','1');
+__set('name-full','김서연'); __set('name-hanja',''); __fireInput('name-full');
+__click('name-hanja-pick');
+__pickClick('name-hanja-picker','data-pick-syllable','2');
+__pickClick('name-hanja-picker','data-pick-char','妍');
+__pickClick('name-hanja-picker','data-pick-close','1');
+__click('name-hanja-pick');
+""")
+check("아직 고르지 않은 음절: 김, 서" in js("__html('name-hanja-picker')"),
+      "reopening keeps an out-of-order pick on its own syllable")
+js("__pickClick('name-hanja-picker','data-pick-close','1');")
 # no-candidate syllable falls back to direct typing guidance
 js("__set('name-full','김영수'); __fireInput('name-full'); __pickClick('name-hanja-picker','data-pick-syllable','1');")
 check("이 음의 후보 한자가 표에 없습니다" in js("__html('name-hanja-picker')"),

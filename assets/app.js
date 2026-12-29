@@ -2424,27 +2424,34 @@
     if (!el || !el.addEventListener) return;
     var maxDigits = kind === 'date' ? 8 : 4;
     var format = kind === 'date' ? formatDateDigits : formatTimeDigits;
-    var prevDigitCount = String(el.value || '').replace(/\D/g, '').length;
     el.addEventListener('input', function (event) {
       if (event && event.isComposing) return;
       var raw = String(el.value || '');
       var caret = typeof el.selectionStart === 'number' ? el.selectionStart : raw.length;
+      var trimmed = raw.trim();
+      var inputType = event && typeof event.inputType === 'string' ? event.inputType : '';
+      var pasted = inputType === 'insertFromPaste';
+      var deleting = inputType.indexOf('delete') === 0;
+      /* A date typed with its own separators (1990-5-7 / 1990.5.7) keeps
+         that shape while focused: dropping the separator would merge a
+         single-digit month with the day (1990-57). Blur normalizes it.
+         Digits-only entry still gets its separators inserted below. */
+      if (kind === 'date' && !pasted && !deleting && trimmed.length > 4
+        && /^\d{4}[-./]\d{0,2}([-./]\d{0,2})?$/.test(trimmed)) {
+        return;
+      }
       var digitsBeforeCaret = raw.slice(0, caret).replace(/\D/g, '').length;
       var digits = raw.replace(/\D/g, '').slice(0, maxDigits);
       var formatted = format(digits);
-      /* A pasted/typed value that already carries separators keeps its own
+      /* A pasted value that already carries separators keeps its own
          grouping (1990.5.7 -> 1990-05-07), which digits alone cannot tell. */
-      var trimmed = raw.trim();
-      var growing = digits.length >= prevDigitCount
-        || (event && event.inputType === 'insertFromPaste');
-      if (growing && kind === 'date' && /^\d{4}[-./]\d{1,2}[-./]\d{1,2}$/.test(trimmed)) {
+      if (pasted && kind === 'date' && /^\d{4}[-./]\d{1,2}[-./]\d{1,2}$/.test(trimmed)) {
         formatted = normalizeDateValue(trimmed);
         digitsBeforeCaret = formatted.replace(/\D/g, '').length;
-      } else if (growing && kind === 'time' && /^\d{1,2}[:.]\d{1,2}$/.test(trimmed)) {
+      } else if (pasted && kind === 'time' && /^\d{1,2}[:.]\d{1,2}$/.test(trimmed)) {
         formatted = normalizeTimeValue(trimmed);
         digitsBeforeCaret = formatted.replace(/\D/g, '').length;
       }
-      prevDigitCount = formatted.replace(/\D/g, '').length;
       if (formatted !== raw) el.value = formatted;
       if (el.setSelectionRange) {
         var pos = 0;
@@ -2459,7 +2466,6 @@
     el.addEventListener('blur', function () {
       var normalized = kind === 'date' ? normalizeDateValue(el.value) : normalizeTimeValue(el.value);
       if (normalized !== el.value) el.value = normalized;
-      prevDigitCount = String(el.value || '').replace(/\D/g, '').length;
     });
   }
 
@@ -2578,7 +2584,9 @@
   }
   function writePickerValue(picker) {
     var el = byId(picker.hanjaId);
-    if (el) el.value = picker.picks.join('');
+    if (!el) return;
+    el.value = picker.picks.join('');
+    picker.lastWritten = el.value;
   }
   function renderHanjaPicker(picker) {
     var panel = byId(picker.panelId);
@@ -2634,14 +2642,21 @@
     if (panel) panel.hidden = !open;
     if (btn && btn.setAttribute) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (open) {
-      /* Pre-select whatever is already in the field, position by position. */
+      /* Pre-select whatever is already in the field, position by position.
+         Picks the picker itself wrote keep their syllable positions, so a
+         name picked out of order survives closing and reopening the panel. */
       var current = val(picker.hanjaId);
       var name = pickerName(picker);
-      picker.picks = [];
-      for (var i = 0; i < name.length; i += 1) picker.picks.push(current.charAt(i) || '');
-      picker.typedDirectly = true;
-      syncPickerPicks(picker);
-      picker.typedDirectly = false;
+      var keepPicks = picker.lastWritten !== null && picker.lastWritten === current
+        && picker.picks.length === name.length;
+      if (!keepPicks) {
+        picker.picks = [];
+        for (var i = 0; i < name.length; i += 1) picker.picks.push(current.charAt(i) || '');
+        picker.typedDirectly = true;
+        syncPickerPicks(picker);
+        picker.typedDirectly = false;
+        picker.lastWritten = current;
+      }
       var firstEmpty = picker.picks.indexOf('');
       picker.active = firstEmpty >= 0 ? firstEmpty : 0;
       renderHanjaPicker(picker);
@@ -2674,6 +2689,7 @@
         open: false,
         active: 0,
         picks: [],
+        lastWritten: null,
         typedDirectly: false
       };
       hanjaPickers[pair.hanjaId] = picker;
@@ -2725,6 +2741,7 @@
           var name = pickerName(picker);
           picker.picks = [];
           for (var i = 0; i < name.length; i += 1) picker.picks.push(current.charAt(i) || '');
+          picker.lastWritten = current;
           renderHanjaPicker(picker);
         });
       }
