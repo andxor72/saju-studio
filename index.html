@@ -48,11 +48,11 @@
       <div class="form-grid">
         <div class="field">
           <label for="read-birth" data-i18n="birthLabel">생년월일</label>
-          <input id="read-birth" type="text" inputmode="numeric" maxlength="10" data-i18n-placeholder="birthDatePlaceholder" placeholder="예: 1990-05-17" autocomplete="off" required>
+          <input id="read-birth" type="text" inputmode="numeric" maxlength="10" data-i18n-placeholder="birthDatePlaceholder" placeholder="예: 19900517 (숫자만 입력)" autocomplete="off" required>
         </div>
         <div class="field">
           <label for="read-time" data-i18n="timeOptionalLabel">태어난 시각 (선택)</label>
-          <input id="read-time" type="text" inputmode="numeric" maxlength="5" data-i18n-placeholder="birthTimePlaceholder" placeholder="예: 07:30" autocomplete="off">
+          <input id="read-time" type="text" inputmode="numeric" maxlength="5" data-i18n-placeholder="birthTimePlaceholder" placeholder="예: 0730 (숫자만 입력)" autocomplete="off">
         </div>
         <div class="field">
           <label for="read-gender" data-i18n="genderOptionalLabel">성별 (선택)</label>
@@ -86,14 +86,16 @@
         <div class="field">
           <label for="name-hanja" data-i18n="hanjaOptionalLabel">한자 이름 (선택)</label>
           <input id="name-hanja" type="text" data-i18n-placeholder="hanjaPlaceholder" placeholder="예: 金瑞妍">
+          <button id="name-hanja-pick" class="hanja-pick-btn" type="button" data-i18n="hanjaPickButton" aria-expanded="false" aria-controls="name-hanja-picker" hidden>한자 고르기</button>
+          <div id="name-hanja-picker" class="hanja-picker" hidden></div>
         </div>
         <div class="field">
           <label for="name-birth" data-i18n="birthOptionalLabel">생년월일 (선택, 사주 보완용)</label>
-          <input id="name-birth" type="text" inputmode="numeric" maxlength="10" data-i18n-placeholder="birthDatePlaceholder" placeholder="예: 1990-05-17" autocomplete="off">
+          <input id="name-birth" type="text" inputmode="numeric" maxlength="10" data-i18n-placeholder="birthDatePlaceholder" placeholder="예: 19900517 (숫자만 입력)" autocomplete="off">
         </div>
         <div class="field">
           <label for="name-time" data-i18n="timeOptionalLabel">태어난 시각 (선택)</label>
-          <input id="name-time" type="text" inputmode="numeric" maxlength="5" data-i18n-placeholder="birthTimePlaceholder" placeholder="예: 07:30" autocomplete="off">
+          <input id="name-time" type="text" inputmode="numeric" maxlength="5" data-i18n-placeholder="birthTimePlaceholder" placeholder="예: 0730 (숫자만 입력)" autocomplete="off">
         </div>
         <div class="field">
           <label for="name-strokes" data-i18n="strokesLabel">획수 기준</label>
@@ -135,11 +137,11 @@
       <div class="form-grid">
         <div class="field">
           <label for="fortune-birth" data-i18n="birthLabel">생년월일</label>
-          <input id="fortune-birth" type="text" inputmode="numeric" maxlength="10" data-i18n-placeholder="birthDatePlaceholder" placeholder="예: 1990-05-17" autocomplete="off" required>
+          <input id="fortune-birth" type="text" inputmode="numeric" maxlength="10" data-i18n-placeholder="birthDatePlaceholder" placeholder="예: 19900517 (숫자만 입력)" autocomplete="off" required>
         </div>
         <div class="field">
           <label for="fortune-time" data-i18n="timeOptionalLabel">태어난 시각 (선택)</label>
-          <input id="fortune-time" type="text" inputmode="numeric" maxlength="5" data-i18n-placeholder="birthTimePlaceholder" placeholder="예: 07:30" autocomplete="off">
+          <input id="fortune-time" type="text" inputmode="numeric" maxlength="5" data-i18n-placeholder="birthTimePlaceholder" placeholder="예: 0730 (숫자만 입력)" autocomplete="off">
         </div>
         <div class="field">
           <label for="fortune-gender" data-i18n="genderDaewunLabel">성별 (대운 계산용)</label>
@@ -174,11 +176,11 @@
           <legend data-i18n="personALegend">첫 번째 사람 (A)</legend>
           <div class="field">
             <label for="match-a-birth" data-i18n="birthLabel">생년월일</label>
-            <input id="match-a-birth" type="text" inputmode="numeric" maxlength="10" data-i18n-placeholder="birthDatePlaceholder" placeholder="예: 1990-05-17" autocomplete="off" required>
+            <input id="match-a-birth" type="text" inputmode="numeric" maxlength="10" data-i18n-placeholder="birthDatePlaceholder" placeholder="예: 19900517 (숫자만 입력)" autocomplete="off" required>
           </div>
           <div class="field">
             <label for="match-a-time" data-i18n="timeOptionalLabel">태어난 시각 (선택)</label>
-            <input id="match-a-time" type="text" inputmode="numeric" maxlength="5" data-i18n-placeholder="birthTimePlaceholder" placeholder="예: 07:30" autocomplete="off">
+            <input id="match-a-time" type="text" inputmode="numeric" maxlength="5" data-i18n-placeholder="birthTimePlaceholder" placeholder="예: 0730 (숫자만 입력)" autocomplete="off">
           </div>
           <div class="field">
             <label for="match-a-gender" data-i18n="genderOptionalLabel">성별 (선택)</label>
@@ -195,17 +197,19 @@
           <div class="field">
             <label for="match-a-hanja" data-i18n="hanjaOptionalLabel">한자 이름 (선택)</label>
             <input id="match-a-hanja" type="text" data-i18n-placeholder="hanjaPlaceholder" placeholder="예: 金瑞妍">
+          <button id="match-a-hanja-pick" class="hanja-pick-btn" type="button" data-i18n="hanjaPickButton" aria-expanded="false" aria-controls="match-a-hanja-picker" hidden>한자 고르기</button>
+          <div id="match-a-hanja-picker" class="hanja-picker" hidden></div>
           </div>
         </fieldset>
         <fieldset class="person-box">
           <legend data-i18n="personBLegend">두 번째 사람 (B)</legend>
           <div class="field">
             <label for="match-b-birth" data-i18n="birthLabel">생년월일</label>
-            <input id="match-b-birth" type="text" inputmode="numeric" maxlength="10" data-i18n-placeholder="birthDatePlaceholder" placeholder="예: 1990-05-17" autocomplete="off" required>
+            <input id="match-b-birth" type="text" inputmode="numeric" maxlength="10" data-i18n-placeholder="birthDatePlaceholder" placeholder="예: 19900517 (숫자만 입력)" autocomplete="off" required>
           </div>
           <div class="field">
             <label for="match-b-time" data-i18n="timeOptionalLabel">태어난 시각 (선택)</label>
-            <input id="match-b-time" type="text" inputmode="numeric" maxlength="5" data-i18n-placeholder="birthTimePlaceholder" placeholder="예: 07:30" autocomplete="off">
+            <input id="match-b-time" type="text" inputmode="numeric" maxlength="5" data-i18n-placeholder="birthTimePlaceholder" placeholder="예: 0730 (숫자만 입력)" autocomplete="off">
           </div>
           <div class="field">
             <label for="match-b-gender" data-i18n="genderOptionalLabel">성별 (선택)</label>
@@ -222,6 +226,8 @@
           <div class="field">
             <label for="match-b-hanja" data-i18n="hanjaOptionalLabel">한자 이름 (선택)</label>
             <input id="match-b-hanja" type="text" data-i18n-placeholder="hanjaBPlaceholder" placeholder="예: 李智勳">
+          <button id="match-b-hanja-pick" class="hanja-pick-btn" type="button" data-i18n="hanjaPickButton" aria-expanded="false" aria-controls="match-b-hanja-picker" hidden>한자 고르기</button>
+          <div id="match-b-hanja-picker" class="hanja-picker" hidden></div>
           </div>
         </fieldset>
       </div>

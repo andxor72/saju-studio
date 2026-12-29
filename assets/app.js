@@ -29,7 +29,12 @@
       hanjaOptionalLabel: '한자 이름 (선택)', hanjaPlaceholder: '예: 金瑞妍',
       nameOptionalLabel: '한글 이름 (선택)',
       nameBPlaceholder: '예: 이지훈', hanjaBPlaceholder: '예: 李智勳',
-      birthDatePlaceholder: '예: 1990-05-17', birthTimePlaceholder: '예: 07:30',
+      birthDatePlaceholder: '예: 19900517 (숫자만 입력)', birthTimePlaceholder: '예: 0730 (숫자만 입력)',
+      hanjaPickButton: '한자 고르기', hanjaPickClear: '지우기', hanjaPickClose: '닫기',
+      hanjaPickSurname: '성', hanjaPickHint: '음절을 눌러 후보를 보고, 한자를 누르면 입력칸에 바로 들어갑니다.',
+      hanjaPickRemaining: '아직 고르지 않은 음절: ', hanjaPickDone: '모든 음절을 골랐습니다.',
+      hanjaPickNoCandidate: '이 음의 후보 한자가 표에 없습니다 — 직접 입력해 주세요.',
+      hanjaPickAria: '한자 고르기 패널', hanjaPickStrokes: '획',
       strokesLabel: '획수 기준', strokesWon: '원획', strokesFil: '필획',
       dialectLabel: '음령오행 표', dialectMainstream: '통용', dialectHaerye: '훈민정음 해례',
       pronunciationLabel: '발음 기준', pronunciationLink: '연음 적용', pronunciationSurface: '표기 그대로',
@@ -216,7 +221,12 @@
       hanjaOptionalLabel: 'Hanja name (optional)', hanjaPlaceholder: 'e.g. 金瑞妍',
       nameOptionalLabel: 'Korean name (optional)',
       nameBPlaceholder: 'e.g. 이지훈', hanjaBPlaceholder: 'e.g. 李智勳',
-      birthDatePlaceholder: 'YYYY-MM-DD', birthTimePlaceholder: 'HH:MM',
+      birthDatePlaceholder: 'e.g. 19900517 (digits only)', birthTimePlaceholder: 'e.g. 0730 (digits only)',
+      hanjaPickButton: 'Pick Hanja', hanjaPickClear: 'Clear', hanjaPickClose: 'Close',
+      hanjaPickSurname: 'surname', hanjaPickHint: 'Tap a syllable to see candidates, then tap a hanja to fill the field.',
+      hanjaPickRemaining: 'Syllables not picked yet: ', hanjaPickDone: 'All syllables picked.',
+      hanjaPickNoCandidate: 'No candidate hanja for this syllable in the table — please type it directly.',
+      hanjaPickAria: 'Hanja picker panel', hanjaPickStrokes: ' strokes',
       strokesLabel: 'Stroke basis', strokesWon: 'Original strokes (won)', strokesFil: 'Written strokes (fil)',
       dialectLabel: 'Sound-element table', dialectMainstream: 'Mainstream', dialectHaerye: 'Hunminjeongeum Haerye',
       pronunciationLabel: 'Pronunciation basis', pronunciationLink: 'With linking', pronunciationSurface: 'As written',
@@ -2389,6 +2399,361 @@
   function dateVal(id) { return normalizeDateValue(val(id)); }
   function timeVal(id) { return normalizeTimeValue(val(id)); }
 
+  /* Mobile numeric entry (Issue #13): phone numeric keypads have no ':' or
+     '-', so the user types digits only and separators are inserted while
+     typing. The digit buffer is the source of truth; the caret is restored
+     by digit index so backspace removes one digit at a time and editing in
+     the middle keeps the caret in place. Blur/submit still finish partial
+     values through normalizeDateValue()/normalizeTimeValue() above. */
+  function formatDateDigits(digits) {
+    if (digits.length <= 4) return digits;
+    if (digits.length <= 6) return digits.slice(0, 4) + '-' + digits.slice(4);
+    return digits.slice(0, 4) + '-' + digits.slice(4, 6) + '-' + digits.slice(6);
+  }
+  function formatTimeDigits(digits) {
+    if (digits.length <= 2) return digits;
+    /* 930 is a finished 9:30 (93 cannot be an hour); 073 is 07:3 on its way
+       to 0730. A 1-digit hour is typed with a leading zero (0123 = 01:23). */
+    if (digits.length === 3 && Number(digits.slice(0, 2)) > 23) {
+      return '0' + digits.charAt(0) + ':' + digits.slice(1);
+    }
+    return digits.slice(0, 2) + ':' + digits.slice(2);
+  }
+  function attachNumericField(id, kind) {
+    var el = byId(id);
+    if (!el || !el.addEventListener) return;
+    var maxDigits = kind === 'date' ? 8 : 4;
+    var format = kind === 'date' ? formatDateDigits : formatTimeDigits;
+    var prevDigitCount = String(el.value || '').replace(/\D/g, '').length;
+    el.addEventListener('input', function (event) {
+      if (event && event.isComposing) return;
+      var raw = String(el.value || '');
+      var caret = typeof el.selectionStart === 'number' ? el.selectionStart : raw.length;
+      var digitsBeforeCaret = raw.slice(0, caret).replace(/\D/g, '').length;
+      var digits = raw.replace(/\D/g, '').slice(0, maxDigits);
+      var formatted = format(digits);
+      /* A pasted/typed value that already carries separators keeps its own
+         grouping (1990.5.7 -> 1990-05-07), which digits alone cannot tell. */
+      var trimmed = raw.trim();
+      var growing = digits.length >= prevDigitCount
+        || (event && event.inputType === 'insertFromPaste');
+      if (growing && kind === 'date' && /^\d{4}[-./]\d{1,2}[-./]\d{1,2}$/.test(trimmed)) {
+        formatted = normalizeDateValue(trimmed);
+        digitsBeforeCaret = formatted.replace(/\D/g, '').length;
+      } else if (growing && kind === 'time' && /^\d{1,2}[:.]\d{1,2}$/.test(trimmed)) {
+        formatted = normalizeTimeValue(trimmed);
+        digitsBeforeCaret = formatted.replace(/\D/g, '').length;
+      }
+      prevDigitCount = formatted.replace(/\D/g, '').length;
+      if (formatted !== raw) el.value = formatted;
+      if (el.setSelectionRange) {
+        var pos = 0;
+        var seen = 0;
+        while (pos < formatted.length && seen < digitsBeforeCaret) {
+          if (/\d/.test(formatted.charAt(pos))) seen += 1;
+          pos += 1;
+        }
+        try { el.setSelectionRange(pos, pos); } catch (err) { /* caret is best-effort */ }
+      }
+    });
+    el.addEventListener('blur', function () {
+      var normalized = kind === 'date' ? normalizeDateValue(el.value) : normalizeTimeValue(el.value);
+      if (normalized !== el.value) el.value = normalized;
+      prevDigitCount = String(el.value || '').replace(/\D/g, '').length;
+    });
+  }
+
+  /* Hanja picker (Issue #13): phones have no hanja conversion key, so each
+     hanja field gets a syllable-by-syllable picker fed only by the data
+     already loaded in window.SAJU_RAW_DATA (surnames + the 536-char
+     inmyeong table). Direct typing/pasting in the field always still works. */
+  var HANJA_PICKER_PAIRS = [
+    { nameId: 'name-full', hanjaId: 'name-hanja' },
+    { nameId: 'match-a-name', hanjaId: 'match-a-hanja' },
+    { nameId: 'match-b-name', hanjaId: 'match-b-hanja' }
+  ];
+  var hanjaPickers = {};
+  var hanjaReadingIndex = null;
+
+  function hanjaCandidatesFor(syllable, isSurname) {
+    var raw = window.SAJU_RAW_DATA || {};
+    var seen = {};
+    var out = [];
+    function push(ch, meta) {
+      if (!ch || seen[ch]) return;
+      seen[ch] = true;
+      out.push({ ch: ch, meta: meta || {} });
+    }
+    if (isSurname) {
+      var surnames = raw.surnames || [];
+      for (var i = 0; i < surnames.length; i += 1) {
+        if (surnames[i].hangul === syllable) {
+          push(surnames[i].hanja, {
+            hun: surnames[i].meaning_ko || '',
+            meaningEn: (surnames[i].meaning_en || []).join(', '),
+            element: surnames[i].element || '',
+            strokes: surnames[i].strokes || {}
+          });
+          (surnames[i].hanja_alt || []).forEach(function (ch) { push(ch, null); });
+          break;
+        }
+      }
+    }
+    if (!hanjaReadingIndex) {
+      hanjaReadingIndex = {};
+      var table = raw.hanja || {};
+      Object.keys(table).forEach(function (ch) {
+        (table[ch].reading || []).forEach(function (reading) {
+          if (!hanjaReadingIndex[reading]) hanjaReadingIndex[reading] = [];
+          hanjaReadingIndex[reading].push(ch);
+        });
+      });
+    }
+    (hanjaReadingIndex[syllable] || []).forEach(function (ch) {
+      var info = (raw.hanja || {})[ch] || {};
+      push(ch, {
+        hun: info.hun || '',
+        meaningEn: String(info.meaning_en || '').split(';')[0].trim(),
+        element: info.element || '',
+        strokes: info.strokes || {}
+      });
+    });
+    /* Surname alt chars pushed without meta get table meta when available. */
+    out.forEach(function (cand) {
+      if (!cand.meta.hun && !cand.meta.meaningEn) {
+        var info = (raw.hanja || {})[cand.ch];
+        if (info) {
+          cand.meta = {
+            hun: info.hun || '',
+            meaningEn: String(info.meaning_en || '').split(';')[0].trim(),
+            element: info.element || '',
+            strokes: info.strokes || {}
+          };
+        }
+      }
+    });
+    return out;
+  }
+
+  function hanjaMetaText(meta) {
+    var parts = [];
+    if (lang === 'en') {
+      if (meta.meaningEn) parts.push(meta.meaningEn);
+      else if (meta.hun) parts.push(meta.hun);
+      if (meta.element && ELEMENT_EN[meta.element]) parts.push(ELEMENT_EN[meta.element]);
+    } else {
+      if (meta.hun) parts.push(meta.hun);
+      else if (meta.meaningEn) parts.push(meta.meaningEn);
+      if (meta.element && ELEMENT_KO[meta.element]) parts.push(ELEMENT_KO[meta.element]);
+    }
+    var strokes = meta.strokes && (meta.strokes.won || meta.strokes.fil);
+    if (strokes) parts.push(strokes + t('hanjaPickStrokes'));
+    return parts.join(' · ');
+  }
+
+  function pickerName(picker) {
+    return val(picker.nameId);
+  }
+  function pickerNameValid(picker) {
+    var name = pickerName(picker);
+    return name.length >= 2 && /^[가-힣]+$/.test(name);
+  }
+  /* Keep picks that still fit the (possibly edited) name, clear the rest. */
+  function syncPickerPicks(picker) {
+    var name = pickerName(picker);
+    var next = [];
+    for (var i = 0; i < name.length; i += 1) {
+      var picked = picker.picks[i] || '';
+      if (picked) {
+        var cands = hanjaCandidatesFor(name.charAt(i), i === 0);
+        var fits = cands.some(function (cand) { return cand.ch === picked; });
+        /* A directly typed char outside the table is kept as-is. */
+        if (!fits && picker.typedDirectly) fits = true;
+        if (!fits) picked = '';
+      }
+      next.push(picked);
+    }
+    picker.picks = next;
+    if (picker.active >= name.length) picker.active = Math.max(0, name.length - 1);
+  }
+  function writePickerValue(picker) {
+    var el = byId(picker.hanjaId);
+    if (el) el.value = picker.picks.join('');
+  }
+  function renderHanjaPicker(picker) {
+    var panel = byId(picker.panelId);
+    if (!panel) return;
+    var name = pickerName(picker);
+    var html = '<div class="hanja-picker-head">'
+      + '<span class="hanja-picker-hint">' + esc(t('hanjaPickHint')) + '</span>'
+      + '<button type="button" class="hanja-picker-tool" data-pick-clear="1">' + esc(t('hanjaPickClear')) + '</button>'
+      + '<button type="button" class="hanja-picker-tool" data-pick-close="1">' + esc(t('hanjaPickClose')) + '</button>'
+      + '</div>';
+    html += '<div class="hanja-syllables" role="tablist" aria-label="' + esc(t('hanjaPickAria')) + '">';
+    for (var i = 0; i < name.length; i += 1) {
+      var sub = (i === 0 ? t('hanjaPickSurname') : '') + (picker.picks[i] ? (i === 0 ? ' · ' : '') + picker.picks[i] : '');
+      html += '<button type="button" role="tab" class="hanja-syllable'
+        + (i === picker.active ? ' is-active' : '') + (picker.picks[i] ? ' is-picked' : '')
+        + '" data-pick-syllable="' + i + '" aria-selected="' + (i === picker.active ? 'true' : 'false') + '">'
+        + esc(name.charAt(i))
+        + (sub ? '<span class="hanja-syllable-sub">' + esc(sub) + '</span>' : '')
+        + '</button>';
+    }
+    html += '</div>';
+    var syllable = name.charAt(picker.active);
+    var candidates = hanjaCandidatesFor(syllable, picker.active === 0);
+    if (!candidates.length) {
+      html += '<p class="hanja-picker-empty">' + esc(t('hanjaPickNoCandidate')) + '</p>';
+    } else {
+      html += '<div class="hanja-candidates">';
+      candidates.forEach(function (cand) {
+        var meta = hanjaMetaText(cand.meta);
+        html += '<button type="button" class="hanja-candidate'
+          + (picker.picks[picker.active] === cand.ch ? ' is-picked' : '')
+          + '" data-pick-char="' + esc(cand.ch) + '" aria-pressed="'
+          + (picker.picks[picker.active] === cand.ch ? 'true' : 'false') + '">'
+          + '<span class="hanja-char">' + esc(cand.ch) + '</span>'
+          + (meta ? '<span class="hanja-meta">' + esc(meta) + '</span>' : '')
+          + '</button>';
+      });
+      html += '</div>';
+    }
+    var remaining = [];
+    for (var j = 0; j < name.length; j += 1) {
+      if (!picker.picks[j]) remaining.push(name.charAt(j));
+    }
+    html += '<p class="hanja-picker-status">'
+      + esc(remaining.length ? t('hanjaPickRemaining') + remaining.join(', ') : t('hanjaPickDone'))
+      + '</p>';
+    panel.innerHTML = html;
+  }
+  function setPickerOpen(picker, open) {
+    picker.open = open;
+    var panel = byId(picker.panelId);
+    var btn = byId(picker.btnId);
+    if (panel) panel.hidden = !open;
+    if (btn && btn.setAttribute) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+      /* Pre-select whatever is already in the field, position by position. */
+      var current = val(picker.hanjaId);
+      var name = pickerName(picker);
+      picker.picks = [];
+      for (var i = 0; i < name.length; i += 1) picker.picks.push(current.charAt(i) || '');
+      picker.typedDirectly = true;
+      syncPickerPicks(picker);
+      picker.typedDirectly = false;
+      var firstEmpty = picker.picks.indexOf('');
+      picker.active = firstEmpty >= 0 ? firstEmpty : 0;
+      renderHanjaPicker(picker);
+    }
+  }
+  function refreshHanjaPickers() {
+    HANJA_PICKER_PAIRS.forEach(function (pair) {
+      var picker = hanjaPickers[pair.hanjaId];
+      if (!picker) return;
+      var btn = byId(picker.btnId);
+      var valid = pickerNameValid(picker);
+      if (btn) btn.hidden = !valid;
+      if (!valid) {
+        if (picker.open) setPickerOpen(picker, false);
+        return;
+      }
+      if (picker.open) {
+        syncPickerPicks(picker);
+        renderHanjaPicker(picker);
+      }
+    });
+  }
+  function initHanjaPickers() {
+    HANJA_PICKER_PAIRS.forEach(function (pair) {
+      var picker = {
+        nameId: pair.nameId,
+        hanjaId: pair.hanjaId,
+        btnId: pair.hanjaId + '-pick',
+        panelId: pair.hanjaId + '-picker',
+        open: false,
+        active: 0,
+        picks: [],
+        typedDirectly: false
+      };
+      hanjaPickers[pair.hanjaId] = picker;
+      var btn = byId(picker.btnId);
+      var panel = byId(picker.panelId);
+      var nameEl = byId(pair.nameId);
+      var hanjaEl = byId(pair.hanjaId);
+      if (btn && btn.addEventListener) {
+        btn.addEventListener('click', function (event) {
+          if (event && event.stopPropagation) event.stopPropagation();
+          setPickerOpen(picker, !picker.open);
+        });
+      }
+      if (panel && panel.addEventListener) {
+        panel.addEventListener('click', function (event) {
+          /* Re-rendering detaches the clicked node; keep the document-level
+             outside-tap handler from treating it as an outside tap. */
+          if (event && event.stopPropagation) event.stopPropagation();
+          var target = event && event.target;
+          if (!target || !target.closest) return;
+          var charBtn = target.closest('[data-pick-char]');
+          var syllableBtn = target.closest('[data-pick-syllable]');
+          if (target.closest('[data-pick-clear]')) {
+            picker.picks = picker.picks.map(function () { return ''; });
+            writePickerValue(picker);
+            renderHanjaPicker(picker);
+          } else if (target.closest('[data-pick-close]')) {
+            setPickerOpen(picker, false);
+          } else if (charBtn) {
+            picker.picks[picker.active] = charBtn.getAttribute('data-pick-char');
+            writePickerValue(picker);
+            var nextEmpty = picker.picks.indexOf('');
+            if (nextEmpty >= 0) picker.active = nextEmpty;
+            renderHanjaPicker(picker);
+          } else if (syllableBtn) {
+            picker.active = Number(syllableBtn.getAttribute('data-pick-syllable')) || 0;
+            renderHanjaPicker(picker);
+          }
+        });
+      }
+      if (nameEl && nameEl.addEventListener) {
+        nameEl.addEventListener('input', refreshHanjaPickers);
+      }
+      if (hanjaEl && hanjaEl.addEventListener) {
+        hanjaEl.addEventListener('input', function () {
+          if (!picker.open) return;
+          /* Direct typing while open: re-read positions, keep the panel. */
+          var current = val(picker.hanjaId);
+          var name = pickerName(picker);
+          picker.picks = [];
+          for (var i = 0; i < name.length; i += 1) picker.picks.push(current.charAt(i) || '');
+          renderHanjaPicker(picker);
+        });
+      }
+    });
+    if (document.addEventListener) {
+      document.addEventListener('click', function (event) {
+        var target = event && event.target;
+        if (!target || !target.closest) return;
+        if (document.contains && !document.contains(target)) return;
+        if (target.closest('.hanja-picker') || target.closest('.hanja-pick-btn')) return;
+        HANJA_PICKER_PAIRS.forEach(function (pair) {
+          var picker = hanjaPickers[pair.hanjaId];
+          if (picker && picker.open
+            && target !== byId(pair.nameId) && target !== byId(pair.hanjaId)) {
+            setPickerOpen(picker, false);
+          }
+        });
+      });
+      document.addEventListener('keydown', function (event) {
+        if (!event || event.key !== 'Escape') return;
+        HANJA_PICKER_PAIRS.forEach(function (pair) {
+          var picker = hanjaPickers[pair.hanjaId];
+          if (picker && picker.open) setPickerOpen(picker, false);
+        });
+      });
+    }
+    refreshHanjaPickers();
+  }
+
   var RENDERERS = { read: renderRead, name: renderName, fortune: renderFortune, match: renderMatch };
 
   function showError(panel, error) {
@@ -2544,6 +2909,7 @@
       setVal('match-relation', 'love'); setVal('match-dialect', 'mainstream');
       setVal('match-pronunciation', 'link');
     }
+    refreshHanjaPickers();
     SUBMITS[panel]();
   }
 
@@ -2582,6 +2948,7 @@
         el.placeholder = text;
         if (el.setAttribute) el.setAttribute('placeholder', text);
       });
+    refreshHanjaPickers();
     ['read', 'name', 'fortune', 'match'].forEach(function (panel) {
       renderError(panel);
       if (lastResults[panel]) {
@@ -2628,24 +2995,9 @@
         sample.addEventListener('click', function () { fillSample(panel); });
       }
     });
-    DATE_FIELD_IDS.forEach(function (id) {
-      var el = byId(id);
-      if (el && el.addEventListener) {
-        el.addEventListener('blur', function () {
-          var normalized = normalizeDateValue(el.value);
-          if (normalized !== el.value) el.value = normalized;
-        });
-      }
-    });
-    TIME_FIELD_IDS.forEach(function (id) {
-      var el = byId(id);
-      if (el && el.addEventListener) {
-        el.addEventListener('blur', function () {
-          var normalized = normalizeTimeValue(el.value);
-          if (normalized !== el.value) el.value = normalized;
-        });
-      }
-    });
+    DATE_FIELD_IDS.forEach(function (id) { attachNumericField(id, 'date'); });
+    TIME_FIELD_IDS.forEach(function (id) { attachNumericField(id, 'time'); });
+    initHanjaPickers();
     var toggle = byId('lang-toggle');
     if (toggle) {
       toggle.addEventListener('click', function () {
