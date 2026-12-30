@@ -756,3 +756,72 @@ ul.tight li:last-child { margin-bottom: 0; }
   font-size: 13px;
   line-height: 1.5;
 }
+
+/* Shorts-style 3-cut result (Issue #14): nickname/tags, 3 plain lines, topic cards.
+   Appended only — existing rules above are untouched. */
+.shorts { display: grid; gap: 12px; margin: 0 0 16px; }
+.shorts-cut {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper-2);
+  box-shadow: var(--shadow);
+  padding: 18px;
+}
+.shorts-nick { text-align: center; background: linear-gradient(160deg, var(--paper-2), var(--paper-3)); }
+.shorts-kicker {
+  margin: 0 0 6px;
+  color: var(--seal);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.shorts-nickname {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(26px, 7vw, 38px);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.shorts-tags { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 14px 0 0; }
+.shorts-tag {
+  border: 1px solid var(--seal);
+  border-radius: 999px;
+  color: var(--seal-dark);
+  background: var(--seal-soft);
+  padding: 4px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.shorts-lines ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.shorts-lines li { display: grid; grid-template-columns: 118px 1fr; gap: 10px; align-items: baseline; }
+.shorts-line-label { color: var(--seal-dark); font-weight: 800; font-size: 15px; }
+.shorts-line-text { font-size: 17px; line-height: 1.5; overflow-wrap: anywhere; }
+.shorts-topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.shorts-topic {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  padding: 14px;
+  min-width: 0;
+}
+.shorts-topic h4 { margin: 0 0 8px; font-size: 16px; }
+.shorts-topic p { margin: 0; line-height: 1.55; overflow-wrap: anywhere; }
+.shorts-months { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.shorts-month { line-height: 1.5; overflow-wrap: anywhere; }
+.shorts-note { grid-column: 1 / -1; margin: 0; }
+.result-details { margin: 0 0 16px; }
+.result-details > summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  color: var(--seal-dark);
+}
+@media (max-width: 560px) {
+  .shorts-cut { padding: 14px; }
+  .shorts-topics { grid-template-columns: minmax(0, 1fr); }
+  .shorts-lines li { grid-template-columns: 104px 1fr; }
+  .shorts-line-text { font-size: 16px; }
+}

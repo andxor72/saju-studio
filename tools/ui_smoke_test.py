@@ -324,12 +324,13 @@ for needle in ["庚午", "壬午", "중화", "천을귀인", "용신 후보", "�
 check(privacy_ko in res, "read results contain privacy note")
 
 # §7-4b easy summary + plain-language term help (read)
-for needle in ["한눈에 보는 쉬운 요약", "타고난 기질", "오행 균형", "일간 강약",
-               "채우면 좋은 기운", "큰 바다·강물처럼 넓고 유연하게 흐르는 기질",
-               "세상과 나 사이 힘의 균형이 고른 상태예요", "용신 후보", "희신 후보"]:
-    check(needle in res, "read easy summary contains " + needle)
-check(res.find("easy-summary") >= 0 and res.find("easy-summary") < res.find("사주 4주"),
-      "read easy summary is at the top of the result cards")
+for needle in ["3컷 요약", "여름의 바다 같은 전략가", "#바다같은전략가", "#균형잡힌페이스",
+               "#수기운필요", "잘하는 것", "조심할 것", "오늘 바로 할 1가지",
+               "성격", "돈", "일·공부", "관계", "기운 균형 팁",
+               "큰 바다·강물처럼 넓고 유연하게 흐르는 기질", "용신 후보", "희신 후보"]:
+    check(needle in res, "read 3-cut summary contains " + needle)
+check(res.find('class="shorts"') >= 0 and res.find('class="shorts"') < res.find("사주 4주"),
+      "read 3-cut summary is at the top of the result")
 for needle in ["년주 (태어난 해)", "월주 (태어난 달)", "일주 (태어난 날 · 나)",
                "시주 (태어난 시각)", "sec-hint", "십성 10가지 뜻", "비견",
                "편관 (칠살)", "정인", "4개의 뼈대", "뼈대별 십성",
@@ -366,8 +367,8 @@ check(res.find('data-gloss="월지"') >= 0 and
 js("__set('read-birth','1995-03-12'); __set('read-time',''); __set('read-gender','');"
    "__submit('read-form');")
 res_nohour = js("__html('read-results')")
-check("한눈에 보는 쉬운 요약" in res_nohour and "타고난 기질" in res_nohour,
-      "read no-hour chart still shows easy summary")
+check("3컷 요약" in res_nohour and "잘하는 것" in res_nohour,
+      "read no-hour chart still shows the 3-cut summary")
 js("__click('read-sample');")
 
 # §7-5 name sample + variants
@@ -377,9 +378,10 @@ check(not js("__hidden('name-results')"), "name results visible")
 for needle in ["김서연", "55.4", "보완 여지", "개명을 권하지 않습니다", "형격 22", "음령오행"]:
     check(needle in res, "name result contains " + needle)
 check(privacy_ko in res, "name results contain privacy note")
-for needle in ["한눈에 보는 쉬운 요약", "총점", "55.4 / 100", "강점", "보완 포인트",
-               "<strong>사주 보완</strong> 6.0/30.0", "水 수 오행은 이름이 채우지 못했어요"]:
-    check(needle in res, "name easy summary contains " + needle)
+for needle in ["3컷 요약", "김서연, 빛날 여지가 있는 이름", "총점", "55.4 / 100",
+               "좋은 점", "아쉬운 점", "사주 균형 6.0/30.0",
+               "부족한 촉촉한 기운을 이름이 채우지 못해요"]:
+    check(needle in res, "name 3-cut summary contains " + needle)
 
 # §7-5b inline term glosses (KO name)
 for term in ["음령오행", "자원오행", "초성", "수리", "원격", "형격", "이격", "정격", "원획", "획수"]:
@@ -387,8 +389,8 @@ for term in ["음령오행", "자원오행", "초성", "수리", "원격", "형�
     check(n <= 1, "name gloss '%s' appears at most once (got %d)" % (term, n))
 for term in ["음령오행", "자원오행", "초성", "수리", "원격", "형격", "이격", "정격"]:
     check('data-gloss="%s"' % term in res, "name result has an inline gloss for " + term)
-check(res.find("easy-summary") < res.find("5요소 점수"),
-      "name easy summary is above the detail cards")
+check(res.find('class="shorts"') < res.find("5요소 점수"),
+      "name 3-cut summary is above the detail cards")
 
 js("__set('name-full','김서연'); __set('name-hanja',''); __set('name-birth','');"
    "__set('name-time',''); __submit('name-form');")
@@ -408,11 +410,13 @@ for needle in ["2027", "丁未", "대운", "입춘", "재물", "관계", "정재
     check(needle in res, "fortune result contains " + needle)
 check("상승" in res or "안정" in res, "fortune result contains a domain level")
 check(privacy_ko in res, "fortune results contain privacy note")
-for needle in ["한눈에 보는 쉬운 요약", "전반 흐름", "좋은 분야·주의 분야", "대운 흐름",
-               "2024~2033년", "천간 <strong>정재</strong>", "상승</strong>: 직장·사업, 관계",
+for needle in ["3컷 요약", "2027년, 기회가 모이는 해", "한 줄 총평",
+               "일·관계 쪽은 오르는 해, 건강 쪽은 쉬어 가는 해예요",
+               "재물", "직장·사업", "건강", "관계", "상승", "주의",
+               "베스트 3개월", "조심 3개월", "실천 팁",
                "대운 (10년 큰 흐름)", "세운 (올해 흐름)", "월운 (달별 흐름)",
                "대운은 10년마다 바뀌는 큰 흐름이에요", "세운은 대상 연도 한 해의 흐름이에요"]:
-    check(needle in res, "fortune easy summary/term help contains " + needle)
+    check(needle in res, "fortune 3-cut summary/term help contains " + needle)
 
 # §7-6b inline term glosses (KO fortune)
 for term in ["대운", "세운", "월운", "대운수", "원국", "육합", "삼합", "방합", "반합", "천간 합",
@@ -423,14 +427,14 @@ for term in ["대운", "세운", "월운", "원국", "육합", "방합", "천간
     check('data-gloss="%s"' % term in res, "fortune result has an inline gloss for " + term)
 check('data-gloss="반합"' in res and '삼합 중 두 글자가 만난 합' in res,
       "fortune result explains 반합 inline")
-check(res.find("easy-summary") < res.find("분야별 해석"),
-      "fortune easy summary is above the detail cards")
+check(res.find('class="shorts"') < res.find("분야별 해석"),
+      "fortune 3-cut summary is above the detail cards")
 
 # fortune without gender explains that daewun needs gender
 js("__set('fortune-gender',''); __submit('fortune-form');")
 res_nogender = js("__html('fortune-results')")
-check("성별을 입력하면 10년마다 바뀌는 큰 흐름(대운)도 함께 볼 수 있어요" in res_nogender,
-      "fortune no-gender summary explains daewun")
+check("성별을 입력하면 대운을 계산합니다" in res_nogender and "3컷 요약" in res_nogender,
+      "fortune no-gender result still shows 3 cuts and explains daewun in details")
 js("__click('fortune-sample');")
 
 # §7-7 match sample + relation modes
@@ -440,12 +444,12 @@ check(not js("__hidden('match-results')"), "match results visible")
 for needle in ["84.5", "양호", "천간 합", "丁壬 합목", "午未", "巳午未 화방", "연애·부부 궁합"]:
     check(needle in res_love, "match result contains " + needle)
 check(privacy_ko in res_love, "match results contain privacy note")
-for needle in ["한눈에 보는 쉬운 요약", "궁합 점수", "84.5 / 100", "잘 맞는 이유",
-               "일간 천간 합(丁壬 합목)", "일지(배우자궁) 육합(午未)",
-               "B의 부족 오행(木 목 · 水 수)을 A가 채워 줌", "방합(巳午未 화방)",
-               "조율 포인트", "크게 부딪히는 요소는 없어요",
+for needle in ["3컷 요약", "척하면 척, 잘 맞는 한 쌍", "궁합 점수", "84.5 / 100",
+               "잘 맞는 점", "부딪히는 점", "관계 팁",
+               "만나면 자연스럽게 통하는 사이예요", "서로 부족한 부분을 채워 줘요",
+               "크게 부딪히는 요소는 없어요",
                "두 사람의 일간(타고난 기질)이 서로 어떤 관계인지 봐요"]:
-    check(needle in res_love, "match easy summary/term help contains " + needle)
+    check(needle in res_love, "match 3-cut summary/term help contains " + needle)
 
 # §7-7b inline term glosses (KO match)
 for term in ["일간", "천간 합", "일지", "배우자궁", "육합", "연지", "월지", "방합", "삼합",
@@ -456,8 +460,8 @@ for term in ["일간", "천간 합", "일지", "육합", "연지", "방합", "�
     check('data-gloss="%s"' % term in res_love, "match result has an inline gloss for " + term)
 check('data-gloss="비화"' in res_love and '같은 글자가 겹쳐 힘이 세짐' in res_love,
       "match result explains 비화 inline")
-check(res_love.find("easy-summary") < res_love.find("4요소 점수"),
-      "match easy summary is above the detail cards")
+check(res_love.find('class="shorts"') < res_love.find("4요소 점수"),
+      "match 3-cut summary is above the detail cards")
 
 js("__set('match-relation','business'); __submit('match-form');")
 res_biz = js("__html('match-results')")
@@ -485,23 +489,24 @@ check("not professional" in js("__byI18n('footerDisclaimer').textContent"),
       "EN footer disclaimer")
 check("Good" in js("__html('match-results')"), "EN grade in re-rendered match results")
 en_match = js("__html('match-results')")
-for needle in ["At-a-glance summary", "Compatibility score", "Why you fit", "To harmonize",
-               "Stem combination of the day masters"]:
-    check(needle in en_match, "EN match easy summary contains " + needle)
+for needle in ["Your 3-cut summary", "Compatibility score", "What fits well",
+               "Where you clash", "What you&#39;re good at", "Watch out for", "Do this today"]:
+    check(needle in en_match, "EN match 3-cut summary contains " + needle)
 en_read = js("__html('read-results')")
-for needle in ["At-a-glance summary", "Innate temperament", "Element balance",
-               "Day-master strength", "Elements to add", "Year pillar (birth year)",
+for needle in ["Your 3-cut summary", "Summer Ocean Strategist", "#OceanStrategist",
+               "Personality", "Money", "Work &amp; study", "Balance tip",
+               "Year pillar (birth year)",
                "Day pillar (birth day · you)", "The ten gods in plain words",
                "Yongsin / heesin (elements to add)", "Sinsal are named",
                "How the strength score is built"]:
-    check(needle in en_read, "EN read easy summary/term help contains " + needle)
+    check(needle in en_read, "EN read 3-cut summary/term help contains " + needle)
 en_name = js("__html('name-results')")
-for needle in ["At-a-glance summary", "Overall score", "Strengths", "To improve"]:
-    check(needle in en_name, "EN name easy summary contains " + needle)
+for needle in ["Your 3-cut summary", "Overall score", "Good points", "Weaker points"]:
+    check(needle in en_name, "EN name 3-cut summary contains " + needle)
 en_fortune = js("__html('fortune-results')")
-for needle in ["At-a-glance summary", "Overall flow", "Favorable &amp; watch areas",
-               "Ten-year flow", "Daewun (10-year flow)"]:
-    check(needle in en_fortune, "EN fortune easy summary/term help contains " + needle)
+for needle in ["Your 3-cut summary", "The year in one line", "Best months",
+               "Months to be careful", "Rising", "Caution", "Daewun (10-year flow)"]:
+    check(needle in en_fortune, "EN fortune 3-cut summary/term help contains " + needle)
 check(js("__val('match-a-name')") == saved_name and saved_name == "김서연",
       "input preserved across language toggle")
 # EN form controls: format placeholders, meta description, toggle aria-label
@@ -617,7 +622,7 @@ for _k in ["read", "name", "fortune", "match"]:
           "EN %s keeps every decimal value of KO (%d values)" % (_k, sum(_dec_tokens(en_html[_k]).values())))
 check("Day master" in en_html["read"] and "root (tonggeun) in hidden stem" in en_html["read"],
       "EN read explains strength reasons in English")
-check("The ten gods, strength (strength-v1), gongmang, sinsal and yongsin candidates are rule-based reference indicators" in en_html["read"],
+check("The ten gods, strength (strength rules v1), gongmang, sinsal and yongsin candidates are rule-based reference indicators" in en_html["read"],
       "EN read notes are translated")
 check("Traditionally read as a caution signal for slips and gossip" in en_html["read"],
       "EN read sinsal note is translated")
@@ -640,8 +645,8 @@ check("First month of the saju year — starts at Ipchun (Start of Spring)" in e
 check("The two day masters form a stem combination" in en_html["match"] and
       "The day branches (spouse palaces) form a six-harmony" in en_html["match"],
       "EN match strengths are translated")
-check("No major clashes. Keep what works well and talk through differences in daily rhythm." in en_html["match"],
-      "EN match summary is translated")
+check("No major clashes. Keep what works." in en_html["match"],
+      "EN match 3-cut summary is translated")
 check("The compatibility score adds up traditional interpretation factors" in en_html["match"] and
       "Birth date, time and name are used only for the calculation" in en_html["match"],
       "EN match notes are translated")
@@ -663,7 +668,7 @@ check("falls just before midnight (23:30–24:00)" in res_repro2,
       "EN birth note explains the 23:30~24:00 boundary in English")
 js("__click('lang-toggle');")
 check(js("document.documentElement.lang") == "ko", "KO mode restored after EN interpretation checks")
-check("한눈에 보는 쉬운 요약" in js("__html('read-results')"), "KO read result restored after EN round trip")
+check("3컷 요약" in js("__html('read-results')"), "KO read result restored after EN round trip")
 
 # §7-10 privacy / static checks
 for panel in ["read", "name", "fortune", "match"]:
@@ -909,6 +914,115 @@ check("gold" in js("__html('name-hanja-picker')"),
       "EN surname candidate shows English meaning")
 js("__click('lang-toggle');")
 check(js("document.documentElement.lang") == "ko", "lang restored to ko after picker checks")
+
+
+# §7-13 shorts 3-cut result + folded details (Issue #14)
+import re as _re2
+
+def _first_screen(html):
+    marker = '<details class="more result-details">'
+    idx = html.find(marker)
+    return html[:idx] if idx >= 0 else html
+
+def _shorts_part(html):
+    start = html.find('<section class="shorts"')
+    end = html.find('<details class="more result-details">')
+    return html[start:end] if start >= 0 and end > start else ""
+
+_ko_shorts = {}
+for _k in ["read", "name", "fortune", "match"]:
+    js("__click('tab-%s'); __click('%s-sample');" % (_k, _k))
+    _ko_shorts[_k] = js("__html('%s-results')" % _k)
+js("__click('lang-toggle');")
+_en_shorts = {k: js("__html('%s-results')" % k) for k in ["read", "name", "fortune", "match"]}
+js("__click('lang-toggle');")
+
+_FORBIDDEN_KO = ["일간", "월지", "절입", "십성", "환산 비율", "원점수", "규칙 점수",
+                 "등급 키", "not_applicable", "simple-v1", "disputed"]
+_FORBIDDEN_EN = ["Grade key", "Converted ratio", "Raw score", "Rule score",
+                 "Ten god", "ten god", "not_applicable", "simple-v1", "disputed"]
+for _k in ["read", "name", "fortune", "match"]:
+    for _lang, _html, _forbidden in [("KO", _ko_shorts[_k], _FORBIDDEN_KO),
+                                     ("EN", _en_shorts[_k], _FORBIDDEN_EN)]:
+        _first = _first_screen(_html)
+        check('class="shorts"' in _first and 'class="shorts-nickname"' in _first,
+              "%s %s first screen has the 3-cut nickname" % (_lang, _k))
+        check(_first.count('class="shorts-tag"') == 3,
+              "%s %s first screen has exactly 3 hashtags" % (_lang, _k))
+        check(_first.count('class="shorts-line-label"') == 3,
+              "%s %s first screen has exactly 3 plain lines" % (_lang, _k))
+        check(_first.count('class="shorts-topic"') >= 3,
+              "%s %s first screen has topic cards" % (_lang, _k))
+        _leaked = [w for w in _forbidden if w in _first]
+        check(not _leaked,
+              "%s %s first screen has no technical/raw terms (leaked: %s)" % (_lang, _k, _leaked))
+        check('<details class="more result-details">' in _html
+              and '<details class="more result-details" open' not in _html,
+              "%s %s details are folded by default" % (_lang, _k))
+    _tags = _re2.findall(r'class="shorts-tag">#([^<]+)</span>', _ko_shorts[_k])
+    check(len(_tags) == 3 and all(" " not in t for t in _tags),
+          "KO %s hashtags are 3 space-free tags (%s)" % (_k, _tags))
+    check(_ko_shorts[_k].count('class="shorts-topic"') == _en_shorts[_k].count('class="shorts-topic"'),
+          "KO/EN %s topic card counts match" % _k)
+# determinism: same input renders the identical 3 cuts twice
+js("__click('tab-read'); __click('read-sample');")
+_first_render = _shorts_part(js("__html('read-results')"))
+js("__submit('read-form');")
+check(_shorts_part(js("__html('read-results')")) == _first_render and _first_render,
+      "read 3 cuts are deterministic across renders")
+# fortune order: domains + best/careful months before details; daewun/sewun/monthly inside
+for _lang, _html, _domain_words, _detail_words in [
+        ("KO", _ko_shorts["fortune"], ["재물", "직장·사업", "건강", "관계", "베스트 3개월", "조심 3개월"],
+         ["대운 (10년 큰 흐름)", "세운 (올해 흐름)", "월운 (달별 흐름)", "규칙 점수"]),
+        ("EN", _en_shorts["fortune"], ["Wealth", "Career &amp; business", "Health", "Relationships",
+                                       "Best months", "Months to be careful", "Rising", "Caution"],
+         ["Daewun (10-year flow)", "Rule score"])]:
+    _first = _first_screen(_html)
+    _details = _html[_html.find('<details class="more result-details">'):]
+    check(all(w in _first for w in _domain_words),
+          "%s fortune first screen shows domains and best/careful months" % _lang)
+    check(all(w in _details for w in _detail_words),
+          "%s fortune details keep daewun/sewun/monthly/rule score" % _lang)
+    check(_first.count('class="shorts-month"') == 6,
+          "%s fortune shows exactly 3 best + 3 careful months" % _lang)
+_en_fortune_first = _first_screen(_en_shorts["fortune"])
+_ten_god_names = ["Direct Wealth", "Direct Officer", "Indirect Wealth", "Seven Killings",
+                  "Eating God", "Hurting Officer", "Rob Wealth"]
+check(not [w for w in _ten_god_names if w in _en_fortune_first],
+      "EN fortune first screen has no ten-god names")
+# raw/internal values are gone from the whole sample results, not just the first screen
+for _k in ["read", "name", "fortune", "match"]:
+    for _lang, _html in [("KO", _ko_shorts[_k]), ("EN", _en_shorts[_k])]:
+        check("not_applicable" not in _html and "simple-v1" not in _html
+              and "disputed:" not in _html,
+              "%s %s result has no raw status codes" % (_lang, _k))
+check("등급 키" not in _ko_shorts["match"] and "Grade key" not in _en_shorts["match"],
+      "match result no longer exposes the grade key")
+check("2027 Fortune · 丁未" in _en_shorts["fortune"]
+      and "Branch ten god: Direct Officer" in _en_shorts["fortune"]
+      and "Born at solar term" in _en_shorts["fortune"],
+      "EN fortune details title/branch label/birth term read naturally")
+check("지지 십성: 정관" in _ko_shorts["fortune"] and "출생 절입" in _ko_shorts["fortune"],
+      "KO fortune details use 지지 십성 and 출생 절입 labels")
+check("점수는 문화적 참고일 뿐" in _ko_shorts["name"]
+      and "scores are a cultural reference" not in _ko_shorts["name"],
+      "KO name notes no longer leak the English cultural-reference line")
+check("cultural reference, not a judgment" in _en_shorts["name"],
+      "EN name notes keep the cultural-reference line in English")
+# EN jamo always carry a romanization
+_bare_jamo = _re2.findall(r'[ㄱ-ㅎ](?!\s\()', _en_shorts["name"])
+check(not _bare_jamo,
+      "EN name result has no bare jamo without romanization (%s)" % sorted(set(_bare_jamo))[:6])
+check("ㄱ (g/k)" in _en_shorts["name"], "EN surname initial carries its romanization")
+# gloss popovers live inside the folded details (KO)
+for _k, _term in [("read", "지장간"), ("fortune", "대운"), ("match", "육합")]:
+    _html = _ko_shorts[_k]
+    check(_html.find('data-gloss="%s"' % _term) > _html.find('<details class="more result-details">'),
+          "KO %s gloss for %s is inside the folded details" % (_k, _term))
+check(".shorts-nickname" in css_text and ".shorts-tag" in css_text
+      and ".result-details" in css_text,
+      "style.css defines the 3-cut and folded-details styles")
+
 
 print("\n%s" % ("ALL PASSED" if not fails else "FAILED: %d" % len(fails)))
 sys.exit(1 if fails else 0)
